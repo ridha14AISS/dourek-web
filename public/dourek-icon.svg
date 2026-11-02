@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="512" height="512">
+  <title>Dourek</title>
+  <rect width="160" height="160" rx="36" fill="#0F6E4C"/>
+  <path d="M64 84A16 16 0 0 1 96 84M48 84A32 32 0 0 1 112 84M32 84A48 48 0 0 1 128 84" fill="none" stroke="#FFF" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="80" cy="84" r="6" fill="#E5383B"/>
+  <line x1="24" y1="106" x2="136" y2="106" stroke="#FFF" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="4 6"/>
+  <path d="M58 124L72 137L102 113" fill="none" stroke="#FFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+

@@ -1,0 +1,175 @@
+import { useState } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { getErrorMessage, getFieldErrors } from '../services/api';
+import BrandLogo from '../components/BrandLogo';
+import FormField from '../components/FormField';
+import { onlyDigits } from '../utils/format';
+import { homePathFor } from '../utils/roles';
+
+export default function Register() {
+    const { user, register } = useAuth();
+    const navigate = useNavigate();
+
+    const [form, setForm] = useState({
+        nin: '',
+        first_name: '',
+        last_name: '',
+        phone: '',
+        password: '',
+        password_confirmation: '',
+    });
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [fieldErrors, setFieldErrors] = useState({});
+
+    if (user) {
+        return <Navigate to={homePathFor(user.role)} replace />;
+    }
+
+    function setField(name, value) {
+        setForm((current) => ({ ...current, [name]: value }));
+    }
+
+    async function handleSubmit(e) {
+        e.preventDefault();
+        setError('');
+        setFieldErrors({});
+
+        if (form.nin.length !== 18) {
+            setFieldErrors({ nin: 'رقم التعريف الوطني يتكون من 18 رقمًا.' });
+            return;
+        }
+
+        if (form.password !== form.password_confirmation) {
+            setFieldErrors({ password_confirmation: 'كلمتا المرور غير متطابقتين.' });
+            return;
+        }
+
+        setLoading(true);
+        try {
+            await register({ ...form, phone: form.phone || undefined });
+            navigate('/citizen', { replace: true });
+        } catch (err) {
+            const fields = getFieldErrors(err);
+            setFieldErrors(fields);
+            if (Object.keys(fields).length === 0) {
+                setError(getErrorMessage(err));
+            }
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    return (
+        <div className="mx-auto max-w-md">
+            <div className="card">
+                <BrandLogo variant="card" />
+                <h1 className="mb-1 text-xl font-bold">إنشاء حساب</h1>
+                <p className="mb-5 text-sm text-slate-500">
+                    رقم التعريف الوطني موجود في شهادة الميلاد S12.
+                </p>
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    {error && <div className="alert-error">{error}</div>}
+
+                    <FormField id="nin" label="رقم التعريف الوطني (18 رقمًا)" error={fieldErrors.nin}>
+                        <input
+                            id="nin"
+                            dir="ltr"
+                            inputMode="numeric"
+                            className="input"
+                            value={form.nin}
+                            maxLength={18}
+                            onChange={(e) => setField('nin', onlyDigits(e.target.value).slice(0, 18))}
+                            required
+                        />
+                    </FormField>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <FormField id="first_name" label="الاسم" error={fieldErrors.first_name}>
+                            <input
+                                id="first_name"
+                                className="input"
+                                value={form.first_name}
+                                onChange={(e) => setField('first_name', e.target.value)}
+                                required
+                            />
+                        </FormField>
+
+                        <FormField id="last_name" label="اللقب" error={fieldErrors.last_name}>
+                            <input
+                                id="last_name"
+                                className="input"
+                                value={form.last_name}
+                                onChange={(e) => setField('last_name', e.target.value)}
+                                required
+                            />
+                        </FormField>
+                    </div>
+
+                    <FormField
+                        id="phone"
+                        label="رقم الهاتف (اختياري)"
+                        hint="مثال: 0555123456"
+                        error={fieldErrors.phone}
+                    >
+                        <input
+                            id="phone"
+                            dir="ltr"
+                            inputMode="numeric"
+                            className="input"
+                            value={form.phone}
+                            maxLength={10}
+                            onChange={(e) => setField('phone', onlyDigits(e.target.value).slice(0, 10))}
+                        />
+                    </FormField>
+
+                    <FormField
+                        id="password"
+                        label="كلمة المرور"
+                        hint="8 أحرف على الأقل"
+                        error={fieldErrors.password}
+                    >
+                        <input
+                            id="password"
+                            type="password"
+                            dir="ltr"
+                            className="input"
+                            value={form.password}
+                            onChange={(e) => setField('password', e.target.value)}
+                            required
+                        />
+                    </FormField>
+
+                    <FormField
+                        id="password_confirmation"
+                        label="تأكيد كلمة المرور"
+                        error={fieldErrors.password_confirmation}
+                    >
+                        <input
+                            id="password_confirmation"
+                            type="password"
+                            dir="ltr"
+                            className="input"
+                            value={form.password_confirmation}
+                            onChange={(e) => setField('password_confirmation', e.target.value)}
+                            required
+                        />
+                    </FormField>
+
+                    <button type="submit" className="btn-primary w-full" disabled={loading}>
+                        {loading ? 'جارٍ الإنشاء...' : 'إنشاء الحساب'}
+                    </button>
+                </form>
+
+                <p className="mt-4 text-center text-sm text-slate-600">
+                    لديك حساب؟{' '}
+                    <Link to="/login" className="font-semibold text-emerald-700">
+                        سجّل الدخول
+                    </Link>
+                </p>
+            </div>
+        </div>
+    );
+}

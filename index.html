@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F6E4C" />
+  <title>دورك | حجز مواعيد الوثائق البيومترية</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" type="image/png" href="/dourek-icon-256.png" />
+  <link rel="apple-touch-icon" href="/dourek-icon-256.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @keyframes initial-jump {
+      0%, 100% {
+        transform: translateY(0) scaleX(1.04) scaleY(0.96);
+        animation-timing-function: cubic-bezier(0.25, 0.85, 0.35, 1);
+      }
+      45% {
+        transform: translateY(-28px) scaleX(0.97) scaleY(1.03);
+        animation-timing-function: cubic-bezier(0.65, 0, 0.75, 0.2);
+      }
+    }
+    @keyframes initial-shadow {
+      0%, 100% { transform: scaleX(1); opacity: 0.28; }
+      45% { transform: scaleX(0.55); opacity: 0.1; }
+    }
+    .initial-splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #f8fafc;
+      font-family: 'Cairo', Tahoma, sans-serif;
+      z-index: 9999;
+    }
+    .initial-splash-icon {
+      width: 96px;
+      height: 96px;
+      animation: initial-jump 0.95s infinite;
+    }
+    .initial-splash-shadow {
+      width: 56px;
+      height: 10px;
+      margin-top: 10px;
+      border-radius: 9999px;
+      background: #0F6E4C;
+      animation: initial-shadow 0.95s infinite;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root">
+    <div class="initial-splash">
+      <img src="/dourek-icon.svg" alt="دورك" class="initial-splash-icon" />
+      <div class="initial-splash-shadow"></div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
+</html>
