@@ -248,6 +248,22 @@ export default function NotificationBell() {
         }
     }
 
+    async function cancelFromReminder(e, item) {
+        e.stopPropagation();
+        const url = item.data?.cancel_url;
+        if (!url) return;
+
+        try {
+            await api.post(url);
+            await api.post(`/citizen/notifications/${item.id}/read`).catch(() => {});
+            await load();
+            setOpen(false);
+            navigate('/citizen');
+        } catch (err) {
+            setError(friendlyError(err));
+        }
+    }
+
     async function markAll() {
         try {
             await api.post('/citizen/notifications/read-all');
@@ -421,6 +437,23 @@ export default function NotificationBell() {
                                                             <span className="mt-1 block text-xs text-slate-400">
                                                                 {timeAgo(item.created_at)}
                                                             </span>
+                                                            {item.data?.cancel_url && (
+                                                                <span className="mt-2 block">
+                                                                    <span
+                                                                        role="button"
+                                                                        tabIndex={0}
+                                                                        onClick={(e) => cancelFromReminder(e, item)}
+                                                                        onKeyDown={(e) => {
+                                                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                                                cancelFromReminder(e, item);
+                                                                            }
+                                                                        }}
+                                                                        className="inline-flex items-center rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-100"
+                                                                    >
+                                                                        إلغاء الموعد بضغطة واحدة
+                                                                    </span>
+                                                                </span>
+                                                            )}
                                                         </span>
                                                     </button>
 

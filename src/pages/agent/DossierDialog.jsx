@@ -56,6 +56,8 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
     const [reviewMode, setReviewMode] = useState(false);
     const [reviewNote, setReviewNote] = useState('');
     const [reviewError, setReviewError] = useState('');
+    const [revertMode, setRevertMode] = useState(''); // '' | 'excuse' | 'attended'
+    const [revertReason, setRevertReason] = useState('');
 
     const previewUrl = useRef('');
     const previewSeq = useRef(0);
@@ -202,6 +204,38 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
         }
     }
 
+    async function submitRevertAbsence() {
+        if (!revertReason.trim()) {
+            setActionError('اكتب سبب إلغاء الغياب أو العذر المقبول.');
+            return;
+        }
+
+        setBusy(true);
+        setActionError('');
+
+        try {
+            const { data } = await api.post(`/agent/appointments/${dossier.appointment.id}/revert-absence`, {
+                mode: revertMode,
+                reason: revertReason.trim(),
+            });
+
+            setDossier(data.data);
+            setRevertMode('');
+            setRevertReason('');
+            setNotice(
+                revertMode === 'excuse'
+                    ? 'تم تسجيل العذر المقبول بنجاح (لن يُحتسب هذا الغياب ضمن العقوبة).'
+                    : 'تم تصحيح حالة الموعد وتسجيل حضور المواطن بنجاح ✓'
+            );
+            onChanged();
+        } catch (err) {
+            setActionError(getErrorMessage(err));
+            load();
+        } finally {
+            setBusy(false);
+        }
+    }
+
     const appointment = dossier?.appointment;
     const canManualCheckIn =
         dossier?.status.value === 'waiting' &&
@@ -267,7 +301,16 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                                     {appointment.start_time} - {appointment.end_time}
                                                 </span>
                                             </InfoRow>
-                                            <InfoRow label="حالة الموعد">{appointment.status.label}</InfoRow>
+                                            <InfoRow label="حالة الموعد">
+                                                <span className="inline-flex flex-wrap items-center gap-1.5">
+                                                    <span>{appointment.status.label}</span>
+                                                    {appointment.excused_at && (
+                                                        <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800">
+                                                            بعذر مقبول
+                                                        </span>
+                                                    )}
+                                                </span>
+                                            </InfoRow>
                                         </>
                                     )}
                                 </Block>
@@ -492,6 +535,89 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
 
                                     {!actions && FINAL_HINTS[dossier.status.value] && (
                                         <p className="text-sm text-slate-600">{FINAL_HINTS[dossier.status.value]}</p>
+                                    )}
+
+                                    {dossier.status.value === 'absent' && appointment?.status.value === 'missed' && (
+                                        <div className="mt-3 space-y-3 border-t border-slate-100 pt-3">
+                                            {appointment.excused_at && (
+                                                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+                                                    تم تسجيل عذر مقبول لهذا الغياب، ولن يُحتسب ضمن عقوبة الغياب المتكرر.
+                                                </div>
+                                            )}
+
+                                            {!revertMode ? (
+                                                <div className="flex flex-wrap gap-2">
+                                                    {!appointment.excused_at && (
+                                                        <button
+                                                            type="button"
+                                                            disabled={busy}
+                                                            onClick={() => {
+                                                                setActionError('');
+                                                                setRevertReason('');
+                                                                setRevertMode('excuse');
+                                                            }}
+                                                            className="btn-secondary"
+                                                        >
+                                                            تسجيل عذر مقبول (إعفاء من العقوبة)
+                                                        </button>
+                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        disabled={busy}
+                                                        onClick={() => {
+                                                            setActionError('');
+                                                            setRevertReason('');
+                                                            setRevertMode('attended');
+                                                        }}
+                                                        className="btn-primary"
+                                                    >
+                                                        تصحيح خطأ الوسم (المواطن حضر فعلًا)
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                                    <label htmlFor="revert-reason" className="label">
+                                                        {revertMode === 'excuse'
+                                                            ? 'سبب العذر المقبول (يبقى الموعد فائتًا ولا يُحتسب في العقوبة)'
+                                                            : 'سبب تصحيح الوسم إلى «حضر» (يُفتح الملف للاستقبال)'}
+                                                    </label>
+                                                    <input
+                                                        id="revert-reason"
+                                                        type="text"
+                                                        maxLength={255}
+                                                        className="input"
+                                                        placeholder={
+                                                            revertMode === 'excuse'
+                                                                ? 'مثال: شهادة طبية / ظرف قاهر مثبت'
+                                                                : 'مثال: حضر المواطن في الموعد وتعذّر مسح رمز QR حينها'
+                                                        }
+                                                        value={revertReason}
+                                                        onChange={(e) => setRevertReason(e.target.value)}
+                                                    />
+                                                    <div className="flex gap-2">
+                                                        <button
+                                                            type="button"
+                                                            className="btn-primary"
+                                                            disabled={busy}
+                                                            onClick={submitRevertAbsence}
+                                                        >
+                                                            {busy ? 'جارٍ الحفظ...' : 'تأكيد'}
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="btn-secondary"
+                                                            disabled={busy}
+                                                            onClick={() => {
+                                                                setRevertMode('');
+                                                                setActionError('');
+                                                            }}
+                                                        >
+                                                            تراجع
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
                                     )}
                                 </Block>
                             )}
