@@ -10,6 +10,11 @@
   body {
     @apply bg-slate-50 font-sans text-slate-800 antialiased;
   }
+
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
 }
 
 @layer components {

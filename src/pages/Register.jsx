@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage, getFieldErrors } from '../services/api';
 import BrandLogo from '../components/BrandLogo';
@@ -20,6 +21,8 @@ export default function Register() {
         password_confirmation: '',
     });
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState('');
     const [fieldErrors, setFieldErrors] = useState({});
 
@@ -131,15 +134,26 @@ export default function Register() {
                         hint="8 أحرف على الأقل"
                         error={fieldErrors.password}
                     >
-                        <input
-                            id="password"
-                            type="password"
-                            dir="ltr"
-                            className="input"
-                            value={form.password}
-                            onChange={(e) => setField('password', e.target.value)}
-                            required
-                        />
+                        <div className="relative">
+                            <input
+                                id="password"
+                                type={showPassword ? 'text' : 'password'}
+                                dir="ltr"
+                                className="input pr-10"
+                                value={form.password}
+                                onChange={(e) => setField('password', e.target.value)}
+                                required
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword((prev) => !prev)}
+                                aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                                title={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition hover:text-slate-600"
+                            >
+                                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                            </button>
+                        </div>
                     </FormField>
 
                     <FormField
@@ -147,15 +161,26 @@ export default function Register() {
                         label="تأكيد كلمة المرور"
                         error={fieldErrors.password_confirmation}
                     >
-                        <input
-                            id="password_confirmation"
-                            type="password"
-                            dir="ltr"
-                            className="input"
-                            value={form.password_confirmation}
-                            onChange={(e) => setField('password_confirmation', e.target.value)}
-                            required
-                        />
+                        <div className="relative">
+                            <input
+                                id="password_confirmation"
+                                type={showConfirmPassword ? 'text' : 'password'}
+                                dir="ltr"
+                                className="input pr-10"
+                                value={form.password_confirmation}
+                                onChange={(e) => setField('password_confirmation', e.target.value)}
+                                required
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                                aria-label={showConfirmPassword ? 'إخفاء تأكيد كلمة المرور' : 'إظهار تأكيد كلمة المرور'}
+                                title={showConfirmPassword ? 'إخفاء تأكيد كلمة المرور' : 'إظهار تأكيد كلمة المرور'}
+                                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition hover:text-slate-600"
+                            >
+                                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                            </button>
+                        </div>
                     </FormField>
 
                     <button type="submit" className="btn-primary w-full" disabled={loading}>
