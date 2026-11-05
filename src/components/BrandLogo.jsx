@@ -85,20 +85,6 @@ export default function BrandLogo({ variant = 'header', className = '' }) {
         );
     }
 
-    if (variant === 'nav') {
-        return (
-            <div className={`inline-flex items-center gap-2.5 ${className}`}>
-                <DourekIcon className="h-9 w-9 shrink-0 transition-transform group-hover:scale-105" />
-                <div className="leading-tight text-start">
-                    <div className="text-base font-extrabold text-white">دورك</div>
-                    <div dir="ltr" className="text-[11px] font-bold tracking-wide text-emerald-400">
-                        Dourek
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
     // الوضع الافتراضي: الشريط العلوي (header)
     return (
         <div className={`inline-flex items-center gap-2.5 ${className}`}>
