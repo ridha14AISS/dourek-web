@@ -273,14 +273,10 @@
   }
 }
 
-/* الخلفية المتحركة: خفيفة ومخفّفة نحو المركز كي لا تنافس النص */
+/* الخلفية التفاعلية: القناع يخفّف المركز (لا يخفيه) كي يبقى التفاعل ظاهرًا والنص مقروءًا */
 .ambient-bg {
-  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 0%, rgba(0, 0, 0, 0.55) 55%, #000 100%);
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 0%, rgba(0, 0, 0, 0.55) 55%, #000 100%);
-}
-
-.ambient-grid circle {
-  fill: #0f6e4c;
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.7) 55%, #000 100%);
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.7) 55%, #000 100%);
 }
 
 .ambient-rings {
@@ -295,11 +291,7 @@
 }
 
 .ambient-glow {
-  background: radial-gradient(closest-side, rgba(16, 185, 129, 0.16), transparent);
-}
-
-html.dark .ambient-grid circle {
-  fill: #34d399;
+  background: radial-gradient(closest-side, rgba(16, 185, 129, 0.18), transparent);
 }
 
 html.dark .ambient-rings {
@@ -312,7 +304,7 @@ html.dark .ambient-rings circle[r='4'] {
 }
 
 html.dark .ambient-glow {
-  background: radial-gradient(closest-side, rgba(52, 211, 153, 0.14), transparent);
+  background: radial-gradient(closest-side, rgba(52, 211, 153, 0.16), transparent);
 }
 
 /* High-precision Dark Mode Typography & Component Adaptations */
