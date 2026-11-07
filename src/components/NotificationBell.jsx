@@ -144,7 +144,10 @@ export default function NotificationBell() {
 
     // تحديث دوري (والتبويب ظاهر فقط) + عند العودة إليه
     useEffect(() => {
-        load();
+        let active = true;
+        Promise.resolve().then(() => {
+            if (active) load();
+        });
 
         const timer = setInterval(() => {
             if (document.visibilityState === 'visible') {
@@ -160,6 +163,7 @@ export default function NotificationBell() {
         document.addEventListener('visibilitychange', handleVisibility);
 
         return () => {
+            active = false;
             clearInterval(timer);
             document.removeEventListener('visibilitychange', handleVisibility);
         };

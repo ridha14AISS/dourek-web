@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import api, { getErrorMessage } from '../../services/api';
 import StatusBadge from '../../components/StatusBadge';
 import Modal from '../../components/Modal';
@@ -12,6 +12,7 @@ import { useStagger } from '../../utils/motion';
 import { downloadFile } from '../../utils/download';
 import ReviewNotice from '../../components/ReviewNotice';
 import CorrectDocumentsDialog from './CorrectDocumentsDialog';
+import { useDeferredEffect } from '../../utils/hooks';
 
 
 const HOURS_LIMIT = 24;
@@ -42,7 +43,7 @@ function DeleteDialog({ dossier, onClose, onDone }) {
         try {
             await api.delete(`/citizen/dossiers/${dossier.id}`);
         } catch (err) {
-            throw new Error(getErrorMessage(err));
+            throw new Error(getErrorMessage(err), { cause: err });
         }
         onDone('تم حذف الملف ووثائقه نهائيًا.');
     }
@@ -144,9 +145,7 @@ function RescheduleDialog({ dossier, onClose, onDone }) {
         }
     }, [appointment.date, appointment.start_time, dossier.is_student_priority]);
 
-    useEffect(() => {
-        loadSlots();
-    }, [loadSlots]);
+    useDeferredEffect(loadSlots, [loadSlots]);
 
     async function confirm() {
         if (!slotId) {
@@ -332,9 +331,7 @@ export default function Dashboard() {
         }
     }, []);
 
-    useEffect(() => {
-        load();
-    }, [load]);
+    useDeferredEffect(load, [load]);
 
     function handleDone(message) {
         setAction(null);

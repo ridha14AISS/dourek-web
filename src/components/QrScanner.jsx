@@ -18,14 +18,18 @@ function cameraMessage(err) {
     return 'تعذّر تشغيل الكاميرا. استعمل إدخال الرمز يدويًا.';
 }
 
+const NO_CAMERA_MESSAGE =
+    'الكاميرا غير متاحة على هذا الاتصال. تعمل الكاميرا على localhost أو على موقع https فقط. استعمل إدخال الرمز يدويًا.';
+
 export default function QrScanner({ onScan }) {
     const hostRef = useRef(null);
     const lockedRef = useRef(false);
     const lastHintAt = useRef(0);
     const onScanRef = useRef(onScan);
 
-    const [status, setStatus] = useState('starting'); // starting | running | error
-    const [error, setError] = useState('');
+    const cameraMissing = typeof navigator !== 'undefined' && !navigator.mediaDevices?.getUserMedia;
+    const [status, setStatus] = useState(cameraMissing ? 'error' : 'starting'); // starting | running | error
+    const [error, setError] = useState(cameraMissing ? NO_CAMERA_MESSAGE : '');
     const [hint, setHint] = useState('');
 
     useEffect(() => {
@@ -34,10 +38,6 @@ export default function QrScanner({ onScan }) {
 
     useEffect(() => {
         if (!navigator.mediaDevices?.getUserMedia) {
-            setStatus('error');
-            setError(
-                'الكاميرا غير متاحة على هذا الاتصال. تعمل الكاميرا على localhost أو على موقع https فقط. استعمل إدخال الرمز يدويًا.'
-            );
             return undefined;
         }
 

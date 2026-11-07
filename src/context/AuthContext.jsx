@@ -1,7 +1,6 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import api from '../services/api';
-
-const AuthContext = createContext(null);
+import { AuthContext } from './useAuth';
 
 function readStoredUser() {
     try {
@@ -54,12 +53,4 @@ export function AuthProvider({ children }) {
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-    const ctx = useContext(AuthContext);
-    if (!ctx) {
-        throw new Error('useAuth يجب أن يُستعمل داخل AuthProvider');
-    }
-    return ctx;
 }

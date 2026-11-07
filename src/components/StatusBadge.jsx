@@ -8,16 +8,6 @@ const COLORS = {
     cancelled: 'bg-slate-100 text-slate-600 border-slate-300',
 };
 
-export const STATUS_HINTS = {
-    waiting: 'تم تسجيل موعدك وهو بانتظار فحص الوثائق المرفوعة من طرف العون.',
-    received: 'تم استقبالك عند الشباك.',
-    processing: 'وثيقتك قيد المعالجة لدى المصلحة. سنُعلمك فور جاهزيتها.',
-    ready: 'وثيقتك جاهزة للاستلام.',
-    rejected: 'تعذّر قبول ملفك. راجع السبب أدناه ثم قدّم طلبًا جديدًا.',
-    absent: 'لم تحضر في موعدك. يمكنك حجز موعد جديد.',
-    cancelled: 'تم إلغاء هذا الموعد.',
-};
-
 export default function StatusBadge({ status }) {
     const color = COLORS[status.value] || COLORS.cancelled;
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../../services/api';
 import { formatDate } from '../../utils/format';
+import { useDeferredEffect } from '../../utils/hooks';
 
 const POLL_MS = 60000;
 
@@ -33,9 +34,7 @@ export default function ReviewQueue({ refreshKey, onOpen }) {
     }
   }, []);
 
-  useEffect(() => {
-    load();
-  }, [load, refreshKey]);
+  useDeferredEffect(load, [load, refreshKey]);
 
   useEffect(() => {
     const timer = setInterval(() => {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import api, { getErrorMessage } from '../../services/api';
 import Modal from '../../components/Modal';
 import QrScanner from '../../components/QrScanner';
@@ -9,6 +9,7 @@ import { useStagger } from '../../utils/motion';
 import DossierDialog from './DossierDialog';
 import ReviewQueue from './ReviewQueue';
 import ReviewBadge from '../../components/ReviewBadge';
+import { useDeferredEffect } from '../../utils/hooks';
 
 const POLL_MS = 30000;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -118,9 +119,7 @@ export default function AgentDashboard() {
         [date]
     );
 
-    useEffect(() => {
-        load();
-    }, [load]);
+    useDeferredEffect(load, [load]);
 
     // تحديث تلقائي والتبويب ظاهر
     useEffect(() => {

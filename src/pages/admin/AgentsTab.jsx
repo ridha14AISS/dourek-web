@@ -178,15 +178,22 @@ export default function AgentsTab() {
         }
     }, []);
 
+    // تأجيل الاستدعاء إلى microtask: لا setState متزامن داخل الـeffect، والتنظيف يمنع الجلب المزدوج في StrictMode
     useEffect(() => {
-        load();
+        let active = true;
+        Promise.resolve().then(() => {
+            if (active) load();
+        });
+        return () => {
+            active = false;
+        };
     }, [load]);
 
     async function freeze() {
         try {
             await api.patch(`/admin/agents/${freezing.id}`, { is_active: false });
         } catch (err) {
-            throw new Error(getErrorMessage(err));
+            throw new Error(getErrorMessage(err), { cause: err });
         }
         setFreezing(null);
         setNotice('تم تجميد الحساب، وأُخرج العون من أي جلسة مفتوحة.');
@@ -197,7 +204,7 @@ export default function AgentsTab() {
         try {
             await api.delete(`/admin/agents/${deleting.id}`);
         } catch (err) {
-            throw new Error(getErrorMessage(err));
+            throw new Error(getErrorMessage(err), { cause: err });
         }
         setDeleting(null);
         setNotice('تم حذف حساب العون نهائيًا.');

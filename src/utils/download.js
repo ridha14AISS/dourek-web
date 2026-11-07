@@ -26,7 +26,7 @@ export async function downloadFile(url, filename) {
                 // نتركه كما هو فتظهر الرسالة العامة
             }
         }
-        throw new Error(getErrorMessage(error));
+        throw new Error(getErrorMessage(error), { cause: error });
     }
 }
 /** يجلب ملفًا محميًا (وثيقة مرفوعة) ويعيده Blob للمعاينة */
@@ -43,6 +43,6 @@ export async function fetchBlob(url) {
                 // نتركه كما هو فتظهر الرسالة العامة
             }
         }
-        throw new Error(getErrorMessage(error));
+        throw new Error(getErrorMessage(error), { cause: error });
     }
 }

@@ -40,8 +40,15 @@ export default function ClosedDaysTab() {
         }
     }, []);
 
+    // تأجيل الاستدعاء إلى microtask: لا setState متزامن داخل الـeffect، والتنظيف يمنع الجلب المزدوج في StrictMode
     useEffect(() => {
-        load();
+        let active = true;
+        Promise.resolve().then(() => {
+            if (active) load();
+        });
+        return () => {
+            active = false;
+        };
     }, [load]);
 
     async function close(cancelAppointments) {
@@ -102,7 +109,7 @@ export default function ClosedDaysTab() {
         try {
             await api.delete(`/admin/closed-days/${reopening.id}`);
         } catch (err) {
-            throw new Error(getErrorMessage(err));
+            throw new Error(getErrorMessage(err), { cause: err });
         }
         setReopening(null);
         setNotice('تمت إعادة فتح اليوم. لا تُستعاد المواعيد التي أُلغيت عند إغلاقه.');

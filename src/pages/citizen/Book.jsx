@@ -4,9 +4,11 @@ import { Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import api, { downloadReceipt, getErrorMessage, getFieldErrors } from '../../services/api';
 import { DourekIcon } from '../../components/BrandLogo';
+import DatePartsField from '../../components/DatePartsField';
 import FormField from '../../components/FormField';
 import { formatDate, formatDayChip } from '../../utils/format';
 import { reducedMotion, useStepSlide } from '../../utils/motion';
+import { useDeferredEffect } from '../../utils/hooks';
 
 const DOCUMENT_TYPES = [
     { value: 'identity_card', label: 'بطاقة التعريف الوطنية', hint: 'البطاقة البيومترية' },
@@ -248,15 +250,10 @@ function StepInfo({
                 <h2 className="font-semibold">معلوماتك الشخصية</h2>
 
                 <FormField id="birth_date" label="تاريخ الميلاد" error={infoErrors.birth_date}>
-                    <input
+                    <DatePartsField
                         id="birth_date"
-                        type="date"
-                        dir="ltr"
-                        className="input"
-                        min="1900-01-01"
-                        max={yesterdayIso()}
                         value={info.birth_date}
-                        onChange={(e) => onInfo('birth_date', e.target.value)}
+                        onChange={(iso) => onInfo('birth_date', iso)}
                     />
                 </FormField>
 
@@ -659,15 +656,19 @@ export default function Book() {
         }
 
         let active = true;
-        setReqLoading(true);
-        setReqError('');
 
-        api
-            .get('/requirements', {
-                params: { document_type: type, reason, is_student: isStudent ? 1 : 0 },
+        Promise.resolve()
+            .then(() => {
+                if (!active) return null;
+                setReqLoading(true);
+                setReqError('');
+                return api.get('/requirements', {
+                    params: { document_type: type, reason, is_student: isStudent ? 1 : 0 },
+                });
             })
-            .then(({ data }) => {
-                if (!active) return;
+            .then((res) => {
+                if (!active || !res) return;
+                const { data } = res;
                 setRequirements(data.data);
                 // نحتفظ فقط بملفات الوثائق التي ما زالت مطلوبة
                 setFiles((previous) => {
@@ -708,14 +709,12 @@ export default function Book() {
     }, [isStudent]);
 
     // نحمّل الفترات عند دخول الخطوة 3 (لتكون محدّثة دائمًا)
-    useEffect(() => {
-        if (step === 3) {
-            loadSlots();
-        }
+    useDeferredEffect(() => {
+        if (step === 3) loadSlots();
     }, [step, loadSlots]);
 
     // نضبط الاختيار إذا تغيرت قائمة الفترات
-    useEffect(() => {
+    useDeferredEffect(() => {
         if (slots.length === 0) {
             setSelectedDate('');
             setSlotId(null);
@@ -764,9 +763,9 @@ export default function Book() {
         const fileProblems = {};
 
         if (!info.birth_date) {
-            infoProblems.birth_date = 'تاريخ الميلاد مطلوب.';
-        } else if (info.birth_date < '1900-01-01' || info.birth_date > yesterdayIso()) {
-            infoProblems.birth_date = 'تاريخ الميلاد غير صالح.';
+            infoProblems.birth_date = 'أدخل تاريخ ميلاد كاملًا وصحيحًا (يوم، شهر، سنة).';
+        } else if (info.birth_date <= '1900-01-01' || info.birth_date > yesterdayIso()) {
+            infoProblems.birth_date = 'تاريخ الميلاد يجب أن يكون بعد 1900 وقبل اليوم.';
         }
         if (!info.birth_place.trim()) infoProblems.birth_place = 'مكان الميلاد مطلوب.';
         if (!info.address.trim()) infoProblems.address = 'العنوان مطلوب.';

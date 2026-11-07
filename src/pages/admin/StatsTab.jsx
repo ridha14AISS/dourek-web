@@ -109,13 +109,17 @@ export default function StatsTab() {
         }
 
         let active = true;
-        setLoading(true);
-        setError('');
 
-        api
-            .get('/admin/stats', { params: { from, to } })
-            .then(({ data: response }) => {
-                if (active) setData(response);
+        // تأجيل إلى microtask: لا setState متزامن داخل الـeffect
+        Promise.resolve()
+            .then(() => {
+                if (!active) return null;
+                setLoading(true);
+                setError('');
+                return api.get('/admin/stats', { params: { from, to } });
+            })
+            .then((res) => {
+                if (active && res) setData(res.data);
             })
             .catch((err) => {
                 if (active) setError(getErrorMessage(err));

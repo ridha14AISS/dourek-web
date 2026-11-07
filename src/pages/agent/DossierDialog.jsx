@@ -5,6 +5,7 @@ import StatusBadge from '../../components/StatusBadge';
 import ReviewBadge from '../../components/ReviewBadge';
 import { fetchBlob } from '../../utils/download';
 import { formatDate } from '../../utils/format';
+import { useDeferredEffect } from '../../utils/hooks';
 
 // الانتقالات المسموحة بعد تسجيل حضور المواطن (مطابقة لما يقبله الخادم)
 const ACTIONS = {
@@ -74,9 +75,7 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
         }
     }, [dossierId]);
 
-    useEffect(() => {
-        load();
-    }, [load]);
+    useDeferredEffect(load, [load]);
 
     // تحرير رابط المعاينة عند إغلاق النافذة
     useEffect(

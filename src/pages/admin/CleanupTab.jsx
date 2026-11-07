@@ -47,8 +47,15 @@ export default function CleanupTab() {
         }
     }, [days]);
 
+    // تأجيل الاستدعاء إلى microtask: لا setState متزامن داخل الـeffect، والتنظيف يمنع الجلب المزدوج في StrictMode
     useEffect(() => {
-        load();
+        let active = true;
+        Promise.resolve().then(() => {
+            if (active) load();
+        });
+        return () => {
+            active = false;
+        };
     }, [load]);
 
     async function purge() {
@@ -58,7 +65,7 @@ export default function CleanupTab() {
             const { data } = await api.post('/admin/cleanup', { days });
             result = data.data;
         } catch (err) {
-            throw new Error(getErrorMessage(err));
+            throw new Error(getErrorMessage(err), { cause: err });
         }
 
         setConfirming(false);

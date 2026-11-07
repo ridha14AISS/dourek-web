@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import api, { getErrorMessage, getFieldErrors } from '../services/api';
 import BrandLogo from '../components/BrandLogo';
 import FormField from '../components/FormField';
-import StatusBadge, { STATUS_HINTS } from '../components/StatusBadge';
+import StatusBadge from '../components/StatusBadge';
+import { STATUS_HINTS } from '../utils/statusHints';
 import { onlyDigits } from '../utils/format';
 import { useStagger } from '../utils/motion';
 

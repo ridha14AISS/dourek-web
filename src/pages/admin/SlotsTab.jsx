@@ -457,7 +457,7 @@ function SlotRow({ slot, onChanged }) {
     try {
       await api.delete(`/admin/slots/${slot.id}`);
     } catch (err) {
-      throw new Error(getErrorMessage(err));
+      throw new Error(getErrorMessage(err), { cause: err });
     }
     setDeleting(false);
     onChanged();
@@ -645,8 +645,15 @@ export default function SlotsTab() {
     [from, to, rangeError]
   );
 
+  // تأجيل الاستدعاء إلى microtask: لا setState متزامن داخل الـeffect، والتنظيف يمنع الجلب المزدوج في StrictMode
   useEffect(() => {
-    load();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) load();
+    });
+    return () => {
+      active = false;
+    };
   }, [load]);
 
   const days = useMemo(() => {

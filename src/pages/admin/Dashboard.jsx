@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { reducedMotion, useStagger } from '../../utils/motion';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import AgentsTab from './AgentsTab';
 import CleanupTab from './CleanupTab';
 import ClosedDaysTab from './ClosedDaysTab';

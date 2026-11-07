@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { reducedMotion } from '../utils/motion';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { homePathFor } from '../utils/roles';
 import BrandLogo from '../components/BrandLogo';
 import { ArrowLeft, CalendarCheck, Clock, FileSearch, QrCode, ShieldCheck, UserPlus } from 'lucide-react';
