@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import api, { getErrorMessage, getFieldErrors } from '../../services/api';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import { CalendarOff, Flag, PartyPopper, Wrench } from 'lucide-react';
+import ComboBox from '../../components/ComboBox';
 import FormField from '../../components/FormField';
 import { formatDate, todayIso } from '../../utils/format';
 
-const REASON_SUGGESTIONS = ['عطلة رسمية', 'عطل تقني', 'حداد وطني', 'عيد'];
+const REASON_OPTIONS = [
+    { value: 'عطلة رسمية', icon: CalendarOff, hint: 'يوم عطلة معلن من الدولة' },
+    { value: 'عطل تقني', icon: Wrench, hint: 'عطب في النظام أو التجهيزات' },
+    { value: 'حداد وطني', icon: Flag, hint: 'إغلاق بسبب حداد' },
+    { value: 'عيد', icon: PartyPopper, hint: 'عيد ديني أو وطني' },
+];
 
 export default function ClosedDaysTab() {
     const [days, setDays] = useState([]);
@@ -138,19 +145,14 @@ export default function ClosedDaysTab() {
                     </FormField>
 
                     <FormField id="close-reason" label="السبب (اختياري)" error={fieldErrors.reason}>
-                        <input
+                        <ComboBox
                             id="close-reason"
-                            className="input"
-                            list="close-reasons"
-                            maxLength={255}
                             value={reason}
-                            onChange={(e) => setReason(e.target.value)}
+                            onChange={setReason}
+                            options={REASON_OPTIONS}
+                            maxLength={255}
+                            panelTitle="اختر سببًا أو اكتب سببك"
                         />
-                        <datalist id="close-reasons">
-                            {REASON_SUGGESTIONS.map((item) => (
-                                <option key={item} value={item} />
-                            ))}
-                        </datalist>
                     </FormField>
                 </div>
 

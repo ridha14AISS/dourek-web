@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import api, { getErrorMessage, getFieldErrors } from '../../services/api';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import { Clock } from 'lucide-react';
+import ComboBox from '../../components/ComboBox';
 import FormField from '../../components/FormField';
 import { addDaysIso, daysBetween, formatDate, todayIso } from '../../utils/format';
 
@@ -15,6 +17,11 @@ const WEEK = [
 ];
 
 const MINUTES = [10, 15, 20, 30, 45, 60];
+const MINUTE_OPTIONS = MINUTES.map((m) => ({
+  value: m,
+  label: `${m} دقيقة`,
+  icon: Clock,
+}));
 const MAX_SPAN = 62;
 const HATCH =
   'repeating-linear-gradient(45deg, #bae6fd 0, #bae6fd 3px, #e0f2fe 3px, #e0f2fe 6px)';
@@ -306,18 +313,14 @@ function GenerateForm({ onGenerated }) {
         </FormField>
 
         <FormField id="gen-minutes" label="مدة الفترة" error={fieldErrors.slot_minutes}>
-          <select
+          <ComboBox
             id="gen-minutes"
-            className="input"
+            strict
             value={form.slot_minutes}
-            onChange={(e) => setField('slot_minutes', e.target.value)}
-          >
-            {MINUTES.map((m) => (
-              <option key={m} value={m}>
-                {m} دقيقة
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setField('slot_minutes', String(v))}
+            options={MINUTE_OPTIONS}
+            panelTitle="مدة كل فترة"
+          />
         </FormField>
 
         <FormField id="gen-capacity" label="عدد الأماكن الكلي في كل فترة" error={fieldErrors.capacity}>

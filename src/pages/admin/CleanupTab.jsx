@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../../services/api';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import { CalendarClock } from 'lucide-react';
+import ComboBox from '../../components/ComboBox';
 import FormField from '../../components/FormField';
 
 const PERIODS = [
@@ -9,6 +11,8 @@ const PERIODS = [
     { days: 180, label: 'أقدم من 6 أشهر' },
     { days: 365, label: 'أقدم من سنة' },
 ];
+
+const PERIOD_OPTIONS = PERIODS.map((p) => ({ value: p.days, label: p.label, icon: CalendarClock }));
 
 function formatBytes(bytes) {
     if (!bytes) {
@@ -88,21 +92,17 @@ export default function CleanupTab() {
                 )}
 
                 <FormField id="cleanup-days" label="الملفات التي آخر تحديث لها">
-                    <select
+                    <ComboBox
                         id="cleanup-days"
-                        className="input"
+                        strict
                         value={days}
-                        onChange={(e) => {
-                            setDays(Number(e.target.value));
+                        onChange={(v) => {
+                            setDays(Number(v));
                             setNotice('');
                         }}
-                    >
-                        {PERIODS.map((period) => (
-                            <option key={period.days} value={period.days}>
-                                {period.label}
-                            </option>
-                        ))}
-                    </select>
+                        options={PERIOD_OPTIONS}
+                        panelTitle="اختر المدة"
+                    />
                 </FormField>
 
                 {loading && <p className="text-sm text-slate-500">جارٍ الحساب...</p>}
