@@ -68,8 +68,8 @@ export default function Register() {
         <div className="mx-auto max-w-md">
             <div className="card">
                 <BrandLogo variant="card" />
-                <h1 className="mb-1 text-xl font-bold">إنشاء حساب</h1>
-                <p className="mb-5 text-sm text-slate-500">
+                <h1 className="mb-1 text-xl font-bold dark:text-white">إنشاء حساب</h1>
+                <p className="mb-5 text-sm text-slate-500 dark:text-slate-400">
                     رقم التعريف الوطني موجود في شهادة الميلاد S12.
                 </p>
 
@@ -188,9 +188,9 @@ export default function Register() {
                     </button>
                 </form>
 
-                <p className="mt-4 text-center text-sm text-slate-600">
+                <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
                     لديك حساب؟{' '}
-                    <Link to="/login" className="font-semibold text-emerald-700">
+                    <Link to="/login" className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
                         سجّل الدخول
                     </Link>
                 </p>

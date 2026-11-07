@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { gsap } from 'gsap';
 import { Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import api, { downloadReceipt, getErrorMessage, getFieldErrors } from '../../services/api';
 import { DourekIcon } from '../../components/BrandLogo';
 import FormField from '../../components/FormField';
 import { formatDate, formatDayChip } from '../../utils/format';
+import { reducedMotion, useStepSlide } from '../../utils/motion';
 
 const DOCUMENT_TYPES = [
     { value: 'identity_card', label: 'بطاقة التعريف الوطنية', hint: 'البطاقة البيومترية' },
@@ -52,8 +54,19 @@ function labelOf(list, value) {
 /* ---------- مكوّنات صغيرة ---------- */
 
 function Stepper({ current }) {
+    const percent = ((current - 1) / (STEPS.length - 1)) * 100;
+    const barRef = useRef(null);
+
+    useLayoutEffect(() => {
+        gsap.to(barRef.current, { width: `${percent}%`, duration: reducedMotion() ? 0 : 0.6, ease: 'power3.out' });
+    }, [percent]);
+
     return (
-        <ol className="mb-6 flex items-start justify-between gap-2">
+        <div className="mb-6">
+            <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10" aria-hidden="true">
+                <div ref={barRef} className="h-full rounded-full bg-emerald-700 dark:bg-emerald-400" style={{ width: 0 }} />
+            </div>
+        <ol className="flex items-start justify-between gap-2">
             {STEPS.map((label, index) => {
                 const number = index + 1;
                 const done = number < current;
@@ -78,6 +91,7 @@ function Stepper({ current }) {
                 );
             })}
         </ol>
+        </div>
     );
 }
 
@@ -595,6 +609,8 @@ function Success({ result }) {
 
 export default function Book() {
     const [step, setStep] = useState(1);
+    const stepRef = useRef(null);
+    useStepSlide(stepRef, step);
     const [type, setType] = useState('');
     const [reason, setReason] = useState('');
     const [studentAnswer, setStudentAnswer] = useState(null); // true | false | null
@@ -891,7 +907,7 @@ export default function Book() {
 
             <Stepper current={step} />
 
-            <div className="card space-y-5">
+            <div ref={stepRef} className="card space-y-5">
                 {error && <div className="alert-error">{error}</div>}
 
                 {step === 1 && (

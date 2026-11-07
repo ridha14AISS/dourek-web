@@ -6,7 +6,7 @@ import { DourekIcon } from './BrandLogo';
 export default function PageLoader({ message = 'جارٍ التحميل...' }) {
     return (
         <div
-            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-50/95 backdrop-blur-sm print:hidden"
+            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-50 print:hidden"
             role="status"
             aria-live="polite"
         >

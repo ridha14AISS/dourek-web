@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import api, { getErrorMessage } from '../../services/api';
 import Modal from '../../components/Modal';
 import QrScanner from '../../components/QrScanner';
 import StatusBadge from '../../components/StatusBadge';
 import { formatDate, toLatinDigits } from '../../utils/format';
+import { useStagger } from '../../utils/motion';
 import DossierDialog from './DossierDialog';
 import ReviewQueue from './ReviewQueue';
 import ReviewBadge from '../../components/ReviewBadge';
@@ -82,6 +83,8 @@ export default function AgentDashboard() {
     const [updatedAt, setUpdatedAt] = useState(null);
 
     const [filter, setFilter] = useState('all');
+    const listRef = useRef(null);
+    useStagger(listRef, ':scope > li', [loading, filter, date], { y: 10, stagger: 0.035 });
     const [search, setSearch] = useState('');
 
     const [scanOpen, setScanOpen] = useState(false);
@@ -220,9 +223,9 @@ export default function AgentDashboard() {
     }, []);
 
     const chipClass = (active) =>
-        `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${active
+        `inline-flex items-center gap-1.5 min-h-10 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${active
             ? 'border-emerald-700 bg-emerald-700 text-white'
-            : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+            : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
         }`;
 
     return (
@@ -353,7 +356,7 @@ export default function AgentDashboard() {
                 )}
 
                 {visible.length > 0 && (
-                    <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <ul ref={listRef} className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                         {visible.map((appointment) => (
                             <AppointmentRow
                                 key={appointment.id}

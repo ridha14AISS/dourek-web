@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import api, { getErrorMessage, getFieldErrors } from '../services/api';
 import BrandLogo from '../components/BrandLogo';
 import FormField from '../components/FormField';
 import StatusBadge, { STATUS_HINTS } from '../components/StatusBadge';
 import { onlyDigits } from '../utils/format';
+import { useStagger } from '../utils/motion';
 
 export default function Track() {
     const [receipt, setReceipt] = useState('');
@@ -12,6 +13,8 @@ export default function Track() {
     const [error, setError] = useState('');
     const [fieldErrors, setFieldErrors] = useState({});
     const [result, setResult] = useState(null);
+    const rootRef = useRef(null);
+    useStagger(rootRef, '[data-result]', [result], { y: 22, duration: 0.6 });
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -43,11 +46,11 @@ export default function Track() {
     }
 
     return (
-        <div className="mx-auto max-w-md space-y-6">
+        <div ref={rootRef} className="mx-auto max-w-md space-y-6">
             <div className="card">
                 <BrandLogo variant="card" />
-                <h1 className="mb-1 text-xl font-bold">تتبع ملفك</h1>
-                <p className="mb-5 text-sm text-slate-500">
+                <h1 className="mb-1 text-xl font-bold dark:text-white">تتبع ملفك</h1>
+                <p className="mb-5 text-sm text-slate-500 dark:text-slate-400">
                     أدخل رقم الوصل ورقم التعريف الوطني معًا.
                 </p>
 
@@ -87,7 +90,7 @@ export default function Track() {
             </div>
 
             {result && (
-                <div className="card space-y-3">
+                <div data-result className="card space-y-3">
                     <div className="flex items-center justify-between">
                         <span className="text-sm text-slate-500">رقم الوصل</span>
                         <span dir="ltr" className="font-semibold">

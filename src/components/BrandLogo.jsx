@@ -42,28 +42,35 @@ export function DourekIcon({ className = 'h-10 w-10', framed = false }) {
 export default function BrandLogo({ variant = 'header', className = '' }) {
     if (variant === 'hero') {
         return (
-            <div className={`inline-flex flex-col items-center ${className}`}>
-                <img
-                    src="/dourek-logo.svg"
-                    alt="دورك — Dourek | Rendez-vous biométrique · Commune"
-                    className="h-24 w-auto sm:h-28"
-                />
+            <div className={`inline-flex flex-col items-center gap-3 ${className}`}>
+                <DourekIcon className="h-20 w-20 sm:h-24 sm:w-24" />
+                <div className="text-center">
+                    <div className="flex items-baseline justify-center gap-2">
+                        <span className="text-3xl font-black text-[#17352B] dark:text-white sm:text-4xl">دورك</span>
+                        <span dir="ltr" className="text-sm font-bold tracking-wider text-emerald-700 dark:text-emerald-400 sm:text-base">
+                            Dourek
+                        </span>
+                    </div>
+                    <div className="text-xs font-medium text-slate-500 dark:text-slate-300">
+                        مصلحة الوثائق البيومترية بالبلدية · Rendez-vous biométrique
+                    </div>
+                </div>
             </div>
         );
     }
 
     if (variant === 'card') {
         return (
-            <div className={`mb-4 flex items-center gap-3 border-b border-slate-100 pb-3.5 ${className}`}>
-                <DourekIcon className="h-11 w-11 shadow-sm" />
+            <div className={`mb-4 flex items-center gap-3 border-b border-slate-100 pb-3.5 dark:border-white/10 ${className}`}>
+                <DourekIcon className="h-11 w-11" />
                 <div>
                     <div className="flex items-baseline gap-2">
-                        <span className="text-lg font-extrabold text-[#17352B]">دورك</span>
-                        <span dir="ltr" className="text-xs font-bold tracking-wider text-emerald-700">
+                        <span className="text-lg font-extrabold text-[#17352B] dark:text-slate-100">دورك</span>
+                        <span dir="ltr" className="text-xs font-bold tracking-wider text-emerald-700 dark:text-emerald-400">
                             Dourek
                         </span>
                     </div>
-                    <div className="text-[11px] text-slate-500">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
                         مصلحة الوثائق البيومترية بالبلدية
                     </div>
                 </div>
@@ -75,35 +82,31 @@ export default function BrandLogo({ variant = 'header', className = '' }) {
         return (
             <div className={`inline-flex items-center justify-center gap-2.5 ${className}`}>
                 <DourekIcon className="h-6 w-6" />
-                <span className="font-bold text-[#17352B]">دورك</span>
-                <span className="text-slate-300">|</span>
-                <span>مصلحة الوثائق البيومترية بالبلدية</span>
-                <span dir="ltr" className="hidden text-slate-400 sm:inline">
+                <span className="font-bold text-[#17352B] dark:text-slate-200">دورك</span>
+                <span className="text-slate-300 dark:text-slate-600">|</span>
+                <span className="dark:text-slate-300">مصلحة الوثائق البيومترية بالبلدية</span>
+                <span dir="ltr" className="hidden text-slate-400 sm:inline dark:text-slate-500">
                     · Rendez-vous biométrique
                 </span>
             </div>
         );
     }
 
-    // الوضع الافتراضي: الشريط العلوي (header)
+    // الوضع الافتراضي: الشريط العلوي
     return (
         <div className={`inline-flex items-center gap-2.5 ${className}`}>
-            <DourekIcon className="h-10 w-10 transition-transform group-hover:scale-105" />
+            <DourekIcon className="h-10 w-10" />
             <div className="leading-tight">
                 <div className="flex items-baseline gap-1.5">
-                    <span className="text-xl font-extrabold text-[#17352B]">دورك</span>
-                    <span
-                        dir="ltr"
-                        className="text-xs font-bold tracking-wider text-[#0F6E4C]"
-                    >
+                    <span className="text-xl font-extrabold text-[#17352B] dark:text-white">دورك</span>
+                    <span dir="ltr" className="text-xs font-bold tracking-wider text-emerald-700 dark:text-emerald-400">
                         Dourek
                     </span>
                 </div>
-                <div className="text-[10px] font-medium text-slate-500">
+                <div className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
                     مواعيد الوثائق البيومترية
                 </div>
             </div>
         </div>
     );
 }
-

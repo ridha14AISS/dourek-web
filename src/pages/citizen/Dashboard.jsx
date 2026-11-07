@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../../context/AuthContext';
@@ -8,6 +8,7 @@ import Modal from '../../components/Modal';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import SlotPicker from '../../components/SlotPicker';
 import { formatDate } from '../../utils/format';
+import { useStagger } from '../../utils/motion';
 import { downloadFile } from '../../utils/download';
 import ReviewNotice from '../../components/ReviewNotice';
 import CorrectDocumentsDialog from './CorrectDocumentsDialog';
@@ -281,10 +282,10 @@ function DossierCard({ dossier, qrOpen, onToggleQr, onCancel, onReschedule, onRe
 
                     {qrOpen && (
                         <div className="space-y-2 text-center">
-                            <div className="inline-block rounded-xl border border-slate-200 bg-white p-3">
+                            <div className="qr-white-plate inline-block rounded-2xl border border-slate-200 bg-white p-4 shadow-md">
                                 <QRCodeSVG value={appointment.qr_token} size={160} />
                             </div>
-                            <p className="text-xs text-slate-500">قدّم هذا الرمز للعون عند الشباك.</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">قدّم هذا الرمز للعون عند الشباك.</p>
                         </div>
                     )}
                 </div>
@@ -308,8 +309,10 @@ function DossierCard({ dossier, qrOpen, onToggleQr, onCancel, onReschedule, onRe
 
 export default function Dashboard() {
     const { user } = useAuth();
+    const gridRef = useRef(null);
     const [dossiers, setDossiers] = useState([]);
     const [loading, setLoading] = useState(true);
+    useStagger(gridRef, ':scope > *', [loading], { y: 24, stagger: 0.09 });
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
     const [qrOpenId, setQrOpenId] = useState(null);
@@ -387,7 +390,7 @@ export default function Dashboard() {
                 </div>
             )}
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div ref={gridRef} className="grid gap-4 md:grid-cols-2">
                 {dossiers.map((dossier) => (
                     <DossierCard
                         key={dossier.id}

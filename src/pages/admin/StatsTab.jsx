@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import CountUp from '../../components/CountUp';
+import { reducedMotion } from '../../utils/motion';
 import api, { getErrorMessage } from '../../services/api';
 import { addDaysIso, formatDate, todayIso } from '../../utils/format';
 
@@ -34,11 +37,13 @@ const TONES = {
     amber: 'text-amber-600',
 };
 
-function StatCard({ label, value, hint, tone = 'slate' }) {
+function StatCard({ label, value, suffix = '', hint, tone = 'slate' }) {
     return (
         <div className="card">
             <div className="text-sm text-slate-500">{label}</div>
-            <div className={`mt-1 text-3xl font-bold ${TONES[tone]}`}>{value}</div>
+            <div className={`mt-1 text-3xl font-bold ${TONES[tone]}`}>
+                <CountUp value={value} suffix={suffix} />
+            </div>
             {hint && <div className="mt-1 text-xs text-slate-400">{hint}</div>}
         </div>
     );
@@ -47,9 +52,19 @@ function StatCard({ label, value, hint, tone = 'slate' }) {
 function BarList({ title, items, colors }) {
     const shown = items.filter((item) => item.count > 0);
     const total = items.reduce((sum, item) => sum + item.count, 0);
+    const rootRef = useRef(null);
+
+    useLayoutEffect(() => {
+        const root = rootRef.current;
+        if (!root || reducedMotion()) return undefined;
+        const ctx = gsap.context(() => {
+            gsap.from('[data-bar]', { width: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.15 });
+        }, root);
+        return () => ctx.revert();
+    }, [total, shown.length]);
 
     return (
-        <div className="card space-y-3">
+        <div ref={rootRef} className="card space-y-3">
             <h3 className="font-semibold">{title}</h3>
 
             {total === 0 && <p className="text-sm text-slate-500">لا توجد بيانات في هذه الفترة.</p>}
@@ -67,6 +82,7 @@ function BarList({ title, items, colors }) {
                         </div>
                         <div className="h-2 rounded-full bg-slate-100">
                             <div
+                                data-bar
                                 className={`h-2 rounded-full ${colors[item.value] || 'bg-slate-400'}`}
                                 style={{ width: `${percent}%` }}
                             />
@@ -180,7 +196,7 @@ export default function StatsTab() {
                         الفترة: {formatDate(data.period.from)} ← {formatDate(data.period.to)}
                     </p>
 
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                         <StatCard
                             label="الملفات المسجَّلة"
                             value={data.dossiers.total}
@@ -190,7 +206,8 @@ export default function StatsTab() {
                         <StatCard label="غابوا" value={appointments.missed} tone="amber" />
                         <StatCard
                             label="نسبة الغياب"
-                            value={`${rate}%`}
+                            value={rate}
+                            suffix="%"
                             tone={rate >= 30 ? 'red' : rate >= 15 ? 'amber' : 'emerald'}
                             hint="الغائبون ÷ (الحاضرون + الغائبون)، للمواعيد التي انتهى وقتها فقط"
                         />

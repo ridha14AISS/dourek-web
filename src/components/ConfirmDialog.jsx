@@ -29,7 +29,7 @@ export default function ConfirmDialog({
             <div className="space-y-4">
                 {error && <div className="alert-error">{error}</div>}
 
-                <div className="text-sm text-slate-600">{children}</div>
+                <div className="text-sm text-slate-600 dark:text-slate-300">{children}</div>
 
                 <div className="flex justify-end gap-2">
                     <button type="button" className="btn-secondary" onClick={onClose} disabled={busy}>

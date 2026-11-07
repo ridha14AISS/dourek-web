@@ -43,8 +43,8 @@ export default function Login() {
         <div className="mx-auto max-w-md">
             <div className="card">
                 <BrandLogo variant="card" />
-                <h1 className="mb-1 text-xl font-bold">تسجيل الدخول</h1>
-                <p className="mb-5 text-sm text-slate-500">
+                <h1 className="mb-1 text-xl font-bold dark:text-white">تسجيل الدخول</h1>
+                <p className="mb-5 text-sm text-slate-500 dark:text-slate-400">
                     المواطن يدخل برقم التعريف الوطني، والعون والمدير بالبريد الإلكتروني.
                 </p>
 
@@ -90,9 +90,9 @@ export default function Login() {
                     </button>
                 </form>
 
-                <p className="mt-4 text-center text-sm text-slate-600">
+                <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
                     ليس لديك حساب؟{' '}
-                    <Link to="/register" className="font-semibold text-emerald-700">
+                    <Link to="/register" className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
                         أنشئ حسابًا
                     </Link>
                 </p>
