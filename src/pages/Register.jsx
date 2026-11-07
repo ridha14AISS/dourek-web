@@ -89,7 +89,7 @@ export default function Register() {
                         />
                     </FormField>
 
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-4 min-[400px]:grid-cols-2">
                         <FormField id="first_name" label="الاسم" error={fieldErrors.first_name}>
                             <input
                                 id="first_name"

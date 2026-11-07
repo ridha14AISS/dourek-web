@@ -258,7 +258,7 @@ function GenerateForm({ onGenerated }) {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4">
         <FormField id="gen-from" label="من تاريخ" error={fieldErrors.date_from}>
           <input
             id="gen-from"
@@ -335,6 +335,7 @@ function GenerateForm({ onGenerated }) {
 
         <FormField
           id="gen-priority"
+          className="col-span-2 sm:col-span-1"
           label="منها حصة مخصصة للتلاميذ (BEM)"
           hint="تتحول تلقائيًا إلى أماكن عادية قبل الموعد بـ 48 ساعة إن لم تُحجز."
           error={fieldErrors.priority_capacity}
@@ -668,8 +669,8 @@ export default function SlotsTab() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="font-semibold">الفترات الحالية</h2>
-          <div className="flex flex-wrap items-end gap-2">
-            <div>
+          <div className="grid w-full grid-cols-2 items-end gap-2 sm:flex sm:w-auto sm:flex-wrap">
+            <div className="min-w-0">
               <label htmlFor="slots-from" className="label">
                 من
               </label>
@@ -682,7 +683,7 @@ export default function SlotsTab() {
                 onChange={(e) => setFrom(e.target.value)}
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label htmlFor="slots-to" className="label">
                 إلى
               </label>
@@ -696,7 +697,7 @@ export default function SlotsTab() {
                 onChange={(e) => setTo(e.target.value)}
               />
             </div>
-            <button type="button" className="btn-secondary" onClick={() => load()}>
+            <button type="button" className="btn-secondary col-span-2 sm:col-span-1" onClick={() => load()}>
               تحديث
             </button>
           </div>

@@ -141,8 +141,8 @@ export default function StatsTab() {
     return (
         <div className="space-y-6">
             <div className="card space-y-3">
-                <div className="flex flex-wrap items-end gap-3">
-                    <div>
+                <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
+                    <div className="min-w-0">
                         <label htmlFor="stats-from" className="label">
                             من
                         </label>
@@ -156,7 +156,7 @@ export default function StatsTab() {
                             onChange={(e) => setFrom(e.target.value)}
                         />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                         <label htmlFor="stats-to" className="label">
                             إلى
                         </label>

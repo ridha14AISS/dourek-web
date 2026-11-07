@@ -81,7 +81,7 @@ export default function Home() {
                         المنصة الرقمية لحجز مواعيد الوثائق البيومترية
                     </p>
 
-                    <h1 data-enter className="mb-4 text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl lg:text-5xl dark:text-white">
+                    <h1 data-enter className="mb-4 text-[clamp(1.75rem,5.6vw+0.7rem,3.1rem)] font-extrabold leading-tight text-slate-900 dark:text-white">
                         احجز موعدك لاستخراج وثائقك
                         <span className="block text-emerald-700 dark:text-emerald-400">بلا طابور وبلا انتظار</span>
                     </h1>

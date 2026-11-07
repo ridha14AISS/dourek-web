@@ -7,7 +7,7 @@ const COLORS = {
 export default function ReviewBadge({ review }) {
   return (
     <span
-      className={`inline-block rounded-full border px-3 py-1 text-xs font-semibold ${
+      className={`inline-block shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold ${
         COLORS[review.value] || COLORS.pending
       }`}
     >
