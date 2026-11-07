@@ -9,6 +9,7 @@ import { useStagger } from '../../utils/motion';
 import DossierDialog from './DossierDialog';
 import ReviewQueue from './ReviewQueue';
 import ReviewBadge from '../../components/ReviewBadge';
+import CorrectionBadge from '../../components/CorrectionBadge';
 import { useDeferredEffect } from '../../utils/hooks';
 
 const POLL_MS = 30000;
@@ -65,6 +66,7 @@ function AppointmentRow({ appointment, onOpen }) {
                             أولوية تلميذ (BEM)
                         </span>
                     )}
+                    {dossier.status.value === 'waiting' && <CorrectionBadge correction={dossier.correction} />}
                     {dossier.status.value === 'waiting' && <ReviewBadge review={dossier.review} />}
                     <StatusBadge status={dossier.status} />
                 </span>

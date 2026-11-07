@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../../services/api';
 import { formatDate } from '../../utils/format';
 import { useDeferredEffect } from '../../utils/hooks';
+import CorrectionBadge from '../../components/CorrectionBadge';
 
 const POLL_MS = 60000;
 
@@ -112,6 +113,8 @@ export default function ReviewQueue({ refreshKey, onOpen }) {
                       )}
                     </span>
                   </span>
+
+                  <CorrectionBadge correction={dossier.correction} />
 
                   <span className="text-sm font-semibold text-emerald-700">راجع</span>
                 </button>

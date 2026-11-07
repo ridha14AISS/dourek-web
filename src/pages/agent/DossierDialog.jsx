@@ -3,6 +3,8 @@ import api, { getErrorMessage } from '../../services/api';
 import Modal from '../../components/Modal';
 import StatusBadge from '../../components/StatusBadge';
 import ReviewBadge from '../../components/ReviewBadge';
+import CorrectionBadge from '../../components/CorrectionBadge';
+import { timeAgo } from '../../utils/format';
 import { fetchBlob } from '../../utils/download';
 import { formatDate } from '../../utils/format';
 import { useDeferredEffect } from '../../utils/hooks';
@@ -316,6 +318,23 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                             </div>
 
                             <Block title="الوثائق المرفوعة">
+                                {dossier.correction && (
+                                    <div
+                                        role="status"
+                                        className="space-y-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-2.5 text-sm text-sky-900"
+                                    >
+                                        <div className="font-semibold">
+                                            صحّح المواطن {dossier.correction.documents.length === 1 ? 'وثيقة واحدة' : `${dossier.correction.documents.length} وثائق`}{' '}
+                                            بعد إخطاره ({timeAgo(dossier.correction.corrected_at)})
+                                        </div>
+                                        <div className="text-xs">
+                                            الوثائق المُصحَّحة: {dossier.correction.documents.map((d) => d.label).join('، ')}
+                                        </div>
+                                        {dossier.correction.note && (
+                                            <div className="text-xs">ما طلبته منه: {dossier.correction.note}</div>
+                                        )}
+                                    </div>
+                                )}
                                 <p className="text-xs text-slate-500">
                                     تحقّق من صحة ووضوح الوثائق المرفوعة قبل حضور المواطن، وطابقها مع الأصول عند الشباك.
                                 </p>
@@ -326,9 +345,21 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                 )}
                                 <ul className="divide-y divide-slate-100">
                                     {dossier.documents.map((doc) => (
-                                        <li key={doc.id} className="flex items-center justify-between gap-3 py-2">
+                                        <li
+                                            key={doc.id}
+                                            className={`flex items-center justify-between gap-3 py-2 ${
+                                                doc.corrected_at ? 'rounded-lg border-r-4 border-sky-500 bg-sky-50/70 px-3 dark:bg-sky-500/10' : ''
+                                            }`}
+                                        >
                                             <div className="min-w-0">
-                                                <div className="text-sm font-medium">{doc.label}</div>
+                                                <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                                                    {doc.label}
+                                                    {doc.corrected_at && (
+                                                        <span className="inline-flex items-center rounded-full bg-sky-600 px-2 py-0.5 text-[11px] font-semibold text-white">
+                                                            صُحّحت · {timeAgo(doc.corrected_at)}
+                                                        </span>
+                                                    )}
+                                                </div>
                                                 <div dir="ltr" className="truncate text-xs text-slate-400">
                                                     {doc.original_name}
                                                 </div>
@@ -356,6 +387,7 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                     <div className="flex flex-wrap items-center gap-2">
                                         <span className="text-sm text-slate-500">الحالة:</span>
                                         <ReviewBadge review={dossier.review} />
+                                        <CorrectionBadge correction={dossier.correction} />
                                     </div>
 
                                     {dossier.review.note && (
