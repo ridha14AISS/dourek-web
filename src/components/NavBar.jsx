@@ -10,12 +10,9 @@ import ThemeToggle from './ThemeToggle';
 
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-const desktopLink = ({ isActive }) =>
-    `relative z-10 inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors duration-150 ${
-        isActive
-            ? 'text-white dark:text-emerald-950'
-            : 'text-slate-700 hover:text-emerald-800 dark:text-slate-300 dark:hover:text-emerald-300'
-    }`;
+// لون النص يتبع مكان المؤشر الأخضر (data-lit) لا حالة «نشط»، فيبقى مقروءًا فوق المؤشر وخارجه
+const desktopLink = () =>
+    'nav-link relative z-10 inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold text-slate-700 transition-colors duration-150 hover:text-emerald-800 dark:text-slate-300 dark:hover:text-emerald-300';
 
 const mobileLink = ({ isActive }) =>
     `flex min-h-14 items-center justify-between border-b border-slate-200 py-3 text-2xl font-extrabold dark:border-white/10 ${
@@ -40,6 +37,10 @@ export default function NavBar() {
     const moveTo = useCallback((el, instant = false) => {
         const pill = pillRef.current;
         if (!pill) return;
+
+        // الرابط الواقع تحت المؤشر يأخذ لون النص المعاكس لخلفيته الخضراء
+        listRef.current?.querySelectorAll('[data-lit]').forEach((n) => n.removeAttribute('data-lit'));
+        if (el) el.setAttribute('data-lit', 'true');
         if (!el) {
             gsap.to(pill, { opacity: 0, duration: instant ? 0 : 0.2 });
             return;
