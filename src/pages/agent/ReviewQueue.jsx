@@ -100,7 +100,7 @@ export default function ReviewQueue({ refreshKey, onOpen }) {
                     </span>
                   </span>
 
-                  <span className="min-w-0 flex-1">
+                  <span className="min-w-[9rem] flex-1">
                     <span className="block font-semibold">
                       {citizen.first_name} {citizen.last_name}
                     </span>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api, { getErrorMessage } from '../services/api';
+import { useAuth } from '../context/useAuth';
 import { timeAgo } from '../utils/format';
 
 const POLL_MS = 60000;
@@ -116,6 +117,9 @@ function Skeleton() {
 
 export default function NotificationBell() {
     const navigate = useNavigate();
+    const { user } = useAuth();
+    // المواطن والعون لكل منهما مسار إشعارات ووجهة خاصة
+    const base = user?.role === 'citizen' ? '/citizen' : '/agent';
     const wrapperRef = useRef(null);
     const prevUnread = useRef(0);
 
@@ -130,7 +134,7 @@ export default function NotificationBell() {
 
     const load = useCallback(async () => {
         try {
-            const { data } = await api.get('/citizen/notifications');
+            const { data } = await api.get(`${base}/notifications`);
             setItems(data.data);
             setUnread(data.unread_count);
             setTotal(data.meta.total);
@@ -140,7 +144,7 @@ export default function NotificationBell() {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [base]);
 
     // تحديث دوري (والتبويب ظاهر فقط) + عند العودة إليه
     useEffect(() => {
@@ -235,7 +239,9 @@ export default function NotificationBell() {
 
     async function handleItemClick(item) {
         setOpen(false);
-        navigate('/citizen');
+        // العون: يفتح ملف المواطن مباشرة من الإشعار
+        const dossierId = item.data?.dossier_id;
+        navigate(base === '/agent' && dossierId ? `/agent?dossier=${dossierId}` : base);
 
         if (item.is_read) {
             return;
@@ -246,7 +252,7 @@ export default function NotificationBell() {
         setUnread((current) => Math.max(0, current - 1));
 
         try {
-            await api.post(`/citizen/notifications/${item.id}/read`);
+            await api.post(`${base}/notifications/${item.id}/read`);
         } catch {
             load();
         }
@@ -259,10 +265,10 @@ export default function NotificationBell() {
 
         try {
             await api.post(url);
-            await api.post(`/citizen/notifications/${item.id}/read`).catch(() => {});
+            await api.post(`${base}/notifications/${item.id}/read`).catch(() => {});
             await load();
             setOpen(false);
-            navigate('/citizen');
+            navigate(base);
         } catch (err) {
             setError(friendlyError(err));
         }
@@ -270,7 +276,7 @@ export default function NotificationBell() {
 
     async function markAll() {
         try {
-            await api.post('/citizen/notifications/read-all');
+            await api.post(`${base}/notifications/read-all`);
             setItems((current) => current.map((n) => ({ ...n, is_read: true })));
             setUnread(0);
         } catch (err) {
@@ -287,7 +293,7 @@ export default function NotificationBell() {
         }
 
         try {
-            await api.delete(`/citizen/notifications/${item.id}`);
+            await api.delete(`${base}/notifications/${item.id}`);
         } catch {
             load();
         }
@@ -295,7 +301,7 @@ export default function NotificationBell() {
 
     async function removeRead() {
         try {
-            await api.delete('/citizen/notifications/read');
+            await api.delete(`${base}/notifications/read`);
             await load();
         } catch (err) {
             setError(friendlyError(err));

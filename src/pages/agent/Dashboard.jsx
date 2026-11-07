@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import api, { getErrorMessage } from '../../services/api';
 import Modal from '../../components/Modal';
@@ -50,7 +51,7 @@ function AppointmentRow({ appointment, onOpen }) {
                     {appointment.start_time} - {appointment.end_time}
                 </span>
 
-                <span className="min-w-0 flex-1">
+                <span className="min-w-[9rem] flex-1">
                     <span className="block font-semibold">
                         {citizen.first_name} {citizen.last_name}
                     </span>
@@ -95,6 +96,7 @@ export default function AgentDashboard() {
     const [checkInBusy, setCheckInBusy] = useState(false);
     const [checkInError, setCheckInError] = useState('');
 
+    const [searchParams, setSearchParams] = useSearchParams();
     const [openDossierId, setOpenDossierId] = useState(null);
     const [justChecked, setJustChecked] = useState(false);
     const [queueKey, setQueueKey] = useState(0);
@@ -222,6 +224,15 @@ export default function AgentDashboard() {
         setOpenDossierId(null);
         setJustChecked(false);
     }, []);
+
+    // فتح ملف مباشرة من إشعار (/agent?dossier=ID) ثم تنظيف الرابط
+    const dossierParam = searchParams.get('dossier');
+    useDeferredEffect(() => {
+        if (!dossierParam) return;
+        setOpenDossierId(Number(dossierParam) || null);
+        setJustChecked(false);
+        setSearchParams({}, { replace: true });
+    }, [dossierParam]);
 
     const chipClass = (active) =>
         `inline-flex items-center gap-1.5 min-h-10 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${active
