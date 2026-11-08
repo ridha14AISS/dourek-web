@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { gsap } from 'gsap';
 import { reducedMotion } from '../utils/motion';
 
@@ -84,10 +85,11 @@ export default function Modal({ title, onClose, size = 'md', children }) {
         };
     }, []);
 
-    return (
+    // portal إلى body: خارج سياق تكديس <main> (z-10) فيعلو النافبار (z-40) والتذييل
+    return createPortal(
         <div
             ref={overlayRef}
-            className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/70 p-4 sm:items-center"
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/70 p-4 sm:items-center"
             onClick={() => closeRef.current()}
         >
             <div
@@ -102,6 +104,7 @@ export default function Modal({ title, onClose, size = 'md', children }) {
                 <h2 className="mb-4 text-lg font-bold text-slate-800 dark:text-white">{title}</h2>
                 {children}
             </div>
-        </div>
+        </div>,
+        document.body,
     );
 }
