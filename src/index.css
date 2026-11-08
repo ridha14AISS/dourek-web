@@ -181,6 +181,56 @@
     background: #0b1210;
   }
 
+  /* أشرطة التمرير: خط أخضر رقيق بلا مسار ولا أسهم، في الصفحة وكل الخانات القابلة للتمرير.
+     يبقى مرئيًا (دليل على وجود محتوى إضافي) ولا يُخفى. */
+
+  /* Firefox وما لا يدعم أشباه عناصر WebKit: الخاصيتان القياسيتان */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(15, 110, 76, 0.55) transparent;
+    }
+
+    html.dark,
+    html.dark * {
+      scrollbar-color: rgba(52, 211, 153, 0.5) transparent;
+    }
+  }
+
+  /* Chrome وEdge وSafari: تحكم كامل، بلا أزرار أسهم */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(15, 110, 76, 0.55);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(15, 110, 76, 0.85);
+  }
+
+  html.dark ::-webkit-scrollbar-thumb {
+    background: rgba(52, 211, 153, 0.5);
+  }
+
+  html.dark ::-webkit-scrollbar-thumb:hover {
+    background: rgba(52, 211, 153, 0.8);
+  }
+
   [role='tablist'] {
     scrollbar-width: none;
   }
