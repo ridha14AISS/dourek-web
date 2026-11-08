@@ -4,13 +4,16 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../../context/useAuth';
 import api, { getErrorMessage } from '../../services/api';
 import StatusBadge from '../../components/StatusBadge';
+import StatusTimeline from '../../components/StatusTimeline';
+import ActionMenu from '../../components/ActionMenu';
+import { SkeletonCards } from '../../components/Skeleton';
+import { CalendarClock, Download, FileX2, Maximize2, Trash2, XCircle } from 'lucide-react';
 import Modal from '../../components/Modal';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import SlotPicker from '../../components/SlotPicker';
 import { formatDate } from '../../utils/format';
 import { useStagger } from '../../utils/motion';
 import { downloadFile } from '../../utils/download';
-import ReviewNotice from '../../components/ReviewNotice';
 import CorrectDocumentsDialog from './CorrectDocumentsDialog';
 import { useDeferredEffect } from '../../utils/hooks';
 
@@ -203,108 +206,125 @@ function RescheduleDialog({ dossier, onClose, onDone }) {
 
 /* ---------- بطاقة الملف ---------- */
 
-function DossierCard({ dossier, qrOpen, onToggleQr, onCancel, onReschedule, onReceipt, receiptBusy, onCorrect, onDelete }) {
+function DossierCard({ dossier, onCancel, onReschedule, onReceipt, receiptBusy, onCorrect, onDelete, onQrLarge }) {
     const appointment = dossier.appointment;
     const editable = isEditable(dossier);
     const modifiable = editable && canModify(appointment);
+    const needsFix = editable && dossier.review.value === 'needs_correction';
+    const approved = editable && dossier.review.value === 'approved';
+
+    // إجراء رئيسي واحد حسب حالة الملف، والباقي في قائمة «⋯»
+    const menu = [
+        needsFix && editable && {
+            label: receiptBusy ? 'جارٍ التحميل...' : 'تحميل الوصل PDF',
+            icon: Download,
+            onClick: onReceipt,
+            disabled: receiptBusy,
+        },
+        editable && {
+            label: 'تأجيل الموعد',
+            icon: CalendarClock,
+            onClick: onReschedule,
+            disabled: !modifiable,
+            hint: 'متاح حتى 24 ساعة قبل الموعد',
+        },
+        editable && {
+            label: 'إلغاء الموعد',
+            icon: XCircle,
+            onClick: onCancel,
+            danger: true,
+            disabled: !modifiable,
+            hint: 'متاح حتى 24 ساعة قبل الموعد',
+        },
+        isDeletable(dossier) && { label: 'حذف الملف نهائيًا', icon: Trash2, onClick: onDelete, danger: true },
+    ];
 
     return (
-        <div className="card space-y-3">
-            <div className="flex items-start justify-between gap-2">
-                <div>
-                    <h2 className="font-semibold">{dossier.document_type.label}</h2>
-                    <p className="text-sm text-slate-500">
-                        {dossier.reason.label}
+        <article className="card space-y-4" aria-label={`ملف ${dossier.document_type.label}`}>
+            <header className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                    <h2 className="font-bold text-slate-900 dark:text-white">{dossier.document_type.label}</h2>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600 dark:text-slate-400">
+                        <span>{dossier.reason.label}</span>
+                        <span aria-hidden="true">·</span>
+                        <span dir="ltr" className="font-mono text-xs">{dossier.receipt_number}</span>
                         {dossier.is_student_priority && (
-                            <span className="mr-2 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">
+                            <span className="inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">
                                 أولوية تلميذ (BEM)
                             </span>
                         )}
                     </p>
                 </div>
                 <StatusBadge status={dossier.status} />
-            </div>
+            </header>
 
-            <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-500">رقم الوصل</span>
-                <span dir="ltr" className="font-medium">
-                    {dossier.receipt_number}
-                </span>
-            </div>
+            <StatusTimeline status={dossier.status} timeline={dossier.timeline} />
 
             {appointment && (
-                <div className="rounded-lg bg-slate-50 p-3 text-sm">
-                    <div className="font-medium">{formatDate(appointment.date)}</div>
-                    <div className="text-slate-500">
-                        من {appointment.start_time} إلى {appointment.end_time}
-                    </div>
-                </div>
-            )}
-
-            {editable && <ReviewNotice dossier={dossier} onCorrect={onCorrect} />}
-
-            {dossier.rejection_reason && (
-                <div className="alert-error">سبب الرفض: {dossier.rejection_reason}</div>
-            )}
-
-            {editable && (
-                <div className="space-y-3 border-t border-slate-100 pt-3">
-                    <div className="flex flex-wrap gap-2">
-                        <button type="button" className="btn-secondary" onClick={onToggleQr}>
-                            {qrOpen ? 'إخفاء رمز QR' : 'عرض رمز QR'}
-                        </button>
-                        <button type="button" className="btn-secondary" onClick={onReceipt} disabled={receiptBusy}>
-                            {receiptBusy ? 'جارٍ التحميل...' : 'تحميل الوصل PDF'}
-                        </button>
-
-                        {modifiable && (
-                            <>
-                                <button type="button" className="btn-secondary" onClick={onReschedule}>
-                                    تأجيل
-                                </button>
-                                <button
-                                    type="button"
-                                    className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
-                                    onClick={onCancel}
-                                >
-                                    إلغاء
-                                </button>
-                            </>
+                <div className="flex items-stretch gap-3 rounded-xl bg-slate-50 p-3 dark:bg-white/5">
+                    <div className="min-w-0 flex-1 self-center text-sm">
+                        <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">الموعد</div>
+                        <div className="font-bold text-slate-900 dark:text-white">{formatDate(appointment.date)}</div>
+                        <div className="text-slate-600 dark:text-slate-300">
+                            من {appointment.start_time} إلى {appointment.end_time}
+                        </div>
+                        {editable && (
+                            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">قدّم رمز QR للعون عند الشباك.</p>
                         )}
                     </div>
 
-                    {!modifiable && (
-                        <p className="text-xs text-slate-500">
-                            لا يمكن الإلغاء أو التأجيل قبل أقل من 24 ساعة من الموعد.
-                        </p>
+                    {editable && (
+                        <button
+                            type="button"
+                            onClick={onQrLarge}
+                            aria-label="تكبير رمز QR"
+                            className="qr-white-plate group relative shrink-0 rounded-xl border border-slate-200 bg-white p-2 transition-transform hover:scale-[1.03]"
+                        >
+                            <QRCodeSVG value={appointment.qr_token} size={88} />
+                            <span className="absolute -bottom-1.5 -left-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-700 text-white shadow dark:bg-emerald-500 dark:text-emerald-950">
+                                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
+                        </button>
                     )}
+                </div>
+            )}
 
-                    {qrOpen && (
-                        <div className="space-y-2 text-center">
-                            <div className="qr-white-plate inline-block rounded-2xl border border-slate-200 bg-white p-4 shadow-md">
-                                <QRCodeSVG value={appointment.qr_token} size={160} />
-                            </div>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">قدّم هذا الرمز للعون عند الشباك.</p>
-                        </div>
+            {needsFix && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+                    <div className="font-semibold">ملفك ناقص، صحّحه قبل موعدك</div>
+                    {dossier.review.note && <p className="mt-0.5 text-xs">ملاحظة العون: {dossier.review.note}</p>}
+                </div>
+            )}
+
+            {approved && (
+                <p className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
+                    راجع العون ملفك وهو مكتمل. احضر في موعدك ومعك الوثائق الأصلية.
+                </p>
+            )}
+
+            {dossier.rejection_reason && <div className="alert-error">سبب الرفض: {dossier.rejection_reason}</div>}
+
+            {(editable || isDeletable(dossier)) && (
+                <footer className="flex items-center gap-2 border-t border-slate-100 pt-3">
+                    {needsFix ? (
+                        <button type="button" className="btn-primary flex-1 gap-2" onClick={onCorrect}>
+                            <FileX2 className="h-4 w-4" aria-hidden="true" />
+                            تصحيح الوثائق
+                        </button>
+                    ) : editable ? (
+                        <button type="button" className="btn-secondary flex-1 gap-2" onClick={onReceipt} disabled={receiptBusy}>
+                            <Download className="h-4 w-4" aria-hidden="true" />
+                            {receiptBusy ? 'جارٍ التحميل...' : 'تحميل الوصل PDF'}
+                        </button>
+                    ) : (
+                        <span className="flex-1" />
                     )}
-                </div>
+                    <ActionMenu items={menu} />
+                </footer>
             )}
-            {isDeletable(dossier) && (
-                <div className="flex justify-end border-t border-slate-100 pt-3">
-                    <button
-                        type="button"
-                        onClick={onDelete}
-                        className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
-                    >
-                        حذف الملف
-                    </button>
-                </div>
-            )}
-        </div>
+        </article>
     );
 }
-
-/* ---------- الصفحة ---------- */
 
 export default function Dashboard() {
     const { user } = useAuth();
@@ -314,7 +334,7 @@ export default function Dashboard() {
     useStagger(gridRef, ':scope > *', [loading], { y: 24, stagger: 0.09 });
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
-    const [qrOpenId, setQrOpenId] = useState(null);
+    const [qrLargeId, setQrLargeId] = useState(null);
     const [action, setAction] = useState(null); // { type: 'cancel' | 'reschedule', dossier }
     const [receiptBusyId, setReceiptBusyId] = useState(null);
     const [receiptError, setReceiptError] = useState('');
@@ -379,7 +399,7 @@ export default function Dashboard() {
 
             {error && <div className="alert-error">{error}</div>}
             {receiptError && <div className="alert-error">{receiptError}</div>}
-            {loading && <p className="text-slate-500">جارٍ التحميل...</p>}
+            {loading && <SkeletonCards count={2} />}
 
             {!loading && !error && dossiers.length === 0 && (
                 <div className="card text-center text-slate-500">
@@ -392,8 +412,7 @@ export default function Dashboard() {
                     <DossierCard
                         key={dossier.id}
                         dossier={dossier}
-                        qrOpen={qrOpenId === dossier.id}
-                        onToggleQr={() => setQrOpenId((current) => (current === dossier.id ? null : dossier.id))}
+                        onQrLarge={() => setQrLargeId(dossier.id)}
                         onCancel={() => setAction({ type: 'cancel', dossier })}
                         onReschedule={() => setAction({ type: 'reschedule', dossier })}
                         onCorrect={() => setAction({ type: 'correct', dossier })}
@@ -403,6 +422,28 @@ export default function Dashboard() {
                     />
                 ))}
             </div>
+
+            {qrLargeId && (() => {
+                const d = dossiers.find((x) => x.id === qrLargeId);
+                if (!d?.appointment) return null;
+                return (
+                    <Modal title="رمز QR للموعد" onClose={() => setQrLargeId(null)}>
+                        <div className="flex flex-col items-center gap-3 text-center">
+                            <div className="qr-white-plate rounded-2xl border border-slate-200 bg-white p-4">
+                                <QRCodeSVG value={d.appointment.qr_token} size={240} />
+                            </div>
+                            <div className="text-sm text-slate-600 dark:text-slate-300">
+                                <div className="font-bold text-slate-900 dark:text-white">{d.document_type.label}</div>
+                                {formatDate(d.appointment.date)} · {d.appointment.start_time}
+                            </div>
+                            <div dir="ltr" className="font-mono text-xs text-slate-500">{d.receipt_number}</div>
+                            <button type="button" className="btn-secondary w-full" onClick={() => setQrLargeId(null)}>
+                                إغلاق
+                            </button>
+                        </div>
+                    </Modal>
+                );
+            })()}
 
             {action?.type === 'cancel' && (
                 <CancelDialog dossier={action.dossier} onClose={closeAction} onDone={handleDone} />

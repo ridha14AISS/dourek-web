@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import api, { getErrorMessage } from '../../services/api';
@@ -11,6 +11,10 @@ import DossierDialog from './DossierDialog';
 import ReviewQueue from './ReviewQueue';
 import ReviewBadge from '../../components/ReviewBadge';
 import CorrectionBadge from '../../components/CorrectionBadge';
+import DatePicker from '../../components/DatePicker';
+import { SkeletonRows } from '../../components/Skeleton';
+import { gsap } from 'gsap';
+import { reducedMotion } from '../../utils/motion';
 import { useDeferredEffect } from '../../utils/hooks';
 
 const POLL_MS = 30000;
@@ -100,6 +104,16 @@ export default function AgentDashboard() {
     const [openDossierId, setOpenDossierId] = useState(null);
     const [justChecked, setJustChecked] = useState(false);
     const [queueKey, setQueueKey] = useState(0);
+    const [queueCount, setQueueCount] = useState(0);
+    const [tab, setTab] = useState(() => (searchParams.get('tab') === 'review' ? 'review' : 'today'));
+    const tabsRef = useRef(null);
+    const tabBarRef = useRef(null);
+
+    useLayoutEffect(() => {
+        const el = tabsRef.current?.querySelector('[aria-selected="true"]');
+        if (!el || !tabBarRef.current) return;
+        gsap.to(tabBarRef.current, { x: el.offsetLeft, width: el.offsetWidth, duration: reducedMotion() ? 0 : 0.4, ease: 'power3.out', overwrite: 'auto' });
+    }, [tab, queueCount]);
 
     const load = useCallback(
         async (silent = false) => {
@@ -242,13 +256,54 @@ export default function AgentDashboard() {
 
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-2xl font-bold">فضاء العون</h1>
-                <p className="text-sm text-slate-500">
-                    مرحبًا {user.first_name} {user.last_name}
-                </p>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h1 className="text-2xl font-bold">فضاء العون</h1>
+                    <p className="text-sm text-slate-500">
+                        مرحبًا {user.first_name} {user.last_name}
+                    </p>
+                </div>
+
+                <div ref={tabsRef} role="tablist" aria-label="أقسام فضاء العون" className="relative flex gap-1 rounded-full bg-slate-100 p-1 dark:bg-white/8">
+                    <span ref={tabBarRef} aria-hidden="true" className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-white shadow-sm dark:bg-emerald-500/20" />
+                    {[
+                        { id: 'today', label: 'اليوم' },
+                        { id: 'review', label: 'المراجعة المسبقة', count: queueCount },
+                    ].map((t) => (
+                        <button
+                            key={t.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={tab === t.id}
+                            onClick={() => setTab(t.id)}
+                            className={`relative z-10 inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${
+                                tab === t.id ? 'text-emerald-900 dark:text-emerald-200' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                            }`}
+                        >
+                            {t.label}
+                            {t.count > 0 && (
+                                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[11px] font-bold text-white">
+                                    {t.count}
+                                </span>
+                            )}
+                        </button>
+                    ))}
+                </div>
             </div>
 
+            {tab === 'review' && (
+                <ReviewQueue
+                    refreshKey={queueKey}
+                    onCount={setQueueCount}
+                    onOpen={(id) => {
+                        setJustChecked(false);
+                        setOpenDossierId(id);
+                    }}
+                />
+            )}
+            {tab !== 'review' && <ReviewQueue refreshKey={queueKey} onCount={setQueueCount} countOnly />}
+
+            <div className={tab === 'today' ? 'space-y-6' : 'hidden'}>
             <section className="card space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -287,14 +342,6 @@ export default function AgentDashboard() {
                 {checkInError && <div className="alert-error">{checkInError}</div>}
             </section>
 
-            <ReviewQueue
-                refreshKey={queueKey}
-                onOpen={(id) => {
-                    setJustChecked(false);
-                    setOpenDossierId(id);
-                }}
-            />
-
             <section className="space-y-4">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
@@ -310,14 +357,7 @@ export default function AgentDashboard() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                        <input
-                            type="date"
-                            dir="ltr"
-                            className="input w-auto"
-                            value={date}
-                            onChange={(e) => handleDateChange(e.target.value)}
-                            aria-label="اختر اليوم"
-                        />
+                        <DatePicker id="agent-day" value={date} onChange={handleDateChange} className="w-64 max-w-full" />
                         {date !== today && (
                             <button type="button" className="btn-secondary" onClick={() => handleDateChange(today)}>
                                 اليوم
@@ -357,7 +397,7 @@ export default function AgentDashboard() {
                 />
 
                 {error && <div className="alert-error">{error}</div>}
-                {loading && <p className="text-sm text-slate-500">جارٍ تحميل المواعيد...</p>}
+                {loading && <SkeletonRows rows={4} />}
 
                 {!loading && !error && appointments.length === 0 && (
                     <div className="card text-center text-slate-500">لا توجد مواعيد في هذا اليوم.</div>
@@ -398,6 +438,8 @@ export default function AgentDashboard() {
                     </div>
                 </Modal>
             )}
+
+            </div>
 
             {openDossierId && (
                 <DossierDialog

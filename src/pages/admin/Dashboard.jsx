@@ -57,7 +57,7 @@ export default function AdminDashboard() {
                 </Link>
             </div>
 
-            <div ref={listRef} role="tablist" className="relative flex gap-1 overflow-x-auto border-b border-slate-200">
+            <div ref={listRef} role="tablist" className="tab-scroll relative flex gap-1 overflow-x-auto border-b border-slate-200">
                 <span
                     ref={barRef}
                     aria-hidden="true"

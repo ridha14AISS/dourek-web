@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import CountUp from '../../components/CountUp';
+import DatePicker from '../../components/DatePicker';
+import { SkeletonStats } from '../../components/Skeleton';
 import { reducedMotion } from '../../utils/motion';
 import api, { getErrorMessage } from '../../services/api';
 import { addDaysIso, formatDate, todayIso } from '../../utils/format';
@@ -150,29 +152,13 @@ export default function StatsTab() {
                         <label htmlFor="stats-from" className="label">
                             من
                         </label>
-                        <input
-                            id="stats-from"
-                            type="date"
-                            dir="ltr"
-                            className="input"
-                            value={from}
-                            max={to}
-                            onChange={(e) => setFrom(e.target.value)}
-                        />
+                        <DatePicker short id="stats-from" value={from} max={to} onChange={setFrom} />
                     </div>
                     <div className="min-w-0">
                         <label htmlFor="stats-to" className="label">
                             إلى
                         </label>
-                        <input
-                            id="stats-to"
-                            type="date"
-                            dir="ltr"
-                            className="input"
-                            value={to}
-                            min={from}
-                            onChange={(e) => setTo(e.target.value)}
-                        />
+                        <DatePicker short id="stats-to" value={to} min={from} onChange={setTo} />
                     </div>
                     <div className="flex flex-wrap gap-2">
                         {PRESETS.map((preset) => (
@@ -192,7 +178,7 @@ export default function StatsTab() {
             </div>
 
             {error && <div className="alert-error">{error}</div>}
-            {loading && !invalid && <p className="text-slate-500">جارٍ تحميل الإحصائيات...</p>}
+            {loading && !invalid && !data && <SkeletonStats />}
 
             {data && !error && (
                 <div className={loading ? 'space-y-6 opacity-60' : 'space-y-6'}>

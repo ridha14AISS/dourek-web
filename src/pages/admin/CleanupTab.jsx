@@ -4,6 +4,7 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import { CalendarClock } from 'lucide-react';
 import ComboBox from '../../components/ComboBox';
 import FormField from '../../components/FormField';
+import { SkeletonStats } from '../../components/Skeleton';
 
 const PERIODS = [
     { days: 30, label: 'أقدم من 30 يومًا' },
@@ -112,7 +113,7 @@ export default function CleanupTab() {
                     />
                 </FormField>
 
-                {loading && <p className="text-sm text-slate-500">جارٍ الحساب...</p>}
+                {loading && <SkeletonStats count={4} />}
 
                 {!loading && preview && (
                     <dl className="grid gap-3 text-sm sm:grid-cols-4">

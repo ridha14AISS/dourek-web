@@ -1,11 +1,15 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { reducedMotion } from '../utils/motion';
 import { useAuth } from '../context/useAuth';
 import { homePathFor } from '../utils/roles';
-import BrandLogo from '../components/BrandLogo';
-import { ArrowLeft, CalendarCheck, Clock, FileSearch, QrCode, ShieldCheck, UserPlus } from 'lucide-react';
+import api from '../services/api';
+import CountUp from '../components/CountUp';
+import { Bone } from '../components/Skeleton';
+import { formatDate } from '../utils/format';
+import { useDeferredEffect } from '../utils/hooks';
+import { ArrowLeft, CalendarCheck, CalendarDays, Clock, FileSearch, QrCode, ShieldCheck, UserPlus, Users } from 'lucide-react';
 
 const STEPS = [
     {
@@ -34,6 +38,15 @@ const FACTS = [
 export default function Home() {
     const { user } = useAuth();
     const heroRef = useRef(null);
+    const [stats, setStats] = useState(null);
+    const [statsFailed, setStatsFailed] = useState(false);
+
+    // أرقام حيّة من الخادم (بلا بيانات شخصية)
+    useDeferredEffect(() => {
+        api.get('/public/stats')
+            .then(({ data }) => setStats(data.data))
+            .catch(() => setStatsFailed(true));
+    }, []);
 
     // دخول الهيرو مرة واحدة عند التحميل (لا حركة مرتبطة بالتمرير)
     useLayoutEffect(() => {
@@ -102,9 +115,53 @@ export default function Home() {
                     </div>
                 </div>
 
-                <div data-enter-card className="card flex flex-col items-center gap-6 !p-8 text-center">
-                    <BrandLogo variant="hero" />
-                    <ul className="w-full space-y-3 border-t border-slate-200 pt-5 text-right dark:border-white/10">
+                <div data-enter-card className="card space-y-5 !p-6">
+                    <div>
+                        <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                            <span className="relative flex h-2 w-2">
+                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:hidden" />
+                                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
+                            </span>
+                            الآن في دورك
+                        </div>
+
+                        {statsFailed ? (
+                            <p className="text-sm text-slate-600 dark:text-slate-400">تعذّر جلب الأرقام الحيّة الآن.</p>
+                        ) : (
+                            <dl className="grid grid-cols-2 gap-3">
+                                <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-500/10">
+                                    <dt className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                                        <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                                        مقعد متاح هذا الأسبوع
+                                    </dt>
+                                    <dd className="mt-1 text-3xl font-black text-emerald-900 dark:text-emerald-200">
+                                        {stats ? <CountUp value={stats.seats_this_week} /> : <Bone className="h-8 w-16" />}
+                                    </dd>
+                                </div>
+                                <div className="rounded-xl bg-slate-50 p-3 dark:bg-white/5">
+                                    <dt className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                        <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                                        مواطن خُدم خلال 30 يومًا
+                                    </dt>
+                                    <dd className="mt-1 text-3xl font-black text-slate-900 dark:text-white">
+                                        {stats ? <CountUp value={stats.served_30d} /> : <Bone className="h-8 w-16" />}
+                                    </dd>
+                                </div>
+                                <div className="col-span-2 flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2.5 text-sm dark:border-white/10">
+                                    <span className="text-slate-600 dark:text-slate-400">أقرب موعد متاح</span>
+                                    {stats ? (
+                                        <span className="font-bold text-slate-900 dark:text-white">
+                                            {stats.next_slot ? `${formatDate(stats.next_slot.date)} · ${stats.next_slot.start_time}` : 'لا مواعيد متاحة حاليًا'}
+                                        </span>
+                                    ) : (
+                                        <Bone className="h-4 w-40" />
+                                    )}
+                                </div>
+                            </dl>
+                        )}
+                    </div>
+
+                    <ul className="space-y-3 border-t border-slate-200 pt-4 dark:border-white/10">
                         {FACTS.map(({ icon: Icon, label, text }) => (
                             <li key={label} data-enter-fact className="flex items-start gap-3">
                                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">

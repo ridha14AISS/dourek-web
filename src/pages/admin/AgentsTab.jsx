@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import api, { getErrorMessage, getFieldErrors } from '../../services/api';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import FormField from '../../components/FormField';
+import { SkeletonRows } from '../../components/Skeleton';
 import Modal from '../../components/Modal';
 import { onlyDigits } from '../../utils/format';
 
@@ -259,7 +260,7 @@ export default function AgentsTab() {
             )}
             {actionError && <div className="alert-error">{actionError}</div>}
             {loadError && <div className="alert-error">{loadError}</div>}
-            {loading && <p className="text-sm text-slate-500">جارٍ التحميل...</p>}
+            {loading && <SkeletonRows rows={2} />}
 
             {!loading && !loadError && agents.length === 0 && (
                 <div className="card text-center text-slate-500">لا يوجد أعوان بعد.</div>

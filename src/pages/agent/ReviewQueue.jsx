@@ -3,6 +3,7 @@ import api, { getErrorMessage } from '../../services/api';
 import { formatDate } from '../../utils/format';
 import { useDeferredEffect } from '../../utils/hooks';
 import CorrectionBadge from '../../components/CorrectionBadge';
+import { SkeletonRows } from '../../components/Skeleton';
 
 const POLL_MS = 60000;
 
@@ -16,7 +17,7 @@ function dayInfo(iso) {
   return { text: formatDate(iso), urgent: false };
 }
 
-export default function ReviewQueue({ refreshKey, onOpen }) {
+export default function ReviewQueue({ refreshKey, onOpen, onCount, countOnly = false }) {
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -26,13 +27,16 @@ export default function ReviewQueue({ refreshKey, onOpen }) {
     try {
       const { data } = await api.get('/agent/review-queue');
       setItems(data.data);
-      setTotal(data.meta?.total ?? data.data.length);
+      const n = data.meta?.total ?? data.data.length;
+      setTotal(n);
+      onCount?.(n);
       setError('');
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useDeferredEffect(load, [load, refreshKey]);
@@ -46,6 +50,8 @@ export default function ReviewQueue({ refreshKey, onOpen }) {
 
     return () => clearInterval(timer);
   }, [load]);
+
+  if (countOnly) return null;
 
   return (
     <section className="card space-y-3">
@@ -64,7 +70,7 @@ export default function ReviewQueue({ refreshKey, onOpen }) {
       </div>
 
       {error && <div className="alert-error">{error}</div>}
-      {loading && <p className="text-sm text-slate-500">جارٍ التحميل...</p>}
+      {loading && <SkeletonRows rows={3} />}
 
       {!loading && !error && items.length === 0 && (
         <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">

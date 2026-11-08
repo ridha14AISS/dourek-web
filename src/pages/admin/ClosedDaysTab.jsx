@@ -3,6 +3,8 @@ import api, { getErrorMessage, getFieldErrors } from '../../services/api';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import { CalendarOff, Flag, PartyPopper, Wrench } from 'lucide-react';
 import ComboBox from '../../components/ComboBox';
+import DatePicker from '../../components/DatePicker';
+import { SkeletonRows } from '../../components/Skeleton';
 import FormField from '../../components/FormField';
 import { formatDate, todayIso } from '../../utils/format';
 
@@ -135,15 +137,12 @@ export default function ClosedDaysTab() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                     <FormField id="close-date" label="اليوم" error={fieldErrors.date}>
-                        <input
+                        <DatePicker
                             id="close-date"
-                            type="date"
-                            dir="ltr"
-                            className="input"
                             min={todayIso()}
                             value={date}
-                            onChange={(e) => {
-                                setDate(e.target.value);
+                            onChange={(iso) => {
+                                setDate(iso);
                                 setNeedConfirm(null);
                                 setFieldErrors({});
                                 setNotice('');
@@ -204,7 +203,7 @@ export default function ClosedDaysTab() {
                 <h2 className="font-semibold">الأيام المغلقة القادمة</h2>
 
                 {loadError && <div className="alert-error">{loadError}</div>}
-                {loading && <p className="text-sm text-slate-500">جارٍ التحميل...</p>}
+                {loading && <SkeletonRows rows={3} />}
 
                 {!loading && !loadError && days.length === 0 && (
                     <div className="card text-center text-slate-500">لا توجد أيام مغلقة قادمة.</div>

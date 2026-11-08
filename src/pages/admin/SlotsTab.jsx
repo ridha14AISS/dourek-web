@@ -3,6 +3,8 @@ import api, { getErrorMessage, getFieldErrors } from '../../services/api';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import { Clock } from 'lucide-react';
 import ComboBox from '../../components/ComboBox';
+import DatePicker from '../../components/DatePicker';
+import { SkeletonRows } from '../../components/Skeleton';
 import FormField from '../../components/FormField';
 import { addDaysIso, daysBetween, formatDate, todayIso } from '../../utils/format';
 
@@ -267,27 +269,11 @@ function GenerateForm({ onGenerated }) {
 
       <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4">
         <FormField id="gen-from" label="من تاريخ" error={fieldErrors.date_from}>
-          <input
-            id="gen-from"
-            type="date"
-            dir="ltr"
-            className="input"
-            min={todayIso()}
-            value={form.date_from}
-            onChange={(e) => setField('date_from', e.target.value)}
-          />
+          <DatePicker short id="gen-from" min={todayIso()} value={form.date_from} onChange={(iso) => setField('date_from', iso)} />
         </FormField>
 
         <FormField id="gen-to" label="إلى تاريخ" error={fieldErrors.date_to}>
-          <input
-            id="gen-to"
-            type="date"
-            dir="ltr"
-            className="input"
-            min={form.date_from || todayIso()}
-            value={form.date_to}
-            onChange={(e) => setField('date_to', e.target.value)}
-          />
+          <DatePicker short id="gen-to" min={form.date_from || todayIso()} value={form.date_to} onChange={(iso) => setField('date_to', iso)} />
         </FormField>
 
         <FormField id="gen-start" label="بداية العمل" error={fieldErrors.start_time}>
@@ -323,7 +309,7 @@ function GenerateForm({ onGenerated }) {
           />
         </FormField>
 
-        <FormField id="gen-capacity" label="عدد الأماكن الكلي في كل فترة" error={fieldErrors.capacity}>
+        <FormField id="gen-capacity" label="الأماكن في كل فترة" error={fieldErrors.capacity}>
           <input
             id="gen-capacity"
             type="number"
@@ -684,28 +670,13 @@ export default function SlotsTab() {
               <label htmlFor="slots-from" className="label">
                 من
               </label>
-              <input
-                id="slots-from"
-                type="date"
-                dir="ltr"
-                className="input"
-                value={from}
-                onChange={(e) => setFrom(e.target.value)}
-              />
+              <DatePicker short id="slots-from" value={from} onChange={setFrom} />
             </div>
             <div className="min-w-0">
               <label htmlFor="slots-to" className="label">
                 إلى
               </label>
-              <input
-                id="slots-to"
-                type="date"
-                dir="ltr"
-                className="input"
-                value={to}
-                min={from}
-                onChange={(e) => setTo(e.target.value)}
-              />
+              <DatePicker short id="slots-to" value={to} min={from} onChange={setTo} />
             </div>
             <button type="button" className="btn-secondary col-span-2 sm:col-span-1" onClick={() => load()}>
               تحديث
@@ -717,7 +688,7 @@ export default function SlotsTab() {
 
         {rangeError && <div className="alert-error">{rangeError}</div>}
         {error && <div className="alert-error">{error}</div>}
-        {loading && !rangeError && <p className="text-sm text-slate-500">جارٍ تحميل الفترات...</p>}
+        {loading && !rangeError && <SkeletonRows rows={4} />}
 
         {!loading && !error && !rangeError && days.length === 0 && (
           <div className="card text-center text-slate-500">لا توجد فترات في هذا المدى.</div>
