@@ -282,7 +282,7 @@ export default function AgentDashboard() {
                         >
                             {t.label}
                             {t.count > 0 && (
-                                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[11px] font-bold text-white">
+                                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-xs font-bold text-white">
                                     {t.count}
                                 </span>
                             )}
@@ -349,7 +349,7 @@ export default function AgentDashboard() {
                             {date === today ? 'مواعيد اليوم' : 'المواعيد'}: {formatDate(date)}
                         </h2>
                         {updatedAt && (
-                            <p className="text-xs text-slate-400">
+                            <p className="text-xs text-slate-500">
                                 آخر تحديث:{' '}
                                 {updatedAt.toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' })}
                             </p>
@@ -379,7 +379,7 @@ export default function AgentDashboard() {
                         >
                             {item.label}
                             <span
-                                className={`rounded-full px-1.5 text-[11px] ${filter === item.value ? 'bg-white/20' : 'bg-slate-100'
+                                className={`rounded-full px-1.5 text-xs ${filter === item.value ? 'bg-white/20' : 'bg-slate-100'
                                     }`}
                             >
                                 {counts[item.value]}

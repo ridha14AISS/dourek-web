@@ -46,7 +46,7 @@ function StatCard({ label, value, suffix = '', hint, tone = 'slate' }) {
             <div className={`mt-1 text-3xl font-bold ${TONES[tone]}`}>
                 <CountUp value={value} suffix={suffix} />
             </div>
-            {hint && <div className="mt-1 text-xs text-slate-400">{hint}</div>}
+            {hint && <div className="mt-1 text-xs text-slate-500">{hint}</div>}
         </div>
     );
 }

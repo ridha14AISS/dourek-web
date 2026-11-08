@@ -19,6 +19,8 @@
   html {
     direction: rtl;
     scroll-behavior: smooth;
+    /* النافبار ثابت: لا يختفي عنصر مُركَّز خلفه (WCAG 2.4.11) */
+    scroll-padding-top: 6rem;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -323,7 +325,7 @@ html.dark .text-slate-500 {
 }
 
 html.dark .text-slate-400 {
-  color: #64748b;
+  color: #94a3b8; /* 6.2:1 على سطح البطاقة الليلي */
 }
 
 html.dark :is(.border-slate-200, .border-slate-100, .border-slate-300) {
@@ -590,4 +592,13 @@ html.dark .nav-pill .nav-link[data-lit='true']:hover {
     -webkit-mask-image: linear-gradient(to left, transparent, #000 28px, #000 calc(100% - 28px), transparent);
     mask-image: linear-gradient(to left, transparent, #000 28px, #000 calc(100% - 28px), transparent);
   }
+}
+
+/* زر «إيقاف الحركات»: يوقف الحركات الدائمة المكتوبة بـCSS (GSAP يتوقف عبر reducedMotion) */
+html[data-motion='off'] .animate-ping,
+html[data-motion='off'] .animate-pulse,
+html[data-motion='off'] .bell-ring,
+html[data-motion='off'] .animate-dourek-jump,
+html[data-motion='off'] .animate-dourek-shadow {
+  animation: none !important;
 }

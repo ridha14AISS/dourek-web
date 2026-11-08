@@ -44,13 +44,13 @@ export default function StatusTimeline({ status, timeline = [] }) {
                 const future = !step.terminal && i > activeIndex;
                 const at = reached[step.value];
 
-                let dot = 'bg-slate-200 text-slate-400 dark:bg-white/10 dark:text-slate-500';
+                let dot = 'bg-slate-200 text-slate-600 dark:bg-white/10 dark:text-slate-300';
                 if (step.terminal) dot = 'bg-red-600 text-white';
                 else if (done) dot = 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-emerald-950';
                 else if (current) dot = 'bg-white text-emerald-700 ring-2 ring-emerald-600 dark:bg-[#0e1713] dark:text-emerald-300 dark:ring-emerald-400';
 
                 let labelColor = 'text-slate-800 dark:text-slate-200';
-                if (future) labelColor = 'text-slate-400 dark:text-slate-500';
+                if (future) labelColor = 'text-slate-500 dark:text-slate-400';
                 if (step.terminal) labelColor = 'text-red-700 dark:text-red-400';
 
                 return (
@@ -61,7 +61,7 @@ export default function StatusTimeline({ status, timeline = [] }) {
                         {i < items.length - 1 && (
                             <span aria-hidden="true" className={`absolute top-3 left-0 h-0.5 w-1/2 -translate-y-1/2 ${linkBefore(i + 1)}`} />
                         )}
-                        <span className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${dot}`}>
+                        <span className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${dot}`}>
                             {step.terminal ? (
                                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                             ) : done ? (
@@ -70,8 +70,8 @@ export default function StatusTimeline({ status, timeline = [] }) {
                                 i + 1
                             )}
                         </span>
-                        <span className={`mt-1.5 text-[11px] font-semibold leading-tight ${labelColor}`}>{step.label}</span>
-                        {at && <span className="text-[10px] text-slate-500 dark:text-slate-400">{shortDate(at)}</span>}
+                        <span className={`mt-1.5 text-xs font-semibold leading-tight ${labelColor}`}>{step.label}</span>
+                        {at && <span className="text-xs text-slate-500 dark:text-slate-400">{shortDate(at)}</span>}
                     </li>
                 );
             })}

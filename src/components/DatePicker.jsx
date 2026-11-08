@@ -194,7 +194,7 @@ export default function DatePicker({
                         </button>
                     </div>
 
-                    <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                    <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
                         {WEEKDAYS.map((w) => (
                             <span key={w} className="py-1">
                                 {w}
@@ -202,7 +202,7 @@ export default function DatePicker({
                         ))}
                     </div>
 
-                    <div ref={gridRef} className="grid grid-cols-7 gap-1" role="grid">
+                    <div ref={gridRef} className="grid grid-cols-7 gap-1" role="group" aria-label="أيام الشهر">
                         {cells.map((d, i) => {
                             if (!d) return <span key={`e${i}`} aria-hidden="true" />;
                             const iso = toIso(d);
@@ -217,8 +217,7 @@ export default function DatePicker({
                                     key={iso}
                                     type="button"
                                     data-day
-                                    role="gridcell"
-                                    aria-selected={selected}
+                                    aria-pressed={selected}
                                     aria-label={formatPicked(iso)}
                                     disabled={off}
                                     onClick={() => pick(iso)}

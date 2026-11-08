@@ -30,7 +30,7 @@ api.interceptors.response.use(
 /** أول رسالة خطأ مفهومة من استجابة الخادم */
 export function getErrorMessage(error, fallback = 'حدث خطأ غير متوقع، حاول مرة أخرى.') {
     if (!error.response) {
-        return 'تعذّر الاتصال بالخادم. تأكد من تشغيله ثم أعد المحاولة.';
+        return 'تعذّر الاتصال بالخدمة. تحقق من اتصالك بالإنترنت ثم أعد المحاولة.';
     }
 
     const { status, data } = error.response;

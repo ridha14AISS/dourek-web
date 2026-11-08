@@ -4,6 +4,7 @@ import { reducedMotion } from '../utils/motion';
 
 const SIZES = { md: 'max-w-lg', lg: 'max-w-3xl' };
 const stack = [];
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 export default function Modal({ title, onClose, size = 'md', children }) {
     const closeRef = useRef(onClose);
@@ -25,12 +26,47 @@ export default function Modal({ title, onClose, size = 'md', children }) {
 
     useEffect(() => {
         const token = {};
+        const dialog = dialogRef.current;
+        const opener = document.activeElement; // نعيد التركيز إليه عند الإغلاق
         stack.push(token);
         document.body.style.overflow = 'hidden';
 
+        const focusables = () =>
+            [...dialog.querySelectorAll(FOCUSABLE)].filter((el) => !el.hasAttribute('hidden') && el.getClientRects().length > 0);
+
+        // يدخل التركيز النافذة: أول عنصر قابل للتركيز، وإلا النافذة نفسها
+        (focusables()[0] ?? dialog).focus({ preventScroll: true });
+
         function handleKey(e) {
-            if (e.key === 'Escape' && stack[stack.length - 1] === token) {
+            if (stack[stack.length - 1] !== token) return;
+
+            if (e.key === 'Escape') {
                 closeRef.current();
+                return;
+            }
+
+            if (e.key !== 'Tab') return;
+
+            // حبس Tab داخل النافذة (WCAG 2.4.3)
+            const items = focusables();
+            if (items.length === 0) {
+                e.preventDefault();
+                dialog.focus();
+                return;
+            }
+            const first = items[0];
+            const last = items[items.length - 1];
+            const active = document.activeElement;
+
+            if (!dialog.contains(active)) {
+                e.preventDefault();
+                first.focus();
+            } else if (e.shiftKey && (active === first || active === dialog)) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && active === last) {
+                e.preventDefault();
+                first.focus();
             }
         }
 
@@ -41,6 +77,9 @@ export default function Modal({ title, onClose, size = 'md', children }) {
             stack.splice(stack.indexOf(token), 1);
             if (stack.length === 0) {
                 document.body.style.overflow = '';
+            }
+            if (opener && opener.isConnected && typeof opener.focus === 'function') {
+                opener.focus({ preventScroll: true });
             }
         };
     }, []);
@@ -55,8 +94,9 @@ export default function Modal({ title, onClose, size = 'md', children }) {
                 ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
+                tabIndex={-1}
                 aria-label={title}
-                className={`max-h-[90vh] w-full ${SIZES[size] || SIZES.md} overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-white/10 dark:bg-[#131f1a] dark:text-slate-100`}
+                className={`max-h-[90vh] w-full ${SIZES[size] || SIZES.md} overflow-y-auto rounded-2xl outline-none border border-slate-200 bg-white p-6 shadow-xl dark:border-white/10 dark:bg-[#131f1a] dark:text-slate-100`}
                 onClick={(e) => e.stopPropagation()}
             >
                 <h2 className="mb-4 text-lg font-bold text-slate-800 dark:text-white">{title}</h2>

@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { Observer } from 'gsap/Observer';
 import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { reducedMotion } from '../utils/motion';
+import { MOTION_EVENT, motionPaused } from '../utils/motionPref';
 
 gsap.registerPlugin(Observer, InertiaPlugin);
 
@@ -34,6 +35,14 @@ export default function AmbientBackground() {
     const glowRef = useRef(null);
     const ringsARef = useRef(null);
     const ringsBRef = useRef(null);
+    const [paused, setPaused] = useState(motionPaused);
+
+    // زر «إيقاف الحركات» (WCAG 2.2.2): يُعاد بناء الخلفية ساكنة أو متحركة
+    useEffect(() => {
+        const sync = () => setPaused(motionPaused());
+        window.addEventListener(MOTION_EVENT, sync);
+        return () => window.removeEventListener(MOTION_EVENT, sync);
+    }, []);
 
     useEffect(() => {
         const root = rootRef.current;
@@ -44,7 +53,7 @@ export default function AmbientBackground() {
         const ctx = canvas.getContext('2d');
         const ringA = ringsARef.current;
         const ringB = ringsBRef.current;
-        const still = reducedMotion();
+        const still = paused || reducedMotion();
         const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
         let theme = document.documentElement.classList.contains('dark') ? THEMES.dark : THEMES.light;
@@ -503,10 +512,11 @@ export default function AmbientBackground() {
             if (ringB) gsap.killTweensOf(ringB);
             glide?.kill();
             ringSpeed?.kill();
+            if (glow) gsap.set(glow, { opacity: 0 });
             gsap.killTweensOf(cur);
             InertiaPlugin.untrack(cur);
         };
-    }, []);
+    }, [paused]);
 
     return (
         <div ref={rootRef} aria-hidden="true" className="ambient-bg pointer-events-none fixed inset-0 z-0 overflow-hidden print:hidden">

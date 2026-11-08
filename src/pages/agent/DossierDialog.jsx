@@ -355,12 +355,12 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                                 <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
                                                     {doc.label}
                                                     {doc.corrected_at && (
-                                                        <span className="inline-flex items-center rounded-full bg-sky-600 px-2 py-0.5 text-[11px] font-semibold text-white">
+                                                        <span className="inline-flex items-center rounded-full bg-sky-600 px-2 py-0.5 text-xs font-semibold text-white">
                                                             صُحّحت · {timeAgo(doc.corrected_at)}
                                                         </span>
                                                     )}
                                                 </div>
-                                                <div dir="ltr" className="truncate text-xs text-slate-400">
+                                                <div dir="ltr" className="truncate text-xs text-slate-500">
                                                     {doc.original_name}
                                                 </div>
                                             </div>

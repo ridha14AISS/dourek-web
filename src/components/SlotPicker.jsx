@@ -64,7 +64,7 @@ export default function SlotPicker({ slots, value, onChange }) {
                             </div>
                             <div className="text-xs text-slate-500">{slot.remaining} متاح</div>
                             {slot.priority_left > 0 && (
-                                <div className="mt-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                                <div className="mt-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">
                                     منها {slot.priority_left} لحصة التلاميذ
                                 </div>
                             )}

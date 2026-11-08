@@ -78,7 +78,7 @@ export default function Login() {
                                 onClick={() => setShowPassword((prev) => !prev)}
                                 aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
                                 title={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-                                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition hover:text-slate-600"
+                                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 transition hover:text-slate-600"
                             >
                                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                             </button>

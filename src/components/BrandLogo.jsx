@@ -70,7 +70,7 @@ export default function BrandLogo({ variant = 'header', className = '' }) {
                             Dourek
                         </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
                         مصلحة الوثائق البيومترية بالبلدية
                     </div>
                 </div>
@@ -85,7 +85,7 @@ export default function BrandLogo({ variant = 'header', className = '' }) {
                 <span className="font-bold text-[#17352B] dark:text-slate-200">دورك</span>
                 <span className="text-slate-300 dark:text-slate-600">|</span>
                 <span className="dark:text-slate-300">مصلحة الوثائق البيومترية بالبلدية</span>
-                <span dir="ltr" className="hidden text-slate-400 sm:inline dark:text-slate-500">
+                <span dir="ltr" className="hidden text-slate-500 sm:inline dark:text-slate-400">
                     · Rendez-vous biométrique
                 </span>
             </div>
@@ -103,7 +103,7 @@ export default function BrandLogo({ variant = 'header', className = '' }) {
                         Dourek
                     </span>
                 </div>
-                <div className="text-[11px] font-medium text-slate-600 max-[380px]:hidden dark:text-slate-400">
+                <div className="text-xs font-medium text-slate-600 max-[380px]:hidden dark:text-slate-400">
                     مواعيد الوثائق البيومترية
                 </div>
             </div>

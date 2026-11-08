@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { reducedMotion } from '../utils/motion';
+import { titleFor } from '../utils/titles';
 import BrandLogo from './BrandLogo';
 import AmbientBackground from './AmbientBackground';
 import NavBar from './NavBar';
@@ -9,6 +10,17 @@ import NavBar from './NavBar';
 export default function Layout() {
     const { pathname } = useLocation();
     const mainRef = useRef(null);
+    const firstRender = useRef(true);
+
+    // عنوان لكل صفحة، ونقل التركيز إلى المحتوى عند التنقل (WCAG 2.4.2)
+    useLayoutEffect(() => {
+        document.title = titleFor(pathname);
+        if (firstRender.current) {
+            firstRender.current = false;
+            return;
+        }
+        mainRef.current?.focus({ preventScroll: true });
+    }, [pathname]);
 
     // انتقال هادئ عند كل تنقّل: عناصر الصفحة تدخل بالتتابع (الرئيسية لها دخولها الخاص عبر data-enter)
     useLayoutEffect(() => {
@@ -34,7 +46,7 @@ export default function Layout() {
     }, [pathname]);
 
     return (
-        <div className="relative flex min-h-screen flex-col overflow-x-hidden">
+        <div className="relative flex min-h-dvh flex-col overflow-x-clip">
             <a
                 href="#main"
                 className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[60] focus:rounded-lg focus:bg-emerald-700 focus:px-4 focus:py-2 focus:text-white"
@@ -45,7 +57,7 @@ export default function Layout() {
             <AmbientBackground />
             <NavBar />
 
-            <main id="main" ref={mainRef} className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-10">
+            <main id="main" ref={mainRef} tabIndex={-1} className="outline-none relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-10">
                 <Outlet />
             </main>
 

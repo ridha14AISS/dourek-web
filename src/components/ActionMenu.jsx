@@ -64,7 +64,6 @@ export default function ActionMenu({ items, label = 'إجراءات أخرى' })
                 ref={btnRef}
                 type="button"
                 aria-label={label}
-                aria-haspopup="menu"
                 aria-expanded={open}
                 onClick={() => setOpen((v) => !v)}
                 className="btn-secondary !px-3"
@@ -75,7 +74,8 @@ export default function ActionMenu({ items, label = 'إجراءات أخرى' })
             {open && (
                 <div
                     ref={panelRef}
-                    role="menu"
+                    role="group"
+                    aria-label={label}
                     className="absolute left-0 top-full z-30 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/12 dark:bg-[#16251f]"
                 >
                     {visible.map((item) => {
@@ -84,7 +84,6 @@ export default function ActionMenu({ items, label = 'إجراءات أخرى' })
                             <button
                                 key={item.label}
                                 type="button"
-                                role="menuitem"
                                 data-item
                                 disabled={item.disabled}
                                 onClick={() => {
@@ -101,7 +100,7 @@ export default function ActionMenu({ items, label = 'إجراءات أخرى' })
                                 <span className="min-w-0 flex-1">
                                     {item.label}
                                     {item.disabled && item.hint && (
-                                        <span className="block text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                                        <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
                                             {item.hint}
                                         </span>
                                     )}

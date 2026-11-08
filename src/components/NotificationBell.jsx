@@ -333,7 +333,7 @@ export default function NotificationBell() {
                 {unread > 0 && (
                     <span className="absolute -left-1 -top-1 flex h-5 min-w-[1.25rem] items-center justify-center">
                         <span className="absolute inset-0 animate-ping rounded-full bg-red-400 opacity-60 motion-reduce:hidden" />
-                        <span className="relative flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white">
+                        <span className="relative flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold leading-none text-white">
                             {unread > 9 ? '9+' : unread}
                         </span>
                     </span>
@@ -444,7 +444,7 @@ export default function NotificationBell() {
                                                             <span className="mt-0.5 block text-sm text-slate-600">
                                                                 {item.message}
                                                             </span>
-                                                            <span className="mt-1 block text-xs text-slate-400">
+                                                            <span className="mt-1 block text-xs text-slate-500">
                                                                 {timeAgo(item.created_at)}
                                                             </span>
                                                             {item.data?.cancel_url && (
@@ -472,7 +472,7 @@ export default function NotificationBell() {
                                                         onClick={() => removeItem(item)}
                                                         aria-label="حذف الإشعار"
                                                         title="حذف الإشعار"
-                                                        className="absolute bottom-2 left-3 flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                                                        className="absolute bottom-2 left-3 flex h-7 w-7 items-center justify-center rounded-full text-slate-500 transition hover:bg-red-50 hover:text-red-600"
                                                     >
                                                         <Svg className="h-4 w-4">
                                                             <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v5m4-5v5" />
@@ -486,7 +486,7 @@ export default function NotificationBell() {
                             ))}
 
                         {!loading && !error && total > items.length && (
-                            <p className="border-t border-slate-100 p-3 text-center text-xs text-slate-400">
+                            <p className="border-t border-slate-100 p-3 text-center text-xs text-slate-500">
                                 تُعرض أحدث {items.length} إشعارًا من أصل {total}.
                             </p>
                         )}

@@ -81,7 +81,7 @@ function Stepper({ current }) {
                                 ? 'bg-emerald-700 text-white'
                                 : active
                                     ? 'bg-emerald-100 text-emerald-800 ring-2 ring-emerald-600'
-                                    : 'bg-slate-100 text-slate-400'
+                                    : 'bg-slate-100 text-slate-600'
                                 }`}
                         >
                             {done ? '✓' : number}
@@ -383,7 +383,7 @@ function StepSlot({ days, selectedDate, onDate, slotId, onSlot, loading, error, 
                                     </div>
                                     <div className="text-xs text-slate-500">{slot.remaining} متاح</div>
                                     {slot.priority_left > 0 && (
-                                        <div className="mt-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                                        <div className="mt-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">
                                             منها {slot.priority_left} لحصة التلاميذ
                                         </div>
                                     )}
@@ -500,7 +500,7 @@ function Success({ result }) {
                 <div className="border-b-4 border-amber-500 bg-gradient-to-l from-[#17352B] via-[#0F6E4C] to-emerald-700 px-6 py-5 text-white">
                     <div className="flex items-center justify-between gap-4">
                         <div className="text-right">
-                            <div className="text-[11px] font-medium tracking-wide text-emerald-200">
+                            <div className="text-xs font-medium tracking-wide text-emerald-200">
                                 الجمهورية الجزائرية الديمقراطية الشعبية
                             </div>
                             <h1 className="mt-1 text-xl font-bold">منصة دورك — وصل موعد بيومتري</h1>
@@ -555,7 +555,7 @@ function Success({ result }) {
                     {/* فاصل التذكرة */}
                     <div className="relative flex items-center py-1">
                         <div className="flex-grow border-t border-dashed border-slate-300" />
-                        <span className="mx-3 text-[11px] font-medium text-slate-400">
+                        <span className="mx-3 text-xs font-medium text-slate-500">
                             رمز التحقق عند الشباك
                         </span>
                         <div className="flex-grow border-t border-dashed border-slate-300" />

@@ -113,7 +113,7 @@ export default function ReviewQueue({ refreshKey, onOpen, onCount, countOnly = f
                     <span className="block text-xs text-slate-500">
                       {dossier.document_type.label} · {dossier.reason.label}
                       {dossier.is_student_priority && (
-                        <span className="mr-1.5 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                        <span className="mr-1.5 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">
                           أولوية تلميذ (BEM)
                         </span>
                       )}
@@ -131,7 +131,7 @@ export default function ReviewQueue({ refreshKey, onOpen, onCount, countOnly = f
       )}
 
       {total > items.length && (
-        <p className="text-center text-xs text-slate-400">
+        <p className="text-center text-xs text-slate-500">
           تُعرض أقرب {items.length} ملفًا من أصل {total}.
         </p>
       )}
