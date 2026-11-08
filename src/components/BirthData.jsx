@@ -100,9 +100,11 @@ export function BirthSummary({ user, onEdit }) {
                     )
                 )}
             </div>
-            <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
-                {user.birth_locked ? 'لتصحيح تاريخ الميلاد راجع العون عند الشباك ومعك شهادة الميلاد.' : BIRTH_LOCK_NOTE}
-            </p>
+            {user.birth_locked && (
+                <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+                    لتصحيح تاريخ الميلاد راجع العون عند الشباك ومعك شهادة الميلاد.
+                </p>
+            )}
         </div>
     );
 }

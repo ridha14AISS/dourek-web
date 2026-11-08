@@ -354,7 +354,17 @@ function ProfileCard({ user, onUpdated }) {
                     <IdCard className="h-5 w-5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                     بياناتي
                 </h2>
-                <span dir="ltr" className="font-mono text-xs text-slate-500 dark:text-slate-400">{user.nin}</span>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-600/20 bg-emerald-50 px-4 py-3 dark:border-emerald-400/20 dark:bg-emerald-400/10">
+                <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">رقم التعريف الوطني</div>
+                <div
+                    dir="ltr"
+                    className="font-mono text-base font-bold tabular-nums tracking-[0.12em] text-slate-900 dark:text-white"
+                    aria-label={`رقم التعريف الوطني ${user.nin}`}
+                >
+                    {String(user.nin || '').replace(/(\d{3})(?=\d)/g, '$1 ')}
+                </div>
             </div>
 
             {!user.birth_date && !editing && (
