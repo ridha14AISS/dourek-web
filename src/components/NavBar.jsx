@@ -12,7 +12,7 @@ const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)
 
 // لون النص يتبع مكان المؤشر الأخضر (data-lit) لا حالة «نشط»، فيبقى مقروءًا فوق المؤشر وخارجه
 const desktopLink = () =>
-    'nav-link relative z-10 inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold text-slate-700 transition-colors duration-150 hover:text-emerald-800 dark:text-slate-300 dark:hover:text-emerald-300';
+    'nav-link relative z-10 inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold text-slate-800 transition-colors duration-150 hover:text-emerald-900 dark:text-slate-100 dark:hover:text-emerald-200';
 
 const mobileLink = ({ isActive }) =>
     `flex min-h-14 items-center justify-between border-b border-slate-200 py-3 text-2xl font-extrabold dark:border-white/10 ${
@@ -142,7 +142,7 @@ export default function NavBar() {
         <>
             <header className="sticky top-0 z-40 px-3 pt-3 print:hidden">
                 <div
-                    className="nav-pill mx-auto flex max-w-5xl items-center justify-between gap-3"
+                    className="nav-pill mx-auto flex max-w-5xl items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr]"
                     data-nav-enter
                 >
                     <Link to="/" className="flex min-h-10 shrink-0 items-center rounded-full" aria-label="دورك — الصفحة الرئيسية">
@@ -150,10 +150,10 @@ export default function NavBar() {
                     </Link>
 
                     {/* روابط سطح المكتب مع مؤشر منزلق */}
-                    <nav aria-label="التنقل الرئيسي" className="hidden md:block">
+                    <nav aria-label="التنقل الرئيسي" className="hidden md:block md:justify-self-center">
                         <ul
                             ref={listRef}
-                            className="relative flex items-center gap-0.5 rounded-full bg-slate-900/[0.06] p-0.5 dark:bg-white/8"
+                            className="nav-tray relative flex items-center gap-0.5 rounded-full p-0.5"
                             onMouseLeave={() => moveTo(activeEl())}
                         >
                             <span
@@ -178,7 +178,7 @@ export default function NavBar() {
                         </ul>
                     </nav>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 md:justify-self-end">
                         <ThemeToggle />
                         {(user?.role === 'citizen' || user?.role === 'agent') && <NotificationBell />}
 

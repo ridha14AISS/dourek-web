@@ -95,12 +95,12 @@ export default function BrandLogo({ variant = 'header', className = '' }) {
             <DourekIcon className="h-8 w-8" />
             <div className="flex items-baseline gap-1.5 leading-none">
                 <span className="text-lg font-extrabold text-[#17352B] dark:text-white">دورك</span>
-                <span dir="ltr" className="text-xs font-bold tracking-wider text-emerald-800 dark:text-emerald-400">
+                <span dir="ltr" className="text-xs font-bold tracking-wider text-emerald-900 dark:text-emerald-100">
                     Dourek
                 </span>
             </div>
             <span aria-hidden="true" className="mx-1 hidden h-4 w-px bg-slate-300 lg:block dark:bg-white/15" />
-            <span className="hidden text-xs font-medium text-slate-600 lg:block dark:text-slate-300">
+            <span className="hidden text-xs font-medium text-slate-700 lg:block dark:text-slate-100">
                 مواعيد الوثائق البيومترية
             </span>
         </div>
