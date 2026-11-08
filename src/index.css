@@ -447,10 +447,27 @@ html.dark ::selection {
   color: #070e0b;
 }
 
-html.dark .site-footer {
-  background: #0e1713 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-  color: #94a3b8 !important;
+/* التذييل: شريط نحيف شفاف تظهر خلفه الخلفية الحيّة، وفوقه خط مثقّب كخط قطع الوصل يتلاشى عند الطرفين */
+.site-footer {
+  background: transparent;
+  padding-top: 1px;
+}
+
+.site-footer::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: repeating-linear-gradient(to left, var(--brand) 0 6px, transparent 6px 12px);
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 15%, #000 85%, transparent);
+  mask-image: linear-gradient(to left, transparent, #000 15%, #000 85%, transparent);
+}
+
+html.dark .site-footer::before {
+  background: repeating-linear-gradient(to left, #34d399 0 6px, transparent 6px 12px);
+  opacity: 0.45;
 }
 
 @keyframes dourek-jump {

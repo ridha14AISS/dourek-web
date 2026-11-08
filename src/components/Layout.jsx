@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { gsap } from 'gsap';
+import { ArrowUp } from 'lucide-react';
 import { reducedMotion } from '../utils/motion';
 import { titleFor } from '../utils/titles';
 import BrandLogo from './BrandLogo';
@@ -61,9 +62,23 @@ export default function Layout() {
                 <Outlet />
             </main>
 
-            <footer className="site-footer relative z-0 mt-auto border-t border-slate-200 bg-white py-6 text-center text-sm text-slate-600 print:hidden">
-                <div className="mx-auto max-w-5xl px-4">
+            <footer className="site-footer relative z-0 mt-auto print:hidden">
+                <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 text-xs text-slate-600 dark:text-slate-400">
                     <BrandLogo variant="footer" />
+
+                    <div className="flex items-center gap-3">
+                        <span dir="ltr" lang="fr" className="hidden sm:inline">
+                            Rendez-vous biométrique
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' })}
+                            className="inline-flex min-h-10 items-center gap-1 rounded-lg px-2.5 font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"
+                        >
+                            <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                            الأعلى
+                        </button>
+                    </div>
                 </div>
             </footer>
         </div>

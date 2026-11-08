@@ -80,14 +80,11 @@ export default function BrandLogo({ variant = 'header', className = '' }) {
 
     if (variant === 'footer') {
         return (
-            <div className={`inline-flex items-center justify-center gap-2.5 ${className}`}>
-                <DourekIcon className="h-6 w-6" />
-                <span className="font-bold text-[#17352B] dark:text-slate-200">دورك</span>
-                <span className="text-slate-300 dark:text-slate-600">|</span>
-                <span className="dark:text-slate-300">مصلحة الوثائق البيومترية بالبلدية</span>
-                <span dir="ltr" className="hidden text-slate-500 sm:inline dark:text-slate-400">
-                    · Rendez-vous biométrique
-                </span>
+            <div className={`inline-flex min-w-0 items-center gap-2 ${className}`}>
+                <DourekIcon className="h-5 w-5" />
+                <span className="font-bold text-[#17352B] dark:text-slate-100">دورك</span>
+                <span aria-hidden="true" className="text-slate-400 dark:text-slate-600">·</span>
+                <span className="truncate dark:text-slate-400">مصلحة الوثائق البيومترية بالبلدية</span>
             </div>
         );
     }
