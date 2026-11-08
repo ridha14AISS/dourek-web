@@ -7,6 +7,7 @@ import BrandLogo from '../components/BrandLogo';
 import FormField from '../components/FormField';
 import { BirthConfirmDialog, BirthFields } from '../components/BirthData';
 import ResidenceFields from '../components/ResidenceFields';
+import { communeName, wilayaName } from '../utils/residence';
 import { onlyDigits } from '../utils/format';
 import { homePathFor } from '../utils/roles';
 
@@ -30,6 +31,7 @@ export default function Register() {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState('');
     const [fieldErrors, setFieldErrors] = useState({});
+    const [confirmNames, setConfirmNames] = useState({ wilaya: '', commune: '' });
     const [confirming, setConfirming] = useState(false); // «هل أنت متأكد من تاريخ الميلاد؟»
 
     if (user) {
@@ -69,6 +71,7 @@ export default function Register() {
         }
 
         // تاريخ الميلاد يُقفل بعد أول حجز: نطلب تأكيدًا صريحًا قبل إنشاء الحساب
+        setConfirmNames({ wilaya: wilayaName(form.wilaya_code), commune: await communeName(form.commune_id) });
         setConfirming(true);
     }
 
@@ -224,7 +227,10 @@ export default function Register() {
 
                 {confirming && (
                     <BirthConfirmDialog
+                        nin={form.nin}
                         birthDate={form.birth_date}
+                        wilaya={confirmNames.wilaya}
+                        commune={confirmNames.commune}
                         busy={loading}
                         error={error}
                         onConfirm={confirmAndRegister}

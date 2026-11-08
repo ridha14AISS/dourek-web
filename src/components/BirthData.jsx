@@ -17,20 +17,47 @@ export function BirthFields({ values, errors = {}, onChange, idPrefix = 'birth' 
     );
 }
 
-/** «هل أنت متأكد من تاريخ الميلاد؟»: يُعرض قبل الحفظ لأن البيانات تُقفل بعد أول حجز */
-export function BirthConfirmDialog({ birthDate, onConfirm, onClose, busy = false, error = '' }) {
+/**
+ * «هل أنت متأكد؟»: يُعرض قبل الحفظ لأن تاريخ الميلاد يُقفل بعد أول حجز.
+ * عند التسجيل تُعرض معه بقية البيانات الأساسية (رقم التعريف والولاية والبلدية).
+ */
+export function BirthConfirmDialog({ birthDate, nin, wilaya, commune, onConfirm, onClose, busy = false, error = '' }) {
+    const full = Boolean(nin || wilaya || commune);
+
     return (
-        <Modal title="تأكيد تاريخ الميلاد" onClose={busy ? () => {} : onClose}>
+        <Modal title={full ? 'تأكيد بياناتك' : 'تأكيد تاريخ الميلاد'} onClose={busy ? () => {} : onClose}>
             <div className="space-y-4">
                 {error && <div className="alert-error">{error}</div>}
 
-                <p className="text-sm text-slate-700 dark:text-slate-300">هل أنت متأكد من تاريخ ميلادك؟</p>
+                <p className="text-sm text-slate-700 dark:text-slate-300">
+                    {full ? 'هل أنت متأكد من صحة هذه البيانات؟' : 'هل أنت متأكد من تاريخ ميلادك؟'}
+                </p>
 
-                <dl className="rounded-xl bg-slate-50 p-4 text-sm dark:bg-white/5">
+                <dl className="space-y-2.5 rounded-xl bg-slate-50 p-4 text-sm dark:bg-white/5">
+                    {nin && (
+                        <div className="flex items-center justify-between gap-3">
+                            <dt className="text-slate-500 dark:text-slate-400">رقم التعريف الوطني</dt>
+                            <dd dir="ltr" className="font-mono text-base font-bold tracking-wide text-slate-900 dark:text-white">
+                                {nin}
+                            </dd>
+                        </div>
+                    )}
                     <div className="flex items-center justify-between gap-3">
                         <dt className="text-slate-500 dark:text-slate-400">تاريخ الميلاد</dt>
                         <dd className="text-base font-bold text-slate-900 dark:text-white">{formatDate(birthDate)}</dd>
                     </div>
+                    {wilaya && (
+                        <div className="flex items-center justify-between gap-3">
+                            <dt className="text-slate-500 dark:text-slate-400">الولاية</dt>
+                            <dd className="font-bold text-slate-900 dark:text-white">{wilaya}</dd>
+                        </div>
+                    )}
+                    {commune && (
+                        <div className="flex items-center justify-between gap-3">
+                            <dt className="text-slate-500 dark:text-slate-400">البلدية</dt>
+                            <dd className="font-bold text-slate-900 dark:text-white">{commune}</dd>
+                        </div>
+                    )}
                 </dl>
 
                 <p className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
