@@ -271,6 +271,8 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
         appointment?.status.value === 'booked' &&
         appointment?.date === today;
     const actions = dossier ? ACTIONS[dossier.status.value] : null;
+    // أُبلغ المواطن بالنقص ولم يصحّح بعد: لا معنى لاعتماد الملف قبل أن يرفع التصحيح
+    const awaitingCorrection = dossier?.review.value === 'needs_correction' && !dossier.correction;
 
     return (
         <>
@@ -477,14 +479,20 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                                 </p>
                                             ) : (
                                                 <div className="flex flex-wrap gap-2">
-                                                    <button
-                                                        type="button"
-                                                        className="btn-primary"
-                                                        disabled={busy}
-                                                        onClick={() => submitReview('approved')}
-                                                    >
-                                                        {busy ? 'جارٍ الحفظ...' : 'الملف مكتمل'}
-                                                    </button>
+                                                    {awaitingCorrection ? (
+                                                        <p className="basis-full text-sm text-slate-600 dark:text-slate-400">
+                                                            بانتظار أن يصحّح المواطن ملفه. يظهر زر «الملف مكتمل» بعد رفعه التصحيح.
+                                                        </p>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            className="btn-primary"
+                                                            disabled={busy}
+                                                            onClick={() => submitReview('approved')}
+                                                        >
+                                                            {busy ? 'جارٍ الحفظ...' : 'الملف مكتمل'}
+                                                        </button>
+                                                    )}
                                                     <button
                                                         type="button"
                                                         disabled={busy}
