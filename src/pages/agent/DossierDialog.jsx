@@ -494,7 +494,7 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                                         disabled={busy}
                                                         onClick={() => submitReview('approved')}
                                                     >
-                                                        {busy ? 'جارٍ الحفظ...' : 'الملف مكتمل، اعتماد'}
+                                                        {busy ? 'جارٍ الحفظ...' : 'الملف مكتمل'}
                                                     </button>
                                                     <button
                                                         type="button"
@@ -508,7 +508,7 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                                     >
                                                         {dossier.review.value === 'needs_correction'
                                                             ? 'تعديل الملاحظة'
-                                                            : 'الملف ناقص، إخطار المواطن'}
+                                                            : 'الملف ناقص'}
                                                     </button>
                                                 </div>
                                             )}
