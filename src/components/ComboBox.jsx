@@ -11,15 +11,46 @@ import { reducedMotion } from '../utils/motion';
  *
  * strict: وضع «اختيار» بدل «كتابة» (بديل عن <select>): لا كتابة حرّة، والقيمة تُطابق option.value
  *
- * options: [{ value, label?: string, icon?: Component, hint?: string }]
+ * typeahead (مع strict): يمكن الكتابة للبحث ثم Enter أو الخروج من الحقل لاختيار أفضل مطابقة (اسم أو رقم)
+ *
+ * options: [{ value, label?: string, icon?: Component, hint?: string, keywords?: string[] }]
  */
 const labelOf = (o) => String(o.label ?? o.value);
 
-export default function ComboBox({ id, value, onChange, options, maxLength, placeholder, panelTitle, strict = false }) {
+/** تطبيع للمطابقة: أرقام عربية/فارسية ← لاتينية، إزالة التشكيل والتطويل، توحيد الألف والياء والتاء المربوطة */
+function norm(str) {
+    return String(str ?? '')
+        .toLowerCase()
+        .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f\u064b-\u065f\u0640]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+/** درجة مطابقة خيار لما كتبه المستخدم (0 = لا مطابقة): رقم مطابق تمامًا ثم اسم كامل ثم بداية كلمة ثم احتواء */
+function score(option, query) {
+    const q = norm(query);
+    if (!q) return 1;
+    if (/^\d+$/.test(q) && String(option.value) === String(Number(q))) return 100;
+    const words = [labelOf(option), ...(option.keywords || [])].map(norm);
+    if (words.some((w) => w === q)) return 90;
+    if (words.some((w) => w.split(' ').some((part) => part.startsWith(q)))) return 70;
+    if (words.some((w) => w.includes(q))) return 40;
+    return 0;
+}
+
+export default function ComboBox({ id, value, onChange, options, maxLength, placeholder, panelTitle, strict = false, typeahead = false }) {
+    const typing = strict && typeahead;
     const [open, setOpen] = useState(false);
     const [mounted, setMounted] = useState(false);
     const [dirty, setDirty] = useState(false);
     const [active, setActive] = useState(-1);
+    const [query, setQuery] = useState(null); // نص الكتابة الجاري (null = لا كتابة)
 
     const wrapRef = useRef(null);
     const panelRef = useRef(null);
@@ -29,11 +60,18 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
     const isSelected = (o) => (strict ? String(o.value) === String(value) : o.value === value);
 
     const shown = useMemo(() => {
+        if (typing && query !== null && query.trim()) {
+            return options
+                .map((o, i) => ({ o, i, sc: score(o, query) }))
+                .filter((x) => x.sc > 0)
+                .sort((a, b) => b.sc - a.sc || a.i - b.i)
+                .map((x) => x.o);
+        }
         if (strict) return options;
         const q = String(value).trim();
         if (!dirty || !q) return options;
         return options.filter((o) => labelOf(o).includes(q));
-    }, [options, value, dirty, strict]);
+    }, [options, value, dirty, strict, typing, query]);
 
     const selectedOption = strict ? options.find((o) => String(o.value) === String(value)) : null;
 
@@ -47,6 +85,7 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
         setOpen(false);
         setActive(-1);
         setDirty(false);
+        setQuery(null);
     }, []);
 
     /* ---------- حركة الفتح والإغلاق ---------- */
@@ -101,12 +140,23 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
         return () => document.removeEventListener('pointerdown', onDown);
     }, [open, closePanel]);
 
+    /** يثبّت أفضل مطابقة لما كُتب (أو يتجاهل الكتابة إن لم تطابق شيئًا فيعود النص إلى القيمة المختارة) */
+    function commitQuery() {
+        if (query !== null && query.trim() && shown[0]) onChange(shown[0].value);
+        setQuery(null);
+    }
+
     function select(option) {
         onChange(option.value);
         closePanel();
     }
 
     function handleKey(e) {
+        // أول حرف يُكتب بعد اختيار سابق يستبدل النص الظاهر بدل أن يُلحَق به
+        if (typing && query === null && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.currentTarget.select();
+        }
+
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault();
             if (!open) {
@@ -116,13 +166,14 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
             if (!shown.length) return;
             const step = e.key === 'ArrowDown' ? 1 : -1;
             setActive((i) => (i + step + shown.length) % shown.length);
-        } else if (e.key === 'Enter' || (strict && e.key === ' ')) {
+        } else if (e.key === 'Enter' || (strict && !typing && e.key === ' ')) {
             if (open && active >= 0 && shown[active]) {
                 e.preventDefault();
                 select(shown[active]);
             } else if (strict) {
                 e.preventDefault();
-                if (open) closePanel();
+                if (typing && open && query?.trim() && shown[0]) select(shown[0]);
+                else if (open) closePanel();
                 else openPanel();
             }
         } else if (e.key === 'Escape') {
@@ -132,6 +183,7 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
                 closePanel();
             }
         } else if (e.key === 'Tab') {
+            if (typing) commitQuery();
             closePanel();
         }
     }
@@ -146,16 +198,33 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
                 aria-autocomplete="list"
                 aria-activedescendant={open && active >= 0 ? `${id}-opt-${active}` : undefined}
                 autoComplete="off"
-                readOnly={strict}
-                aria-readonly={strict || undefined}
-                className={`input pl-11 ${strict ? 'cursor-pointer caret-transparent' : ''}`}
+                readOnly={strict && !typing}
+                aria-readonly={(strict && !typing) || undefined}
+                className={`input pl-11 ${strict && !typing ? 'cursor-pointer caret-transparent' : ''}`}
                 maxLength={maxLength}
                 placeholder={placeholder}
-                value={strict ? (selectedOption ? labelOf(selectedOption) : '') : value}
-                onFocus={strict ? undefined : openPanel}
-                onClick={() => (strict && open ? closePanel() : openPanel())}
+                value={strict ? (typing && query !== null ? query : selectedOption ? labelOf(selectedOption) : '') : value}
+                onFocus={(e) => {
+                    if (typing) {
+                        e.target.select(); // الكتابة تستبدل القيمة الحالية
+                        openPanel();
+                    } else if (!strict) openPanel();
+                }}
+                onBlur={() => {
+                    if (typing) commitQuery();
+                }}
+                onClick={() => (strict && !typing && open ? closePanel() : openPanel())}
                 onKeyDown={handleKey}
                 onChange={(e) => {
+                    if (typing) {
+                        const label = selectedOption ? labelOf(selectedOption) : '';
+                        const raw = e.target.value;
+                        const typed = query === null && label && raw.includes(label) ? raw.replace(label, '') : raw;
+                        setQuery(typed);
+                        if (!open) openPanel();
+                        setActive(0); // أفضل مطابقة مظلَّلة: Enter يختارها
+                        return;
+                    }
                     if (strict) return;
                     onChange(e.target.value);
                     setDirty(true);
@@ -189,7 +258,7 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
                     <ul id={listId} role="listbox" className="max-h-72 overflow-y-auto">
                         {shown.length === 0 && (
                             <li className="px-3 py-3 text-sm text-slate-600 dark:text-slate-400">
-                                لا اقتراح مطابق، سيُستعمل ما كتبته.
+                                {strict ? 'لا نتيجة مطابقة لما كتبته.' : 'لا اقتراح مطابق، سيُستعمل ما كتبته.'}
                             </li>
                         )}
 

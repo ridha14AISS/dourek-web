@@ -2,20 +2,27 @@ import { useState } from 'react';
 import ComboBox from './ComboBox';
 import { onlyDigits } from '../utils/format';
 
-const MONTHS = [
-    'جانفي',
-    'فيفري',
-    'مارس',
-    'أفريل',
-    'ماي',
-    'جوان',
-    'جويلية',
-    'أوت',
-    'سبتمبر',
-    'أكتوبر',
-    'نوفمبر',
-    'ديسمبر',
-].map((label, index) => ({ value: index + 1, label: `${index + 1} - ${label}` }));
+const MONTH_NAMES = [
+    ['جانفي', 'يناير', 'janvier', 'january', 'jan'],
+    ['فيفري', 'فبراير', 'février', 'february', 'fev', 'feb'],
+    ['مارس', 'mars', 'march'],
+    ['أفريل', 'أبريل', 'avril', 'april'],
+    ['ماي', 'مايو', 'mai', 'may'],
+    ['جوان', 'يونيو', 'juin', 'june'],
+    ['جويلية', 'يوليو', 'juillet', 'july'],
+    ['أوت', 'أغسطس', 'août', 'aout', 'august'],
+    ['سبتمبر', 'septembre', 'september'],
+    ['أكتوبر', 'اكتوبر', 'octobre', 'october'],
+    ['نوفمبر', 'novembre', 'november'],
+    ['ديسمبر', 'décembre', 'decembre', 'december'],
+];
+
+// الاسم الجزائري يظهر في القائمة؛ وكل الأسماء الأخرى (عربية مشرقية وفرنسية وإنجليزية) والرقم تصلح للكتابة
+const MONTHS = MONTH_NAMES.map(([label, ...keywords], index) => ({
+    value: index + 1,
+    label: `${index + 1} - ${label}`,
+    keywords,
+}));
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -74,10 +81,11 @@ export default function DatePartsField({ id, value, onChange }) {
                 <ComboBox
                     id={`${id}-month`}
                     strict
+                    typeahead
                     value={parts.m}
                     onChange={(v) => update({ ...parts, m: Number(v) })}
                     options={MONTHS}
-                    placeholder="الشهر"
+                    placeholder="اكتب الشهر أو رقمه"
                     panelTitle="شهر الميلاد"
                 />
 
@@ -96,7 +104,7 @@ export default function DatePartsField({ id, value, onChange }) {
             </div>
 
             {nonexistent && <p className="field-error">هذا التاريخ غير موجود في التقويم، تأكد من اليوم والشهر.</p>}
-            {!nonexistent && <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">اكتب اليوم ثم اختر الشهر ثم اكتب السنة (مثال: 25 / مارس / 1990).</p>}
+            {!nonexistent && <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">اكتب اليوم، ثم اكتب الشهر (اسمه أو رقمه) أو اختره من القائمة، ثم اكتب السنة. مثال: 25 / مارس أو 3 / 1990.</p>}
         </div>
     );
 }
