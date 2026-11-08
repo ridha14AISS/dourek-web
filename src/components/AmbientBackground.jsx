@@ -42,6 +42,8 @@ export default function AmbientBackground() {
         if (!root || !canvas) return undefined;
 
         const ctx = canvas.getContext('2d');
+        const ringA = ringsARef.current;
+        const ringB = ringsBRef.current;
         const still = reducedMotion();
         const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -62,9 +64,14 @@ export default function AmbientBackground() {
 
         const ripples = [];
         const trail = [];
+
+        // حياة خاملة: عوّامات تنجرف، تيارات تجري على الشبكة، وموجات عفوية
+        const floaters = [];
+        const runners = [];
+        const idleTimers = [];
         let glide = null; // tween القصور الذاتي بعد توقف الفأرة
 
-        if (import.meta.env.DEV) window.__dourekBg = { cur, target, ripples, trail };
+        if (import.meta.env.DEV) window.__dourekBg = { cur, target, ripples, trail, floaters, runners };
 
         /* ---------- بناء الشبكة ---------- */
         function build() {
@@ -91,6 +98,19 @@ export default function AmbientBackground() {
                     const by = offY + r * GAP;
                     dots.push({ bx, by, ox: 0, oy: 0, dc: Math.hypot(bx - cx, by - cy), lit: 0 });
                 }
+            }
+
+            floaters.length = 0;
+            const n = Math.round((w * h) / 90000); // نحو 12 على شاشة 1440×900
+            for (let i = 0; i < n; i += 1) {
+                floaters.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: -8 - Math.random() * 14, // تصعد ببطء كأنها أدوار تتقدم
+                    r: 1.2 + Math.random() * 1.8,
+                    phase: Math.random() * Math.PI * 2,
+                });
             }
 
             if (still) drawStatic();
@@ -139,7 +159,19 @@ export default function AmbientBackground() {
                     rip = Math.max(rip, Math.exp(-(dr * dr) / (2 * 30 * 30)) * rp.a);
                 }
 
-                const lit = Math.max(eased, rip);
+                // تيار يجري على صف أو عمود
+                let run = 0;
+                for (const rn of runners) {
+                    if (rn.axis === 'row' && Math.abs(d.by - rn.line) < 1) {
+                        const dd = Math.abs(d.bx - rn.pos);
+                        run = Math.max(run, Math.exp(-(dd * dd) / (2 * 70 * 70)) * rn.a);
+                    } else if (rn.axis === 'col' && Math.abs(d.bx - rn.line) < 1) {
+                        const dd = Math.abs(d.by - rn.pos);
+                        run = Math.max(run, Math.exp(-(dd * dd) / (2 * 70 * 70)) * rn.a);
+                    }
+                }
+
+                const lit = Math.max(eased, rip, run);
                 d.lit = lit;
                 const x = d.bx + d.ox;
                 const y = d.by + d.oy;
@@ -201,6 +233,71 @@ export default function AmbientBackground() {
                 ctx.stroke();
             }
             ctx.lineWidth = 1;
+
+            // رأس التيار: نقطة ساطعة تسبق الوهج
+            for (const rn of runners) {
+                const x = rn.axis === 'row' ? rn.pos : rn.line;
+                const y = rn.axis === 'row' ? rn.line : rn.pos;
+                ctx.beginPath();
+                ctx.arc(x, y, 2.6, 0, Math.PI * 2);
+                ctx.fillStyle = rgba(theme.lit, rn.a);
+                ctx.fill();
+            }
+
+            // عوّامات تنجرف وتتنفس
+            for (const f of floaters) {
+                f.x += f.vx * dt;
+                f.y += f.vy * dt;
+                if (f.y < -20) { f.y = h + 20; f.x = Math.random() * w; }
+                if (f.x < -20) f.x = w + 20;
+                if (f.x > w + 20) f.x = -20;
+                const breathe = 0.55 + 0.45 * Math.sin(time * 1.3 + f.phase);
+                const r = f.r * (0.8 + 0.4 * breathe);
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, r * 3.2, 0, Math.PI * 2);
+                ctx.fillStyle = rgba(theme.lit, 0.1 * breathe);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, r, 0, Math.PI * 2);
+                ctx.fillStyle = rgba(theme.lit, 0.45 + 0.4 * breathe);
+                ctx.fill();
+            }
+        }
+
+        /* ---------- الحياة الخاملة ---------- */
+        function spawnRunner() {
+            if (!dots.length) return;
+            const row = Math.random() < 0.5;
+            const idx = Math.floor(Math.random() * (row ? rows : cols));
+            const line = (row ? dots[idx * cols] : dots[idx]) ? (row ? dots[idx * cols].by : dots[idx].bx) : 0;
+            const length = row ? w : h;
+            const forward = Math.random() < 0.5;
+            const rn = { axis: row ? 'row' : 'col', line, pos: forward ? -40 : length + 40, a: 0 };
+            runners.push(rn);
+            gsap.timeline({ onComplete: () => runners.splice(runners.indexOf(rn), 1) })
+                .to(rn, { a: 0.9, duration: 0.4 }, 0)
+                .to(rn, { pos: forward ? length + 40 : -40, duration: 2.4 + Math.random() * 1.2, ease: 'power1.inOut' }, 0)
+                .to(rn, { a: 0, duration: 0.5 }, '-=0.5');
+        }
+
+        function spawnIdleRipple() {
+            if (!dots.length) return;
+            const d = dots[Math.floor(Math.random() * dots.length)];
+            const rp = { x: d.bx, y: d.by, r: 0, a: 0.8 };
+            ripples.push(rp);
+            gsap.to(rp, { r: 160, a: 0, duration: 2.2, ease: 'power2.out', onComplete: () => ripples.splice(ripples.indexOf(rp), 1) });
+        }
+
+        function scheduleIdle() {
+            const loop = (fn, min, max) => {
+                const call = () => {
+                    fn();
+                    idleTimers.push(gsap.delayedCall(min + Math.random() * (max - min), call));
+                };
+                idleTimers.push(gsap.delayedCall(min + Math.random() * (max - min), call));
+            };
+            loop(spawnRunner, 2.2, 4.5);
+            loop(spawnIdleRipple, 3.5, 7);
         }
 
         /* ---------- التفاعل ---------- */
@@ -296,6 +393,11 @@ export default function AmbientBackground() {
 
             document.addEventListener('mouseleave', leave);
             gsap.ticker.add(render);
+            scheduleIdle();
+
+            // الحلقات تدور ببطء شديد (المنظور بالفأرة يُركَّب فوق الدوران)
+            if (ringA) gsap.to(ringA, { rotation: 360, duration: 140, ease: 'none', repeat: -1 });
+            if (ringB) gsap.to(ringB, { rotation: -360, duration: 200, ease: 'none', repeat: -1 });
         }
 
         /* ---------- السمة والحجم ---------- */
@@ -320,6 +422,11 @@ export default function AmbientBackground() {
             themeWatcher.disconnect();
             observer?.kill();
             gsap.ticker.remove(render);
+            idleTimers.forEach((t) => t.kill());
+            runners.forEach((r) => gsap.killTweensOf(r));
+            ripples.forEach((r) => gsap.killTweensOf(r));
+            if (ringA) gsap.killTweensOf(ringA);
+            if (ringB) gsap.killTweensOf(ringB);
             glide?.kill();
             gsap.killTweensOf(cur);
             InertiaPlugin.untrack(cur);
