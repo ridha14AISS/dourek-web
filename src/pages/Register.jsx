@@ -19,7 +19,6 @@ export default function Register() {
         first_name: '',
         last_name: '',
         birth_date: '',
-        birth_place: '',
         wilaya_code: '',
         commune_id: '',
         phone: '',
@@ -60,10 +59,6 @@ export default function Register() {
             setFieldErrors({ birth_date: 'أدخل تاريخ ميلاد كاملًا وصحيحًا (يوم، شهر، سنة).' });
             return;
         }
-        if (!form.birth_place.trim()) {
-            setFieldErrors({ birth_place: 'مكان الميلاد مطلوب.' });
-            return;
-        }
         if (!form.wilaya_code) {
             setFieldErrors({ wilaya_code: 'اختر الولاية.' });
             return;
@@ -73,14 +68,14 @@ export default function Register() {
             return;
         }
 
-        // بيانات الميلاد تُقفل بعد أول حجز: نطلب تأكيدًا صريحًا قبل إنشاء الحساب
+        // تاريخ الميلاد يُقفل بعد أول حجز: نطلب تأكيدًا صريحًا قبل إنشاء الحساب
         setConfirming(true);
     }
 
     async function confirmAndRegister() {
         setLoading(true);
         try {
-            await register({ ...form, birth_place: form.birth_place.trim(), phone: form.phone || undefined });
+            await register({ ...form, phone: form.phone || undefined });
             navigate('/citizen', { replace: true });
         } catch (err) {
             const fields = getFieldErrors(err);
@@ -230,7 +225,6 @@ export default function Register() {
                 {confirming && (
                     <BirthConfirmDialog
                         birthDate={form.birth_date}
-                        birthPlace={form.birth_place.trim()}
                         busy={loading}
                         error={error}
                         onConfirm={confirmAndRegister}

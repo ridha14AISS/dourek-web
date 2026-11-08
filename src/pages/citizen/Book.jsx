@@ -248,7 +248,7 @@ function StepInfo({
                 ) : (
                     <div className="space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-4 dark:bg-amber-500/10">
                         <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
-                            أكمل بيانات ميلادك مرة واحدة، وتُحفظ في حسابك للحجوزات القادمة.
+                            أدخل تاريخ ميلادك مرة واحدة، ويُحفظ في حسابك للحجوزات القادمة.
                         </p>
                         {infoErrors.birth && <p className="field-error">{infoErrors.birth}</p>}
                         <BirthDataEditor onSaved={onBirthSaved} />
@@ -433,7 +433,6 @@ function StepReview({ user, type, reason, isStudent, requirements, files, slot, 
 
             <SummaryBlock title="المعلومات والوثائق" onEdit={() => onEdit(2)}>
                 <Row label="تاريخ الميلاد">{formatDate(user.birth_date)}</Row>
-                <Row label="مكان الميلاد">{user.birth_place}</Row>
                 <Row label="مكان الإقامة">{describeResidence(user)}</Row>
                 {requirements.map((item) => (
                     <Row key={item.kind} label={item.label}>
@@ -746,7 +745,7 @@ export default function Book() {
         const infoProblems = {};
         const fileProblems = {};
 
-        if (!user.birth_date) infoProblems.birth = 'احفظ بيانات الميلاد أولًا.';
+        if (!user.birth_date) infoProblems.birth = 'احفظ تاريخ الميلاد أولًا.';
         if (!user.commune_name) infoProblems.residence = 'احفظ مكان الإقامة أولًا.';
 
         requirements.forEach((item) => {
@@ -823,7 +822,7 @@ export default function Book() {
         keys.forEach((key) => {
             if (key.startsWith('documents.')) {
                 newFileErrors[key.slice('documents.'.length)] = fields[key];
-            } else if (key === 'profile' || key === 'birth_date' || key === 'birth_place') {
+            } else if (key === 'profile' || key === 'birth_date') {
                 newInfoErrors.birth = fields[key];
             } else if (key === 'wilaya_code' || key === 'commune_id') {
                 newInfoErrors.residence = fields[key];

@@ -63,7 +63,7 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
     const [reviewError, setReviewError] = useState('');
     const [revertMode, setRevertMode] = useState(''); // '' | 'excuse' | 'attended'
     const [revertReason, setRevertReason] = useState('');
-    const [birthEdit, setBirthEdit] = useState(null); // { birth_date, birth_place } أثناء تصحيح بيانات الميلاد
+    const [birthEdit, setBirthEdit] = useState(null); // { birth_date } أثناء تصحيح تاريخ الميلاد
     const [birthErrors, setBirthErrors] = useState({});
 
     const previewUrl = useRef('');
@@ -96,7 +96,6 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
     async function saveBirth() {
         const problems = {};
         if (!birthEdit.birth_date) problems.birth_date = 'أدخل تاريخ ميلاد كاملًا وصحيحًا.';
-        if (!birthEdit.birth_place.trim()) problems.birth_place = 'مكان الميلاد مطلوب.';
         setBirthErrors(problems);
         if (Object.keys(problems).length) return;
 
@@ -105,11 +104,10 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
         try {
             const { data } = await api.patch(`/agent/dossiers/${dossierId}/citizen-birth`, {
                 birth_date: birthEdit.birth_date,
-                birth_place: birthEdit.birth_place.trim(),
             });
             setDossier(data.data);
             setBirthEdit(null);
-            setNotice('تم تصحيح بيانات ميلاد المواطن على حسابه وعلى هذا الملف ✓');
+            setNotice('تم تصحيح تاريخ ميلاد المواطن على حسابه وعلى هذا الملف ✓');
         } catch (err) {
             const fields = getFieldErrors(err);
             if (Object.keys(fields).length) setBirthErrors(fields);
@@ -317,7 +315,7 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                         <span dir="ltr">{dossier.citizen.nin}</span>
                                     </InfoRow>
                                     <InfoRow label="تاريخ الميلاد">{formatDate(dossier.birth_date)}</InfoRow>
-                                    <InfoRow label="مكان الميلاد">{dossier.birth_place}</InfoRow>
+                                    {dossier.birth_place && <InfoRow label="مكان الميلاد">{dossier.birth_place}</InfoRow>}
                                     <InfoRow label="العنوان">{dossier.address}</InfoRow>
 
                                     {birthEdit ? (
@@ -330,15 +328,6 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                                     id="agent-birth-date"
                                                     value={birthEdit.birth_date}
                                                     onChange={(iso) => setBirthEdit((b) => ({ ...b, birth_date: iso }))}
-                                                />
-                                            </FormField>
-                                            <FormField id="agent-birth-place" label="مكان الميلاد" error={birthErrors.birth_place}>
-                                                <input
-                                                    id="agent-birth-place"
-                                                    className="input"
-                                                    maxLength={100}
-                                                    value={birthEdit.birth_place}
-                                                    onChange={(e) => setBirthEdit((b) => ({ ...b, birth_place: e.target.value }))}
                                                 />
                                             </FormField>
                                             <div className="flex justify-end gap-2">
@@ -356,10 +345,10 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                             className="mt-2 text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
                                             onClick={() => {
                                                 setBirthErrors({});
-                                                setBirthEdit({ birth_date: dossier.birth_date, birth_place: dossier.birth_place || '' });
+                                                setBirthEdit({ birth_date: dossier.birth_date });
                                             }}
                                         >
-                                            تصحيح بيانات الميلاد
+                                            تصحيح تاريخ الميلاد
                                         </button>
                                     )}
                                 </Block>
