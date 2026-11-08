@@ -1,11 +1,9 @@
 import { useLayoutEffect } from 'react';
 import { gsap } from 'gsap';
-import { motionPaused } from './motionPref';
 
-/** هل يفضّل المستخدم تقليل الحركة؟ (إعداد النظام أو زر الإيقاف اليدوي) */
+/** هل يفضّل المستخدم تقليل الحركة؟ */
 export const reducedMotion = () =>
-    typeof window !== 'undefined' &&
-    (Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) || motionPaused());
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * دخول متتابع لعناصر داخل حاوية، يعمل عند تغيّر `deps` (تحميل بيانات، تغيير تبويب...).

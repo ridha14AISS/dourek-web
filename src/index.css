@@ -593,12 +593,3 @@ html.dark .nav-pill .nav-link[data-lit='true']:hover {
     mask-image: linear-gradient(to left, transparent, #000 28px, #000 calc(100% - 28px), transparent);
   }
 }
-
-/* زر «إيقاف الحركات»: يوقف الحركات الدائمة المكتوبة بـCSS (GSAP يتوقف عبر reducedMotion) */
-html[data-motion='off'] .animate-ping,
-html[data-motion='off'] .animate-pulse,
-html[data-motion='off'] .bell-ring,
-html[data-motion='off'] .animate-dourek-jump,
-html[data-motion='off'] .animate-dourek-shadow {
-  animation: none !important;
-}

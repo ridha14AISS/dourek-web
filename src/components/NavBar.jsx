@@ -7,7 +7,6 @@ import { homePathFor } from '../utils/roles';
 import BrandLogo from './BrandLogo';
 import NotificationBell from './NotificationBell';
 import ThemeToggle from './ThemeToggle';
-import MotionToggle from './MotionToggle';
 
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -190,7 +189,6 @@ export default function NavBar() {
                     </nav>
 
                     <div className="flex items-center gap-1.5">
-                        <MotionToggle className="hidden sm:inline-flex" />
                         <ThemeToggle />
                         {(user?.role === 'citizen' || user?.role === 'agent') && <NotificationBell />}
 
@@ -260,8 +258,7 @@ export default function NavBar() {
                         </ul>
                     </nav>
 
-                    <div data-menu-item className="space-y-3">
-                        <MotionToggle showLabel className="btn-secondary w-full !px-4" />
+                    <div data-menu-item>
                         {user ? (
                             <button type="button" onClick={handleLogout} className="btn-secondary w-full !text-red-700 dark:!text-red-400">
                                 خروج
