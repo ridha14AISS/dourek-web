@@ -304,23 +304,35 @@ function DossierCard({ dossier, onCancel, onReschedule, onReceipt, receiptBusy, 
 
             {dossier.rejection_reason && <div className="alert-error">سبب الرفض: {dossier.rejection_reason}</div>}
 
-            {(editable || isDeletable(dossier)) && (
-                <footer className="flex items-center gap-2 border-t border-slate-100 pt-3">
+            {editable && (
+                <div className="flex items-center gap-2 border-t border-slate-100 pt-3 dark:border-white/10">
                     {needsFix ? (
                         <button type="button" className="btn-primary flex-1 gap-2" onClick={onCorrect}>
                             <FileX2 className="h-4 w-4" aria-hidden="true" />
                             تصحيح الوثائق
                         </button>
-                    ) : editable ? (
+                    ) : (
                         <button type="button" className="btn-secondary flex-1 gap-2" onClick={onReceipt} disabled={receiptBusy}>
                             <Download className="h-4 w-4" aria-hidden="true" />
                             {receiptBusy ? 'جارٍ التحميل...' : 'تحميل الوصل PDF'}
                         </button>
-                    ) : (
-                        <span className="flex-1" />
                     )}
                     <ActionMenu items={menu} />
-                </footer>
+                </div>
+            )}
+
+            {!editable && isDeletable(dossier) && (
+                <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-white/10">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">انتهى هذا الملف. يمكنك حذفه مع وثائقه نهائيًا.</p>
+                    <button
+                        type="button"
+                        onClick={onDelete}
+                        className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-red-300 px-3.5 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/15"
+                    >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        حذف الملف
+                    </button>
+                </div>
             )}
         </article>
     );

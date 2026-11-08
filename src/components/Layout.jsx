@@ -49,7 +49,7 @@ export default function Layout() {
                 <Outlet />
             </main>
 
-            <footer className="relative z-10 mt-auto border-t border-slate-200 bg-white py-6 text-center text-sm text-slate-600 print:hidden">
+            <footer className="site-footer relative z-10 mt-auto border-t border-slate-200 bg-white py-6 text-center text-sm text-slate-600 print:hidden">
                 <div className="mx-auto max-w-5xl px-4">
                     <BrandLogo variant="footer" />
                 </div>
