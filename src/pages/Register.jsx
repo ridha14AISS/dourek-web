@@ -5,6 +5,7 @@ import { useAuth } from '../context/useAuth';
 import { getErrorMessage, getFieldErrors } from '../services/api';
 import BrandLogo from '../components/BrandLogo';
 import FormField from '../components/FormField';
+import { BirthConfirmDialog, BirthFields } from '../components/BirthData';
 import { onlyDigits } from '../utils/format';
 import { homePathFor } from '../utils/roles';
 
@@ -16,6 +17,8 @@ export default function Register() {
         nin: '',
         first_name: '',
         last_name: '',
+        birth_date: '',
+        birth_place: '',
         phone: '',
         password: '',
         password_confirmation: '',
@@ -25,6 +28,7 @@ export default function Register() {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState('');
     const [fieldErrors, setFieldErrors] = useState({});
+    const [confirming, setConfirming] = useState(false); // «هل أنت متأكد من تاريخ الميلاد؟»
 
     if (user) {
         return <Navigate to={homePathFor(user.role)} replace />;
@@ -49,9 +53,23 @@ export default function Register() {
             return;
         }
 
+        if (!form.birth_date) {
+            setFieldErrors({ birth_date: 'أدخل تاريخ ميلاد كاملًا وصحيحًا (يوم، شهر، سنة).' });
+            return;
+        }
+        if (!form.birth_place.trim()) {
+            setFieldErrors({ birth_place: 'مكان الميلاد مطلوب.' });
+            return;
+        }
+
+        // بيانات الميلاد تُقفل بعد أول حجز: نطلب تأكيدًا صريحًا قبل إنشاء الحساب
+        setConfirming(true);
+    }
+
+    async function confirmAndRegister() {
         setLoading(true);
         try {
-            await register({ ...form, phone: form.phone || undefined });
+            await register({ ...form, birth_place: form.birth_place.trim(), phone: form.phone || undefined });
             navigate('/citizen', { replace: true });
         } catch (err) {
             const fields = getFieldErrors(err);
@@ -59,6 +77,7 @@ export default function Register() {
             if (Object.keys(fields).length === 0) {
                 setError(getErrorMessage(err));
             }
+            setConfirming(false);
         } finally {
             setLoading(false);
         }
@@ -110,6 +129,13 @@ export default function Register() {
                             />
                         </FormField>
                     </div>
+
+                    <BirthFields
+                        values={form}
+                        errors={fieldErrors}
+                        onChange={setField}
+                        idPrefix="birth"
+                    />
 
                     <FormField
                         id="phone"
@@ -187,6 +213,17 @@ export default function Register() {
                         {loading ? 'جارٍ الإنشاء...' : 'إنشاء الحساب'}
                     </button>
                 </form>
+
+                {confirming && (
+                    <BirthConfirmDialog
+                        birthDate={form.birth_date}
+                        birthPlace={form.birth_place.trim()}
+                        busy={loading}
+                        error={error}
+                        onConfirm={confirmAndRegister}
+                        onClose={() => setConfirming(false)}
+                    />
+                )}
 
                 <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
                     لديك حساب؟{' '}

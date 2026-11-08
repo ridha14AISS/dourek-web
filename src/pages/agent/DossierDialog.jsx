@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import api, { getErrorMessage } from '../../services/api';
+import api, { getErrorMessage, getFieldErrors } from '../../services/api';
 import Modal from '../../components/Modal';
 import StatusBadge from '../../components/StatusBadge';
 import ReviewBadge from '../../components/ReviewBadge';
 import CorrectionBadge from '../../components/CorrectionBadge';
+import DatePartsField from '../../components/DatePartsField';
+import FormField from '../../components/FormField';
 import { timeAgo } from '../../utils/format';
 import { fetchBlob } from '../../utils/download';
 import { formatDate } from '../../utils/format';
@@ -61,6 +63,8 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
     const [reviewError, setReviewError] = useState('');
     const [revertMode, setRevertMode] = useState(''); // '' | 'excuse' | 'attended'
     const [revertReason, setRevertReason] = useState('');
+    const [birthEdit, setBirthEdit] = useState(null); // { birth_date, birth_place } أثناء تصحيح بيانات الميلاد
+    const [birthErrors, setBirthErrors] = useState({});
 
     const previewUrl = useRef('');
     const previewSeq = useRef(0);
@@ -88,6 +92,32 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
         },
         []
     );
+
+    async function saveBirth() {
+        const problems = {};
+        if (!birthEdit.birth_date) problems.birth_date = 'أدخل تاريخ ميلاد كاملًا وصحيحًا.';
+        if (!birthEdit.birth_place.trim()) problems.birth_place = 'مكان الميلاد مطلوب.';
+        setBirthErrors(problems);
+        if (Object.keys(problems).length) return;
+
+        setBusy(true);
+        setActionError('');
+        try {
+            const { data } = await api.patch(`/agent/dossiers/${dossierId}/citizen-birth`, {
+                birth_date: birthEdit.birth_date,
+                birth_place: birthEdit.birth_place.trim(),
+            });
+            setDossier(data.data);
+            setBirthEdit(null);
+            setNotice('تم تصحيح بيانات ميلاد المواطن على حسابه وعلى هذا الملف ✓');
+        } catch (err) {
+            const fields = getFieldErrors(err);
+            if (Object.keys(fields).length) setBirthErrors(fields);
+            else setActionError(getErrorMessage(err));
+        } finally {
+            setBusy(false);
+        }
+    }
 
     function closePreview() {
         previewSeq.current += 1;
@@ -289,6 +319,49 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                     <InfoRow label="تاريخ الميلاد">{formatDate(dossier.birth_date)}</InfoRow>
                                     <InfoRow label="مكان الميلاد">{dossier.birth_place}</InfoRow>
                                     <InfoRow label="العنوان">{dossier.address}</InfoRow>
+
+                                    {birthEdit ? (
+                                        <div className="mt-3 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/5">
+                                            <p className="text-xs text-slate-600 dark:text-slate-400">
+                                                طابق شهادة الميلاد الأصلية. التصحيح يُحدَّث على حساب المواطن وعلى هذا الملف ويُسجَّل باسمك.
+                                            </p>
+                                            <FormField id="agent-birth-date" label="تاريخ الميلاد" error={birthErrors.birth_date}>
+                                                <DatePartsField
+                                                    id="agent-birth-date"
+                                                    value={birthEdit.birth_date}
+                                                    onChange={(iso) => setBirthEdit((b) => ({ ...b, birth_date: iso }))}
+                                                />
+                                            </FormField>
+                                            <FormField id="agent-birth-place" label="مكان الميلاد" error={birthErrors.birth_place}>
+                                                <input
+                                                    id="agent-birth-place"
+                                                    className="input"
+                                                    maxLength={100}
+                                                    value={birthEdit.birth_place}
+                                                    onChange={(e) => setBirthEdit((b) => ({ ...b, birth_place: e.target.value }))}
+                                                />
+                                            </FormField>
+                                            <div className="flex justify-end gap-2">
+                                                <button type="button" className="btn-secondary" disabled={busy} onClick={() => setBirthEdit(null)}>
+                                                    إلغاء
+                                                </button>
+                                                <button type="button" className="btn-primary" disabled={busy} onClick={saveBirth}>
+                                                    {busy ? 'جارٍ الحفظ...' : 'حفظ التصحيح'}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            className="mt-2 text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+                                            onClick={() => {
+                                                setBirthErrors({});
+                                                setBirthEdit({ birth_date: dossier.birth_date, birth_place: dossier.birth_place || '' });
+                                            }}
+                                        >
+                                            تصحيح بيانات الميلاد
+                                        </button>
+                                    )}
                                 </Block>
 
                                 <Block title="الطلب والموعد">

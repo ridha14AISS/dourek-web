@@ -15,6 +15,10 @@ function saveSession({ token, user }) {
     localStorage.setItem('user', JSON.stringify(user));
 }
 
+function storeUser(user) {
+    localStorage.setItem('user', JSON.stringify(user));
+}
+
 function clearSession() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -37,6 +41,21 @@ export function AuthProvider({ children }) {
         return data.user;
     }, []);
 
+    /** تحديث بيانات المستخدم محليًا (مثلًا بعد حفظ بيانات الميلاد) */
+    const updateUser = useCallback((next) => {
+        storeUser(next);
+        setUser(next);
+    }, []);
+
+    /** إعادة تحميل المستخدم من الخادم (مثلًا بعد حجز يقفل بيانات الميلاد) */
+    const refreshUser = useCallback(async () => {
+        const { data } = await api.get('/me');
+        const next = data.data ?? data;
+        storeUser(next);
+        setUser(next);
+        return next;
+    }, []);
+
     const logout = useCallback(async () => {
         try {
             await api.post('/logout');
@@ -48,8 +67,8 @@ export function AuthProvider({ children }) {
     }, []);
 
     const value = useMemo(
-        () => ({ user, login, register, logout }),
-        [user, login, register, logout]
+        () => ({ user, login, register, logout, updateUser, refreshUser }),
+        [user, login, register, logout, updateUser, refreshUser]
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

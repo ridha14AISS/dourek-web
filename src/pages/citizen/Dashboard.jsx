@@ -5,6 +5,8 @@ import { useAuth } from '../../context/useAuth';
 import api, { getErrorMessage } from '../../services/api';
 import StatusBadge from '../../components/StatusBadge';
 import StatusTimeline from '../../components/StatusTimeline';
+import { BirthDataEditor, BirthSummary } from '../../components/BirthData';
+import { IdCard } from 'lucide-react';
 import ActionMenu from '../../components/ActionMenu';
 import { SkeletonCards } from '../../components/Skeleton';
 import { CalendarClock, Download, FileX2, Maximize2, Trash2, XCircle } from 'lucide-react';
@@ -338,8 +340,45 @@ function DossierCard({ dossier, onCancel, onReschedule, onReceipt, receiptBusy, 
     );
 }
 
+/* ---------- بطاقة «بياناتي»: بيانات الميلاد المحفوظة على الحساب ---------- */
+
+function ProfileCard({ user, onUpdated }) {
+    const [editing, setEditing] = useState(false);
+
+    return (
+        <section className="card space-y-3" aria-labelledby="profile-title">
+            <div className="flex items-center justify-between gap-3">
+                <h2 id="profile-title" className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
+                    <IdCard className="h-5 w-5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                    بياناتي
+                </h2>
+                <span dir="ltr" className="font-mono text-xs text-slate-500 dark:text-slate-400">{user.nin}</span>
+            </div>
+
+            {!user.birth_date && !editing && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+                    بيانات ميلادك غير مكتملة. أكملها مرة واحدة لتتمكن من الحجز.
+                </div>
+            )}
+
+            {editing || !user.birth_date ? (
+                <BirthDataEditor
+                    initial={user}
+                    onCancel={user.birth_date ? () => setEditing(false) : undefined}
+                    onSaved={(next) => {
+                        onUpdated(next);
+                        setEditing(false);
+                    }}
+                />
+            ) : (
+                <BirthSummary user={user} onEdit={() => setEditing(true)} />
+            )}
+        </section>
+    );
+}
+
 export default function Dashboard() {
-    const { user } = useAuth();
+    const { user, updateUser } = useAuth();
     const gridRef = useRef(null);
     const [dossiers, setDossiers] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -411,6 +450,8 @@ export default function Dashboard() {
 
             {error && <div className="alert-error">{error}</div>}
             {receiptError && <div className="alert-error">{receiptError}</div>}
+
+            <ProfileCard user={user} onUpdated={updateUser} />
             {loading && <SkeletonCards count={2} />}
 
             {!loading && !error && dossiers.length === 0 && (

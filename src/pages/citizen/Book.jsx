@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import api, { downloadReceipt, getErrorMessage, getFieldErrors } from '../../services/api';
 import { DourekIcon } from '../../components/BrandLogo';
-import DatePartsField from '../../components/DatePartsField';
+import { useAuth } from '../../context/useAuth';
+import { BirthDataEditor, BirthSummary } from '../../components/BirthData';
 import FormField from '../../components/FormField';
 import { formatDate, formatDayChip } from '../../utils/format';
 import { reducedMotion, useStepSlide } from '../../utils/motion';
@@ -26,14 +27,6 @@ const STEPS = ['نوع الوثيقة', 'المعلومات والوثائق', '
 const ACTIVE_STATUSES = ['waiting', 'received', 'processing'];
 const ALLOWED_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png'];
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
-
-function yesterdayIso() {
-    const d = new Date();
-    d.setDate(d.getDate() - 1);
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${d.getFullYear()}-${month}-${day}`;
-}
 
 function validateFile(file) {
     const extension = file.name.split('.').pop().toLowerCase();
@@ -234,6 +227,8 @@ function StepType({ type, reason, studentAnswer, onType, onReason, onStudent, ac
 /* ---------- الخطوة 2 ---------- */
 
 function StepInfo({
+    user,
+    onBirthSaved,
     info,
     infoErrors,
     onInfo,
@@ -249,25 +244,24 @@ function StepInfo({
             <section className="space-y-4">
                 <h2 className="font-semibold">معلوماتك الشخصية</h2>
 
-                <FormField id="birth_date" label="تاريخ الميلاد" error={infoErrors.birth_date}>
-                    <DatePartsField
-                        id="birth_date"
-                        value={info.birth_date}
-                        onChange={(iso) => onInfo('birth_date', iso)}
-                    />
-                </FormField>
+                {user.birth_date ? (
+                    <BirthSummary user={user} />
+                ) : (
+                    <div className="space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-4 dark:bg-amber-500/10">
+                        <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
+                            أكمل بيانات ميلادك مرة واحدة، وتُحفظ في حسابك للحجوزات القادمة.
+                        </p>
+                        {infoErrors.birth && <p className="field-error">{infoErrors.birth}</p>}
+                        <BirthDataEditor onSaved={onBirthSaved} />
+                    </div>
+                )}
 
-                <FormField id="birth_place" label="مكان الميلاد" error={infoErrors.birth_place}>
-                    <input
-                        id="birth_place"
-                        className="input"
-                        value={info.birth_place}
-                        maxLength={100}
-                        onChange={(e) => onInfo('birth_place', e.target.value)}
-                    />
-                </FormField>
-
-                <FormField id="address" label="العنوان الحالي" error={infoErrors.address}>
+                <FormField
+                    id="address"
+                    label="العنوان الحالي"
+                    hint={info.address && user.last_address === info.address ? 'مأخوذ من حجزك السابق، عدّله إن تغيّر.' : undefined}
+                    error={infoErrors.address}
+                >
                     <input
                         id="address"
                         className="input"
@@ -422,7 +416,7 @@ function Row({ label, children }) {
     );
 }
 
-function StepReview({ type, reason, isStudent, info, requirements, files, slot, onEdit }) {
+function StepReview({ user, type, reason, isStudent, info, requirements, files, slot, onEdit }) {
     return (
         <div className="space-y-4">
             <p className="text-sm text-slate-600">
@@ -442,10 +436,8 @@ function StepReview({ type, reason, isStudent, info, requirements, files, slot, 
             </SummaryBlock>
 
             <SummaryBlock title="المعلومات والوثائق" onEdit={() => onEdit(2)}>
-                <Row label="تاريخ الميلاد">
-                    <span dir="ltr">{info.birth_date}</span>
-                </Row>
-                <Row label="مكان الميلاد">{info.birth_place}</Row>
+                <Row label="تاريخ الميلاد">{formatDate(user.birth_date)}</Row>
+                <Row label="مكان الميلاد">{user.birth_place}</Row>
                 <Row label="العنوان">{info.address}</Row>
                 {requirements.map((item) => (
                     <Row key={item.kind} label={item.label}>
@@ -614,7 +606,9 @@ export default function Book() {
 
     const isStudentEligible = type === 'identity_card' && reason === 'first_time';
     const isStudent = isStudentEligible && studentAnswer === true;
-    const [info, setInfo] = useState({ birth_date: '', birth_place: '', address: '' });
+    const { user, updateUser, refreshUser } = useAuth();
+    // العنوان يتغير فيبقى في كل حجز، لكنه يُملأ من آخر حجز تلقائيًا
+    const [info, setInfo] = useState(() => ({ address: user?.last_address || '' }));
     const [infoErrors, setInfoErrors] = useState({});
     const [files, setFiles] = useState({});
     const [fileErrors, setFileErrors] = useState({});
@@ -762,12 +756,7 @@ export default function Book() {
         const infoProblems = {};
         const fileProblems = {};
 
-        if (!info.birth_date) {
-            infoProblems.birth_date = 'أدخل تاريخ ميلاد كاملًا وصحيحًا (يوم، شهر، سنة).';
-        } else if (info.birth_date <= '1900-01-01' || info.birth_date > yesterdayIso()) {
-            infoProblems.birth_date = 'تاريخ الميلاد يجب أن يكون بعد 1900 وقبل اليوم.';
-        }
-        if (!info.birth_place.trim()) infoProblems.birth_place = 'مكان الميلاد مطلوب.';
+        if (!user.birth_date) infoProblems.birth = 'احفظ بيانات الميلاد أولًا.';
         if (!info.address.trim()) infoProblems.address = 'العنوان مطلوب.';
 
         requirements.forEach((item) => {
@@ -844,8 +833,10 @@ export default function Book() {
         keys.forEach((key) => {
             if (key.startsWith('documents.')) {
                 newFileErrors[key.slice('documents.'.length)] = fields[key];
-            } else if (['birth_date', 'birth_place', 'address'].includes(key)) {
-                newInfoErrors[key] = fields[key];
+            } else if (key === 'address') {
+                newInfoErrors.address = fields[key];
+            } else if (key === 'profile' || key === 'birth_date' || key === 'birth_place') {
+                newInfoErrors.birth = fields[key];
             }
         });
 
@@ -872,8 +863,6 @@ export default function Book() {
         formData.append('document_type', type);
         formData.append('reason', reason);
         formData.append('is_student', isStudent ? '1' : '0');
-        formData.append('birth_date', info.birth_date);
-        formData.append('birth_place', info.birth_place.trim());
         formData.append('address', info.address.trim());
         formData.append('time_slot_id', String(selectedSlot.id));
         requirements.forEach((item) => {
@@ -883,6 +872,7 @@ export default function Book() {
         try {
             const { data } = await api.post('/citizen/dossiers', formData);
             setResult(data.data);
+            refreshUser().catch(() => {}); // أول حجز يقفل بيانات الميلاد على الحساب
         } catch (err) {
             handleServerError(err);
         } finally {
@@ -929,6 +919,11 @@ export default function Book() {
 
                 {step === 2 && (
                     <StepInfo
+                        user={user}
+                        onBirthSaved={(next) => {
+                            updateUser(next);
+                            setInfoErrors((current) => ({ ...current, birth: undefined }));
+                        }}
                         info={info}
                         infoErrors={infoErrors}
                         onInfo={handleInfo}
@@ -956,6 +951,7 @@ export default function Book() {
 
                 {step === 4 && (
                     <StepReview
+                        user={user}
                         type={type}
                         reason={reason}
                         isStudent={isStudent}
