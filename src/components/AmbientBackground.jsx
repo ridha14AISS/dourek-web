@@ -246,12 +246,27 @@ export default function AmbientBackground() {
 
             // عوّامات تنجرف وتتنفس
             for (const f of floaters) {
+                // قرب المؤشر: تدور العوّامات حوله كدوامة خفيفة وتضيء
+                const fdx = cur.x - f.x;
+                const fdy = cur.y - f.y;
+                const fd = Math.hypot(fdx, fdy);
+                let glowBoost = 0;
+                if (fd < RADIUS * 1.5 && fd > 0.001) {
+                    const k = 1 - fd / (RADIUS * 1.5);
+                    glowBoost = k;
+                    const ax = (fdx / fd) * 90 * k; // جذب نحو المؤشر
+                    const ay = (fdy / fd) * 90 * k;
+                    const tx = (-fdy / fd) * 140 * k; // دوران مماسي
+                    const ty = (fdx / fd) * 140 * k;
+                    f.x += (ax + tx) * dt;
+                    f.y += (ay + ty) * dt;
+                }
                 f.x += f.vx * dt;
                 f.y += f.vy * dt;
                 if (f.y < -20) { f.y = h + 20; f.x = Math.random() * w; }
                 if (f.x < -20) f.x = w + 20;
                 if (f.x > w + 20) f.x = -20;
-                const breathe = 0.55 + 0.45 * Math.sin(time * 1.3 + f.phase);
+                const breathe = Math.min(1, 0.55 + 0.45 * Math.sin(time * 1.3 + f.phase) + glowBoost * 0.6);
                 const r = f.r * (0.8 + 0.4 * breathe);
                 ctx.beginPath();
                 ctx.arc(f.x, f.y, r * 3.2, 0, Math.PI * 2);
@@ -265,6 +280,43 @@ export default function AmbientBackground() {
         }
 
         /* ---------- الحياة الخاملة ---------- */
+        function runFrom(axis, line, start, forward) {
+            const length = axis === 'row' ? w : h;
+            const rn = { axis, line, pos: start, a: 0 };
+            runners.push(rn);
+            gsap.timeline({ onComplete: () => runners.splice(runners.indexOf(rn), 1) })
+                .to(rn, { a: 0.85, duration: 0.25 }, 0)
+                .to(rn, { pos: forward ? length + 40 : -40, duration: 1.6, ease: 'power2.out' }, 0)
+                .to(rn, { a: 0, duration: 0.5 }, '-=0.5');
+        }
+
+        let lastRow = -1;
+        let lastCol = -1;
+        let lastRunAt = 0;
+        function cursorCurrents(x, y, vx, vy) {
+            if (!dots.length) return;
+            const offX = dots[0].bx;
+            const offY = dots[0].by;
+            const col = Math.round((x - offX) / GAP);
+            const row = Math.round((y - offY) / GAP);
+            const now = performance.now();
+            if (now - lastRunAt < 420) {
+                lastRow = row;
+                lastCol = col;
+                return;
+            }
+            // عبور خط أفقي → تيار على ذلك الصف باتجاه حركة الفأرة الأفقية (والعكس للعمود)
+            if (lastRow !== -1 && row !== lastRow && Math.abs(vx) > 20) {
+                runFrom('row', offY + row * GAP, x, vx > 0);
+                lastRunAt = now;
+            } else if (lastCol !== -1 && col !== lastCol && Math.abs(vy) > 20) {
+                runFrom('col', offX + col * GAP, y, vy > 0);
+                lastRunAt = now;
+            }
+            lastRow = row;
+            lastCol = col;
+        }
+
         function spawnRunner() {
             if (!dots.length) return;
             const row = Math.random() < 0.5;
@@ -321,7 +373,23 @@ export default function AmbientBackground() {
         const ringBX = ringsBRef.current ? gsap.quickTo(ringsBRef.current, 'x', { duration: 1.4, ease: 'power2.out' }) : null;
         const ringBY = ringsBRef.current ? gsap.quickTo(ringsBRef.current, 'y', { duration: 1.4, ease: 'power2.out' }) : null;
 
-        function moveTo(x, y) {
+        let ringTweenA = null;
+        let ringTweenB = null;
+        let ringSpeed = null;
+        function spinRings(speed) {
+            // سرعة الفأرة تسرّع دوران الحلقات مؤقتًا (1x حتى 6x)
+            const scale = 1 + Math.min(5, speed / 400);
+            ringSpeed?.kill();
+            ringSpeed = gsap.to([ringTweenA, ringTweenB].filter(Boolean), { timeScale: scale, duration: 0.3, overwrite: true });
+        }
+        function calmRings() {
+            ringSpeed?.kill();
+            ringSpeed = gsap.to([ringTweenA, ringTweenB].filter(Boolean), { timeScale: 1, duration: 1.6, ease: 'power2.out', overwrite: true });
+        }
+
+        function moveTo(x, y, vx = 0, vy = 0) {
+            cursorCurrents(x, y, vx, vy);
+            spinRings(Math.hypot(vx, vy));
             target.x = x;
             target.y = y;
             target.active = true;
@@ -355,6 +423,7 @@ export default function AmbientBackground() {
 
         function leave() {
             target.active = false;
+            calmRings();
             if (glow && glowOn) {
                 glowOn = false;
                 gsap.to(glow, { opacity: 0, duration: 0.8, overwrite: 'auto' });
@@ -373,14 +442,19 @@ export default function AmbientBackground() {
             observer = Observer.create({
                 target: window,
                 type: 'pointer,touch',
-                onMove: (self) => moveTo(self.x, self.y),
+                onMove: (self) => moveTo(self.x, self.y, self.velocityX, self.velocityY),
                 onPress: (self) => {
                     ripple(self.x, self.y);
                     if (!fine) moveTo(self.x, self.y);
                 },
                 // بعد توقف الفأرة تنزلق الإضاءة قليلًا بقصور ذاتي وفق سرعة الحركة
-                onStop: () => {
+                onStop: (self) => {
+                    calmRings();
                     if (!fine || !target.active) return;
+                    // نبضة استقرار صغيرة حيث توقف المؤشر
+                    const rp = { x: self.x, y: self.y, r: 0, a: 0.6 };
+                    ripples.push(rp);
+                    gsap.to(rp, { r: 110, a: 0, duration: 1.4, ease: 'power2.out', onComplete: () => ripples.splice(ripples.indexOf(rp), 1) });
                     glide = gsap.to(cur, {
                         inertia: { x: { velocity: 'auto' }, y: { velocity: 'auto' }, resistance: 900 },
                         onUpdate: () => {
@@ -396,8 +470,8 @@ export default function AmbientBackground() {
             scheduleIdle();
 
             // الحلقات تدور ببطء شديد (المنظور بالفأرة يُركَّب فوق الدوران)
-            if (ringA) gsap.to(ringA, { rotation: 360, duration: 140, ease: 'none', repeat: -1 });
-            if (ringB) gsap.to(ringB, { rotation: -360, duration: 200, ease: 'none', repeat: -1 });
+            if (ringA) ringTweenA = gsap.to(ringA, { rotation: 360, duration: 140, ease: 'none', repeat: -1 });
+            if (ringB) ringTweenB = gsap.to(ringB, { rotation: -360, duration: 200, ease: 'none', repeat: -1 });
         }
 
         /* ---------- السمة والحجم ---------- */
@@ -428,6 +502,7 @@ export default function AmbientBackground() {
             if (ringA) gsap.killTweensOf(ringA);
             if (ringB) gsap.killTweensOf(ringB);
             glide?.kill();
+            ringSpeed?.kill();
             gsap.killTweensOf(cur);
             InertiaPlugin.untrack(cur);
         };
