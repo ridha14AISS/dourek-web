@@ -373,7 +373,7 @@ function ProfileCard({ user, onUpdated }) {
                     }}
                 />
             ) : (
-                <BirthSummary user={user} onEdit={() => setEditing(true)} />
+                <BirthSummary user={user} />
             )}
 
             {!user.commune_name && !editingResidence && (
@@ -392,7 +392,7 @@ function ProfileCard({ user, onUpdated }) {
                     }}
                 />
             ) : (
-                <ResidenceSummary user={user} onEdit={() => setEditingResidence(true)} />
+                <ResidenceSummary user={user} />
             )}
         </section>
     );
