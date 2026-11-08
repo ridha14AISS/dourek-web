@@ -91,19 +91,18 @@ export default function BrandLogo({ variant = 'header', className = '' }) {
 
     // الوضع الافتراضي: الشريط العلوي
     return (
-        <div className={`inline-flex items-center gap-2.5 ${className}`}>
-            <DourekIcon className="h-10 w-10 max-[380px]:h-9 max-[380px]:w-9" />
-            <div className="leading-tight">
-                <div className="flex items-baseline gap-1.5">
-                    <span className="text-xl font-extrabold text-[#17352B] dark:text-white">دورك</span>
-                    <span dir="ltr" className="text-xs font-bold tracking-wider text-emerald-700 dark:text-emerald-400">
-                        Dourek
-                    </span>
-                </div>
-                <div className="text-xs font-medium text-slate-600 max-[380px]:hidden dark:text-slate-400">
-                    مواعيد الوثائق البيومترية
-                </div>
+        <div className={`inline-flex items-center gap-2 ${className}`}>
+            <DourekIcon className="h-8 w-8" />
+            <div className="flex items-baseline gap-1.5 leading-none">
+                <span className="text-lg font-extrabold text-[#17352B] dark:text-white">دورك</span>
+                <span dir="ltr" className="text-xs font-bold tracking-wider text-emerald-800 dark:text-emerald-400">
+                    Dourek
+                </span>
             </div>
+            <span aria-hidden="true" className="mx-1 hidden h-4 w-px bg-slate-300 lg:block dark:bg-white/15" />
+            <span className="hidden text-xs font-medium text-slate-600 lg:block dark:text-slate-300">
+                مواعيد الوثائق البيومترية
+            </span>
         </div>
     );
 }

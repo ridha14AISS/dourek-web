@@ -24,7 +24,6 @@ export default function NavBar() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    const [compact, setCompact] = useState(false);
     const [open, setOpen] = useState(false);
 
     const listRef = useRef(null);
@@ -69,14 +68,6 @@ export default function NavBar() {
         document.fonts?.ready.then(onResize);
         return () => window.removeEventListener('resize', onResize);
     }, [moveTo, activeEl]);
-
-    /* ---------- الشريط يضغط قليلاً بعد التمرير (حالة فقط، لا حركة مرتبطة بالتمرير) ---------- */
-    useEffect(() => {
-        const onScroll = () => setCompact(window.scrollY > 24);
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
-    }, []);
 
     /* ---------- دخول الشريط مرة واحدة عند التحميل ---------- */
     useLayoutEffect(() => {
@@ -152,10 +143,9 @@ export default function NavBar() {
             <header className="sticky top-0 z-40 px-3 pt-3 print:hidden">
                 <div
                     className="nav-pill mx-auto flex max-w-5xl items-center justify-between gap-3"
-                    data-compact={compact}
                     data-nav-enter
                 >
-                    <Link to="/" className="flex shrink-0 items-center" aria-label="دورك — الصفحة الرئيسية">
+                    <Link to="/" className="flex min-h-10 shrink-0 items-center rounded-full" aria-label="دورك — الصفحة الرئيسية">
                         <BrandLogo variant="header" />
                     </Link>
 
@@ -163,13 +153,13 @@ export default function NavBar() {
                     <nav aria-label="التنقل الرئيسي" className="hidden md:block">
                         <ul
                             ref={listRef}
-                            className="relative flex items-center gap-1 rounded-full bg-slate-100 p-1 dark:bg-white/8"
+                            className="relative flex items-center gap-0.5 rounded-full bg-slate-900/[0.06] p-0.5 dark:bg-white/8"
                             onMouseLeave={() => moveTo(activeEl())}
                         >
                             <span
                                 ref={pillRef}
                                 aria-hidden="true"
-                                className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-emerald-700 opacity-0 dark:bg-emerald-400"
+                                className="pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-full bg-emerald-700 opacity-0 dark:bg-emerald-400"
                             />
                             {links.map((l) => (
                                 <li key={l.to}>
