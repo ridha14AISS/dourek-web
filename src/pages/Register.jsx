@@ -6,6 +6,7 @@ import { getErrorMessage, getFieldErrors } from '../services/api';
 import BrandLogo from '../components/BrandLogo';
 import FormField from '../components/FormField';
 import { BirthConfirmDialog, BirthFields } from '../components/BirthData';
+import ResidenceFields from '../components/ResidenceFields';
 import { onlyDigits } from '../utils/format';
 import { homePathFor } from '../utils/roles';
 
@@ -19,6 +20,8 @@ export default function Register() {
         last_name: '',
         birth_date: '',
         birth_place: '',
+        wilaya_code: '',
+        commune_id: '',
         phone: '',
         password: '',
         password_confirmation: '',
@@ -59,6 +62,14 @@ export default function Register() {
         }
         if (!form.birth_place.trim()) {
             setFieldErrors({ birth_place: 'مكان الميلاد مطلوب.' });
+            return;
+        }
+        if (!form.wilaya_code) {
+            setFieldErrors({ wilaya_code: 'اختر الولاية.' });
+            return;
+        }
+        if (!form.commune_id) {
+            setFieldErrors({ commune_id: 'اختر البلدية.' });
             return;
         }
 
@@ -136,6 +147,8 @@ export default function Register() {
                         onChange={setField}
                         idPrefix="birth"
                     />
+
+                    <ResidenceFields values={form} errors={fieldErrors} onChange={setField} idPrefix="reg_res" />
 
                     <FormField
                         id="phone"

@@ -44,7 +44,7 @@ function score(option, query) {
     return 0;
 }
 
-export default function ComboBox({ id, value, onChange, options, maxLength, placeholder, panelTitle, strict = false, typeahead = false }) {
+export default function ComboBox({ id, value, onChange, options, maxLength, placeholder, panelTitle, strict = false, typeahead = false, disabled = false }) {
     const typing = strict && typeahead;
     const [open, setOpen] = useState(false);
     const [mounted, setMounted] = useState(false);
@@ -76,10 +76,11 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
     const selectedOption = strict ? options.find((o) => String(o.value) === String(value)) : null;
 
     const openPanel = useCallback(() => {
+        if (disabled) return;
         setMounted(true);
         setOpen(true);
         if (strict) setActive(options.findIndex((o) => String(o.value) === String(value)));
-    }, [strict, options, value]);
+    }, [strict, options, value, disabled]);
 
     const closePanel = useCallback(() => {
         setOpen(false);
@@ -198,6 +199,7 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
                 aria-autocomplete="list"
                 aria-activedescendant={open && active >= 0 ? `${id}-opt-${active}` : undefined}
                 autoComplete="off"
+                disabled={disabled}
                 readOnly={strict && !typing}
                 aria-readonly={(strict && !typing) || undefined}
                 className={`input pl-11 ${strict && !typing ? 'cursor-pointer caret-transparent' : ''}`}
@@ -236,6 +238,7 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
             <button
                 type="button"
                 tabIndex={-1}
+                disabled={disabled}
                 aria-label={open ? 'إغلاق الاقتراحات' : 'عرض الاقتراحات'}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => (open ? closePanel() : openPanel())}

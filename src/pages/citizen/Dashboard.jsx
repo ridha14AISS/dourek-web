@@ -6,6 +6,7 @@ import api, { getErrorMessage } from '../../services/api';
 import StatusBadge from '../../components/StatusBadge';
 import StatusTimeline from '../../components/StatusTimeline';
 import { BirthDataEditor, BirthSummary } from '../../components/BirthData';
+import { ResidenceEditor, ResidenceSummary } from '../../components/ResidenceFields';
 import { IdCard } from 'lucide-react';
 import ActionMenu from '../../components/ActionMenu';
 import { SkeletonCards } from '../../components/Skeleton';
@@ -344,6 +345,7 @@ function DossierCard({ dossier, onCancel, onReschedule, onReceipt, receiptBusy, 
 
 function ProfileCard({ user, onUpdated }) {
     const [editing, setEditing] = useState(false);
+    const [editingResidence, setEditingResidence] = useState(false);
 
     return (
         <section className="card space-y-3" aria-labelledby="profile-title">
@@ -372,6 +374,25 @@ function ProfileCard({ user, onUpdated }) {
                 />
             ) : (
                 <BirthSummary user={user} onEdit={() => setEditing(true)} />
+            )}
+
+            {!user.commune_name && !editingResidence && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+                    اختر ولايتك وبلديتك مرة واحدة؛ تُكتب في كل حجز بدل العنوان.
+                </div>
+            )}
+
+            {editingResidence || !user.commune_name ? (
+                <ResidenceEditor
+                    initial={user}
+                    onCancel={user.commune_name ? () => setEditingResidence(false) : undefined}
+                    onSaved={(next) => {
+                        onUpdated(next);
+                        setEditingResidence(false);
+                    }}
+                />
+            ) : (
+                <ResidenceSummary user={user} onEdit={() => setEditingResidence(true)} />
             )}
         </section>
     );

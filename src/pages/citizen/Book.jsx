@@ -6,7 +6,8 @@ import api, { downloadReceipt, getErrorMessage, getFieldErrors } from '../../ser
 import { DourekIcon } from '../../components/BrandLogo';
 import { useAuth } from '../../context/useAuth';
 import { BirthDataEditor, BirthSummary } from '../../components/BirthData';
-import FormField from '../../components/FormField';
+import { ResidenceEditor, ResidenceSummary } from '../../components/ResidenceFields';
+import { describeResidence } from '../../utils/residence';
 import { formatDate, formatDayChip } from '../../utils/format';
 import { reducedMotion, useStepSlide } from '../../utils/motion';
 import { useDeferredEffect } from '../../utils/hooks';
@@ -229,9 +230,7 @@ function StepType({ type, reason, studentAnswer, onType, onReason, onStudent, ac
 function StepInfo({
     user,
     onBirthSaved,
-    info,
     infoErrors,
-    onInfo,
     requirements,
     reqLoading,
     reqError,
@@ -256,20 +255,17 @@ function StepInfo({
                     </div>
                 )}
 
-                <FormField
-                    id="address"
-                    label="العنوان الحالي"
-                    hint={info.address && user.last_address === info.address ? 'مأخوذ من حجزك السابق، عدّله إن تغيّر.' : undefined}
-                    error={infoErrors.address}
-                >
-                    <input
-                        id="address"
-                        className="input"
-                        value={info.address}
-                        maxLength={255}
-                        onChange={(e) => onInfo('address', e.target.value)}
-                    />
-                </FormField>
+                {user.commune_name ? (
+                    <ResidenceSummary user={user} />
+                ) : (
+                    <div className="space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-4 dark:bg-amber-500/10">
+                        <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
+                            اختر ولايتك وبلديتك مرة واحدة؛ تُكتب في كل حجز بدل العنوان.
+                        </p>
+                        {infoErrors.residence && <p className="field-error">{infoErrors.residence}</p>}
+                        <ResidenceEditor onSaved={onBirthSaved} />
+                    </div>
+                )}
             </section>
 
             <section className="space-y-3">
@@ -416,7 +412,7 @@ function Row({ label, children }) {
     );
 }
 
-function StepReview({ user, type, reason, isStudent, info, requirements, files, slot, onEdit }) {
+function StepReview({ user, type, reason, isStudent, requirements, files, slot, onEdit }) {
     return (
         <div className="space-y-4">
             <p className="text-sm text-slate-600">
@@ -438,7 +434,7 @@ function StepReview({ user, type, reason, isStudent, info, requirements, files, 
             <SummaryBlock title="المعلومات والوثائق" onEdit={() => onEdit(2)}>
                 <Row label="تاريخ الميلاد">{formatDate(user.birth_date)}</Row>
                 <Row label="مكان الميلاد">{user.birth_place}</Row>
-                <Row label="العنوان">{info.address}</Row>
+                <Row label="مكان الإقامة">{describeResidence(user)}</Row>
                 {requirements.map((item) => (
                     <Row key={item.kind} label={item.label}>
                         <span dir="ltr" className="break-all">
@@ -607,8 +603,6 @@ export default function Book() {
     const isStudentEligible = type === 'identity_card' && reason === 'first_time';
     const isStudent = isStudentEligible && studentAnswer === true;
     const { user, updateUser, refreshUser } = useAuth();
-    // العنوان يتغير فيبقى في كل حجز، لكنه يُملأ من آخر حجز تلقائيًا
-    const [info, setInfo] = useState(() => ({ address: user?.last_address || '' }));
     const [infoErrors, setInfoErrors] = useState({});
     const [files, setFiles] = useState({});
     const [fileErrors, setFileErrors] = useState({});
@@ -735,10 +729,6 @@ export default function Book() {
 
     const selectedSlot = slots.find((slot) => slot.id === slotId);
 
-    function handleInfo(name, value) {
-        setInfo((current) => ({ ...current, [name]: value }));
-        setInfoErrors((current) => ({ ...current, [name]: undefined }));
-    }
 
     function handleFile(kind, file) {
         const problem = validateFile(file);
@@ -757,7 +747,7 @@ export default function Book() {
         const fileProblems = {};
 
         if (!user.birth_date) infoProblems.birth = 'احفظ بيانات الميلاد أولًا.';
-        if (!info.address.trim()) infoProblems.address = 'العنوان مطلوب.';
+        if (!user.commune_name) infoProblems.residence = 'احفظ مكان الإقامة أولًا.';
 
         requirements.forEach((item) => {
             if (!files[item.kind]) fileProblems[item.kind] = 'هذه الوثيقة مطلوبة.';
@@ -833,10 +823,10 @@ export default function Book() {
         keys.forEach((key) => {
             if (key.startsWith('documents.')) {
                 newFileErrors[key.slice('documents.'.length)] = fields[key];
-            } else if (key === 'address') {
-                newInfoErrors.address = fields[key];
             } else if (key === 'profile' || key === 'birth_date' || key === 'birth_place') {
                 newInfoErrors.birth = fields[key];
+            } else if (key === 'wilaya_code' || key === 'commune_id') {
+                newInfoErrors.residence = fields[key];
             }
         });
 
@@ -863,7 +853,6 @@ export default function Book() {
         formData.append('document_type', type);
         formData.append('reason', reason);
         formData.append('is_student', isStudent ? '1' : '0');
-        formData.append('address', info.address.trim());
         formData.append('time_slot_id', String(selectedSlot.id));
         requirements.forEach((item) => {
             formData.append(`documents[${item.kind}]`, files[item.kind]);
@@ -922,11 +911,9 @@ export default function Book() {
                         user={user}
                         onBirthSaved={(next) => {
                             updateUser(next);
-                            setInfoErrors((current) => ({ ...current, birth: undefined }));
+                            setInfoErrors((current) => ({ ...current, birth: undefined, residence: undefined }));
                         }}
-                        info={info}
                         infoErrors={infoErrors}
-                        onInfo={handleInfo}
                         requirements={requirements}
                         reqLoading={reqLoading}
                         reqError={reqError}
@@ -955,7 +942,6 @@ export default function Book() {
                         type={type}
                         reason={reason}
                         isStudent={isStudent}
-                        info={info}
                         requirements={requirements}
                         files={files}
                         slot={selectedSlot}
