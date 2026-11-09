@@ -94,6 +94,13 @@
     box-shadow: 0 6px 20px -8px rgba(15, 40, 30, 0.14);
   }
 
+  /* backdrop-filter يجعل كل بطاقة سياق تراصّ مستقلًا، فالبطاقة التالية في الصفحة ترسم فوق أي قائمة
+     منسدلة مفتوحة في بطاقة قبلها. البطاقة التي تحتوي قائمة مفتوحة (أو عنصرًا مركّزًا) ترتفع فوق جاراتها. */
+  .card:has([aria-expanded='true']),
+  .card:focus-within {
+    z-index: 20;
+  }
+
   html.dark .card {
     background: rgba(14, 23, 19, 0.5);
     border-color: rgba(255, 255, 255, 0.12);

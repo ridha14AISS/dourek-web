@@ -180,7 +180,10 @@ export default function NavBar() {
 
                     <div className="flex items-center gap-1.5 md:justify-self-end">
                         <ThemeToggle />
-                        {(user?.role === 'citizen' || user?.role === 'agent' || user?.role === 'admin') && <NotificationBell />}
+                        {/* المدير يرى جرس الإشعارات في فضاء العون فقط (إشعاراته من مسار /agent) */}
+                        {(user?.role === 'citizen' ||
+                            user?.role === 'agent' ||
+                            (user?.role === 'admin' && location.pathname.startsWith('/agent'))) && <NotificationBell />}
 
                         {user ? (
                             <button
