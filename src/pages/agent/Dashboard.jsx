@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import api, { getErrorMessage } from '../../services/api';
 import Modal from '../../components/Modal';
@@ -262,6 +262,11 @@ export default function AgentDashboard() {
                     <p className="text-sm text-slate-500">
                         مرحبًا {user.first_name} {user.last_name}
                     </p>
+                    {user.role === 'admin' && (
+                        <Link to="/admin" className="btn-secondary mt-2">
+                            ← الرجوع إلى لوحة المدير
+                        </Link>
+                    )}
                 </div>
 
                 <div ref={tabsRef} role="tablist" aria-label="أقسام فضاء العون" className="relative flex gap-1 rounded-full bg-slate-100 p-1 dark:bg-white/8">

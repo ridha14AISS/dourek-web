@@ -165,6 +165,7 @@ export default function AgentsTab() {
     const [adding, setAdding] = useState(false);
     const [freezing, setFreezing] = useState(null);
     const [deleting, setDeleting] = useState(null);
+    const [resetting, setResetting] = useState(null);
     const [busyId, setBusyId] = useState(null);
 
     const load = useCallback(async () => {
@@ -210,6 +211,21 @@ export default function AgentsTab() {
         setDeleting(null);
         setNotice('تم حذف حساب العون نهائيًا.');
         load();
+    }
+
+    // كلمات المرور مشفّرة ولا تُسترجع: نولّد كلمة جديدة ونعرضها للمدير مرة واحدة
+    async function resetPassword() {
+        const password = generatePassword();
+        try {
+            await api.post(`/admin/agents/${resetting.id}/password`, { password });
+        } catch (err) {
+            throw new Error(getErrorMessage(err), { cause: err });
+        }
+        const agent = resetting;
+        setResetting(null);
+        setNotice(
+            `كلمة المرور الجديدة لـ ${agent.first_name} ${agent.last_name}: ${agent.email} / ${password} — تظهر هذه المرة فقط، سلّمها للعون.`
+        );
     }
 
     async function activate(agent) {
@@ -291,15 +307,23 @@ export default function AgentsTab() {
                             </div>
 
                             {agent.is_active ? (
-                                <button
-                                    type="button"
-                                    className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
-                                    onClick={() => setFreezing(agent)}
-                                >
-                                    تجميد
-                                </button>
+                                <div className="flex flex-wrap gap-2">
+                                    <button type="button" className="btn-secondary" onClick={() => setResetting(agent)}>
+                                        كلمة مرور جديدة
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                                        onClick={() => setFreezing(agent)}
+                                    >
+                                        تجميد
+                                    </button>
+                                </div>
                             ) : (
                                 <div className="flex flex-wrap gap-2">
+                                    <button type="button" className="btn-secondary" onClick={() => setResetting(agent)}>
+                                        كلمة مرور جديدة
+                                    </button>
                                     <button
                                         type="button"
                                         className="btn-secondary"
@@ -323,6 +347,18 @@ export default function AgentsTab() {
             )}
 
             {adding && <AddAgentDialog onClose={() => setAdding(false)} onCreated={handleCreated} />}
+
+            {resetting && (
+                <ConfirmDialog
+                    title="تعيين كلمة مرور جديدة"
+                    confirmLabel="توليد كلمة مرور"
+                    onConfirm={resetPassword}
+                    onClose={() => setResetting(null)}
+                >
+                    ستُولَّد كلمة مرور جديدة لحساب <strong>{resetting.first_name} {resetting.last_name}</strong> وتظهر
+                    لك مرة واحدة فقط (كلمات المرور مشفّرة ولا يمكن عرض القديمة). سيُخرَج العون من جلساته المفتوحة.
+                </ConfirmDialog>
+            )}
 
             {freezing && (
                 <ConfirmDialog
