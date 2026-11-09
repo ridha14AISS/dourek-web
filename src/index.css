@@ -373,12 +373,17 @@
 
 /* الخلفية التفاعلية: القناع يخفّف المركز (لا يخفيه) كي يبقى التفاعل ظاهرًا والنص مقروءًا */
 .ambient-bg {
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.88) 55%, #000 100%);
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.88) 55%, #000 100%);
+}
+
+html.dark .ambient-bg {
   -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.7) 55%, #000 100%);
   mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.7) 55%, #000 100%);
 }
 
 .ambient-rings {
-  stroke: rgba(15, 110, 76, 0.28);
+  stroke: rgba(8, 96, 66, 0.5);
   fill: none;
 }
 
@@ -389,7 +394,7 @@
 }
 
 .ambient-glow {
-  background: radial-gradient(closest-side, rgba(16, 185, 129, 0.18), transparent);
+  background: radial-gradient(closest-side, rgba(16, 185, 129, 0.34), transparent);
 }
 
 html.dark .ambient-rings {

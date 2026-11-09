@@ -13,11 +13,12 @@ const LINK = GAP * 1.6; // أقصى مسافة لرسم خيط بين خانتي
 const DPR_MAX = 2;
 
 const THEMES = {
-    light: { dot: [15, 110, 76], lit: [16, 185, 129], link: [15, 110, 76], ripple: [15, 110, 76] },
-    dark: { dot: [52, 211, 153], lit: [110, 231, 183], link: [52, 211, 153], ripple: [52, 211, 153] },
+    // k = معامل الظهور، s = زيادة حجم الخانات: الوضع النهاري أقوى لأن الخلفية الفاتحة تمتص الشفافية
+    light: { dot: [8, 96, 66], lit: [5, 150, 105], link: [8, 96, 66], ripple: [5, 150, 105], k: 2.1, s: 0.6 },
+    dark: { dot: [52, 211, 153], lit: [110, 231, 183], link: [52, 211, 153], ripple: [52, 211, 153], k: 1, s: 0 },
 };
 
-const rgba = ([r, g, b], a) => `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
+const rgba = ([r, g, b], a) => `rgba(${r}, ${g}, ${b}, ${Math.min(1, a).toFixed(3)})`;
 
 /**
  * خلفية «دورك» التفاعلية (Canvas + GSAP):
@@ -118,7 +119,7 @@ export default function AmbientBackground() {
 
         function drawStatic() {
             ctx.clearRect(0, 0, w, h);
-            ctx.fillStyle = rgba(theme.dot, 0.22);
+            ctx.fillStyle = rgba(theme.dot, 0.22 * theme.k);
             for (const d of dots) {
                 ctx.beginPath();
                 ctx.arc(d.bx, d.by, 1.8, 0, Math.PI * 2);
@@ -175,8 +176,8 @@ export default function AmbientBackground() {
                 d.lit = lit;
                 const x = d.bx + d.ox;
                 const y = d.by + d.oy;
-                const size = 1.5 + wave * 0.5 + lit * 2.6;
-                const alpha = 0.16 + wave * 0.1 + lit * 0.75;
+                const size = 1.5 + theme.s + wave * 0.5 + lit * 2.6;
+                const alpha = (0.16 + wave * 0.1) * theme.k + lit * 0.75;
 
                 ctx.beginPath();
                 ctx.arc(x, y, size, 0, Math.PI * 2);
@@ -194,7 +195,7 @@ export default function AmbientBackground() {
                     const b = near[j];
                     const dd = Math.hypot(a.x - b.x, a.y - b.y);
                     if (dd > LINK) continue;
-                    const alpha = Math.min(a.lit, b.lit) * (1 - dd / LINK) * 0.7;
+                    const alpha = Math.min(a.lit, b.lit) * (1 - dd / LINK) * 0.7 * theme.k;
                     if (alpha < 0.03) continue;
                     ctx.strokeStyle = rgba(theme.link, alpha);
                     ctx.beginPath();
@@ -214,7 +215,7 @@ export default function AmbientBackground() {
                 for (let i = 1; i < trail.length; i += 1) {
                     const p0 = trail[i - 1];
                     const p1 = trail[i];
-                    ctx.strokeStyle = rgba(theme.lit, p1.life * 0.35);
+                    ctx.strokeStyle = rgba(theme.lit, p1.life * 0.35 * theme.k);
                     ctx.lineWidth = 1 + p1.life * 2.5;
                     ctx.beginPath();
                     ctx.moveTo(p0.x, p0.y);
@@ -226,7 +227,7 @@ export default function AmbientBackground() {
 
             // حلقات الموجات نفسها
             for (const rp of ripples) {
-                ctx.strokeStyle = rgba(theme.ripple, rp.a * 0.75);
+                ctx.strokeStyle = rgba(theme.ripple, rp.a * 0.75 * theme.k);
                 ctx.lineWidth = 2;
                 ctx.beginPath();
                 ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
@@ -267,14 +268,14 @@ export default function AmbientBackground() {
                 if (f.x < -20) f.x = w + 20;
                 if (f.x > w + 20) f.x = -20;
                 const breathe = Math.min(1, 0.55 + 0.45 * Math.sin(time * 1.3 + f.phase) + glowBoost * 0.6);
-                const r = f.r * (0.8 + 0.4 * breathe);
+                const r = (f.r + theme.s) * (0.8 + 0.4 * breathe);
                 ctx.beginPath();
                 ctx.arc(f.x, f.y, r * 3.2, 0, Math.PI * 2);
-                ctx.fillStyle = rgba(theme.lit, 0.1 * breathe);
+                ctx.fillStyle = rgba(theme.lit, 0.1 * breathe * theme.k);
                 ctx.fill();
                 ctx.beginPath();
                 ctx.arc(f.x, f.y, r, 0, Math.PI * 2);
-                ctx.fillStyle = rgba(theme.lit, 0.45 + 0.4 * breathe);
+                ctx.fillStyle = rgba(theme.lit, (0.45 + 0.4 * breathe) * Math.min(1.3, theme.k));
                 ctx.fill();
             }
         }
