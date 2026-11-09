@@ -180,7 +180,7 @@ export default function NavBar() {
 
                     <div className="flex items-center gap-1.5 md:justify-self-end">
                         <ThemeToggle />
-                        {(user?.role === 'citizen' || user?.role === 'agent') && <NotificationBell />}
+                        {(user?.role === 'citizen' || user?.role === 'agent' || user?.role === 'admin') && <NotificationBell />}
 
                         {user ? (
                             <button
