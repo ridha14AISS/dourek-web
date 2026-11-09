@@ -231,7 +231,7 @@ export default function AgentsTab() {
     function handleCreated(agent, password) {
         setAdding(false);
         setNotice(
-            `تم إنشاء حساب ${agent.first_name} ${agent.last_name}. بيانات الدخول: ${agent.email} / ${password}`
+            `تم إنشاء حساب ${agent.first_name} ${agent.last_name}. بيانات تسجيل الدخول: ${agent.email} / ${password}`
         );
         load();
     }
@@ -242,7 +242,7 @@ export default function AgentsTab() {
                 <div>
                     <h2 className="font-semibold">أعوان الشباك</h2>
                     <p className="text-xs text-slate-500">
-                        المجمَّد لا يستطيع الدخول، ويُخرَج فورًا من أي جلسة مفتوحة.
+                        المجمَّد لا يستطيع تسجيل الدخول، ويُخرَج فورًا من أي جلسة مفتوحة.
                     </p>
                 </div>
                 <button type="button" className="btn-primary" onClick={() => setAdding(true)}>
@@ -333,7 +333,7 @@ export default function AgentsTab() {
                     onClose={() => setFreezing(null)}
                 >
                     سيُجمَّد حساب <strong>{freezing.first_name} {freezing.last_name}</strong>، وسيُخرَج من أي
-                    جلسة مفتوحة فورًا ولن يستطيع الدخول حتى تعيد تفعيله.
+                    جلسة مفتوحة فورًا ولن يستطيع تسجيل الدخول حتى تعيد تفعيله.
                 </ConfirmDialog>
             )}
 

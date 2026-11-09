@@ -86,7 +86,7 @@ export default function Login() {
                     </FormField>
 
                     <button type="submit" className="btn-primary w-full" disabled={loading}>
-                        {loading ? 'جارٍ الدخول...' : 'دخول'}
+                        {loading ? 'جارٍ تسجيل الدخول...' : 'تسجيل الدخول'}
                     </button>
                 </form>
 

@@ -4,7 +4,6 @@ import { gsap } from 'gsap';
 import { reducedMotion, useStagger } from '../../utils/motion';
 import { useAuth } from '../../context/useAuth';
 import AgentsTab from './AgentsTab';
-import CleanupTab from './CleanupTab';
 import ClosedDaysTab from './ClosedDaysTab';
 import SlotsTab from './SlotsTab';
 import StatsTab from './StatsTab';
@@ -14,7 +13,6 @@ const TABS = [
     { id: 'slots', label: 'الفترات', Component: SlotsTab },
     { id: 'closed', label: 'الأيام المغلقة', Component: ClosedDaysTab },
     { id: 'agents', label: 'الأعوان', Component: AgentsTab },
-    { id: 'cleanup', label: 'التنظيف', Component: CleanupTab },
 ];
 
 export default function AdminDashboard() {

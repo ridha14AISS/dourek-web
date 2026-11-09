@@ -135,7 +135,7 @@ export default function NavBar() {
         { to: '/track', label: 'تتبع ملف' },
         user
             ? { to: homePathFor(user.role), label: 'فضائي' }
-            : { to: '/login', label: 'دخول' },
+            : { to: '/login', label: 'تسجيل الدخول' },
     ];
 
     return (
