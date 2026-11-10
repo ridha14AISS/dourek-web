@@ -7,6 +7,7 @@ import { homePathFor } from '../utils/roles';
 import BrandLogo from './BrandLogo';
 import NotificationBell from './NotificationBell';
 import ThemeToggle from './ThemeToggle';
+import InstallAppButton from './InstallApp';
 
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -186,6 +187,7 @@ export default function NavBar() {
 
                     <div className="flex items-center gap-1.5 md:justify-self-end">
                         <ThemeToggle />
+                        {!staff && <InstallAppButton className="hidden md:inline-flex" />}
                         {/* المدير يرى جرس الإشعارات في فضاء العون فقط (إشعاراته من مسار /agent) */}
                         {(user?.role === 'citizen' ||
                             user?.role === 'agent' ||
@@ -256,6 +258,12 @@ export default function NavBar() {
                             ))}
                         </ul>
                     </nav>
+
+                    {!staff && (
+                        <div data-menu-item className="mb-4">
+                            <InstallAppButton variant="menu" />
+                        </div>
+                    )}
 
                     <div data-menu-item>
                         {user ? (

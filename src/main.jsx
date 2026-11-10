@@ -4,6 +4,10 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import './index.css';
+import { captureInstallPrompt } from './utils/install';
+
+// يُلتقط حدث التثبيت قبل تركيب React كي لا يضيع
+captureInstallPrompt();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

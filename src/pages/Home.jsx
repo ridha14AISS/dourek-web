@@ -7,6 +7,7 @@ import { homePathFor } from '../utils/roles';
 import api from '../services/api';
 import CountUp from '../components/CountUp';
 import { Bone } from '../components/Skeleton';
+import InstallAppButton from '../components/InstallApp';
 import { formatDate } from '../utils/format';
 import { useDeferredEffect } from '../utils/hooks';
 import { ArrowLeft, CalendarCheck, CalendarDays, Clock, FileSearch, QrCode, ShieldCheck, UserPlus, Users } from 'lucide-react';
@@ -206,6 +207,8 @@ export default function Home() {
                     })}
                 </ol>
             </section>
+
+            <InstallAppButton variant="card" />
         </div>
     );
 }
