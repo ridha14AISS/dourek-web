@@ -32,12 +32,41 @@ const GUIDES = {
     },
 };
 
-const BENEFITS = ['يفتح بنقرة واحدة من الشاشة الرئيسية', 'بلا شريط عنوان، كأنه تطبيق أصلي', 'لا يستهلك مساحة تُذكر ولا يحتاج متجرًا'];
+/** رسم شاشة هاتف عليها أيقونة «دورك» بين التطبيقات: يفهمه الجميع دون شرح */
+function PhoneMockup() {
+    return (
+        <div className="flex justify-center rounded-2xl bg-gradient-to-b from-emerald-50 to-white px-6 pt-6 dark:from-emerald-500/10 dark:to-transparent" aria-hidden="true">
+            <div className="relative w-44 rounded-[1.75rem] border-[6px] border-b-0 border-slate-800 bg-white px-3 pt-5 pb-2 shadow-xl dark:border-slate-600 dark:bg-slate-900">
+                {/* النوتش */}
+                <span className="absolute left-1/2 top-1.5 h-1.5 w-12 -translate-x-1/2 rounded-full bg-slate-800 dark:bg-slate-600" />
+                {/* شبكة تطبيقات */}
+                <div className="grid grid-cols-4 gap-2.5">
+                    {Array.from({ length: 7 }).map((_, i) => (
+                        <span key={i} className="aspect-square rounded-lg bg-slate-200 dark:bg-white/10" />
+                    ))}
+                    <span className="relative">
+                        <DourekIcon className="h-full w-full rounded-lg shadow-md" />
+                        <span className="absolute -top-1.5 -left-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#E5383B] text-[10px] font-black leading-none text-white ring-2 ring-white dark:ring-slate-900">
+                            +
+                        </span>
+                    </span>
+                    {Array.from({ length: 4 }).map((_, i) => (
+                        <span key={`b${i}`} className="aspect-square rounded-lg bg-slate-200 dark:bg-white/10" />
+                    ))}
+                </div>
+                <div className="mt-1 grid grid-cols-4 gap-2.5 text-center text-[9px] font-bold text-slate-400">
+                    <span /><span /><span /><span className="text-slate-900 dark:text-white">دورك</span>
+                </div>
+            </div>
+        </div>
+    );
+}
 
 /** نافذة «ثبّت دورك»: زر تثبيت مباشر إن أتاحه المتصفح، وإلا دليل مصوّر حسب الجهاز */
 export function InstallGuideModal({ onClose }) {
     const { status, platform, promptInstall } = useInstallApp();
     const [busy, setBusy] = useState(false);
+    const [confirmClose, setConfirmClose] = useState(false); // «هل تغلق دون تثبيت؟»
     const guide = GUIDES[platform] || GUIDES.desktop;
 
     async function install() {
@@ -50,20 +79,7 @@ export function InstallGuideModal({ onClose }) {
     return (
         <Modal title="ثبّت دورك كتطبيق" onClose={onClose}>
             <div className="space-y-5">
-                <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-l from-emerald-50 to-white p-4 dark:from-emerald-500/10 dark:to-transparent">
-                    <DourekIcon className="h-16 w-16" framed />
-                    <div>
-                        <div className="text-lg font-black text-[#17352B] dark:text-white">دورك</div>
-                        <ul className="mt-1 space-y-0.5 text-sm text-slate-600 dark:text-slate-400">
-                            {BENEFITS.map((b) => (
-                                <li key={b} className="flex items-start gap-1.5">
-                                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden="true" />
-                                    {b}
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                </div>
+                <PhoneMockup />
 
                 {status === 'prompt' ? (
                     <button type="button" className="btn-primary w-full !py-3.5 text-base" onClick={install} disabled={busy}>
@@ -92,11 +108,32 @@ export function InstallGuideModal({ onClose }) {
                     </div>
                 )}
 
-                <div className="flex justify-end">
-                    <button type="button" className="btn-secondary" onClick={onClose}>
+                {confirmClose ? (
+                    <div role="alertdialog" aria-label="تأكيد الإغلاق" className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-500/30 dark:bg-red-500/10">
+                        <p className="text-sm font-semibold text-red-900 dark:text-red-200">تغلق دون تثبيت التطبيق؟</p>
+                        <p className="text-xs text-red-800/80 dark:text-red-200/80">يمكنك التثبيت لاحقًا من زر «ثبّت التطبيق» في الأعلى.</p>
+                        <div className="grid grid-cols-2 gap-2">
+                            <button type="button" className="btn-secondary" onClick={() => setConfirmClose(false)} autoFocus>
+                                رجوع
+                            </button>
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#E5383B] px-5 text-sm font-bold text-white transition-colors hover:bg-red-700"
+                            >
+                                نعم، أغلق
+                            </button>
+                        </div>
+                    </div>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={() => setConfirmClose(true)}
+                        className="btn-secondary w-full !py-3.5 text-base transition-all hover:!border-red-400 hover:!text-red-700 hover:shadow-[0_0_0_4px_rgba(229,56,59,0.18),0_0_18px_rgba(229,56,59,0.35)] dark:hover:!text-red-300"
+                    >
                         إغلاق
                     </button>
-                </div>
+                )}
             </div>
         </Modal>
     );
