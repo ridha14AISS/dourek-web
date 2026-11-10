@@ -187,7 +187,7 @@ export default function NavBar() {
 
                     <div className="flex items-center gap-1.5 md:justify-self-end">
                         <ThemeToggle />
-                        {!staff && <InstallAppButton className="hidden md:inline-flex" />}
+                        {!staff && <InstallAppButton />}
                         {/* المدير يرى جرس الإشعارات في فضاء العون فقط (إشعاراته من مسار /agent) */}
                         {(user?.role === 'citizen' ||
                             user?.role === 'agent' ||
@@ -258,12 +258,6 @@ export default function NavBar() {
                             ))}
                         </ul>
                     </nav>
-
-                    {!staff && (
-                        <div data-menu-item className="mb-4">
-                            <InstallAppButton variant="menu" />
-                        </div>
-                    )}
 
                     <div data-menu-item>
                         {user ? (

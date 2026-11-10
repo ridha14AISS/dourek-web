@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, EllipsisVertical, MonitorDown, Share, Smartphone, SquarePlus } from 'lucide-react';
+import { CircleAlert, Download, EllipsisVertical, MonitorDown, Share, Smartphone, SquarePlus } from 'lucide-react';
 import { DourekIcon } from './BrandLogo';
 import Modal from './Modal';
 import { useInstallApp } from '../utils/install';
@@ -76,6 +76,35 @@ export function InstallGuideModal({ onClose }) {
         if (outcome === 'accepted') onClose();
     }
 
+    if (confirmClose) {
+        return (
+            <Modal title="تغلق دون تثبيت؟" size="sm" onClose={() => setConfirmClose(false)}>
+                <div className="space-y-4">
+                    <div className="flex items-center gap-3">
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-50 text-[#E5383B] dark:bg-red-500/15 dark:text-red-300">
+                            <CircleAlert className="h-6 w-6" aria-hidden="true" />
+                        </span>
+                        <p className="text-sm text-slate-700 dark:text-slate-300">
+                            يمكنك التثبيت لاحقًا من زر «ثبّت التطبيق» في الأعلى.
+                        </p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                        <button type="button" className="btn-secondary !py-3" onClick={() => setConfirmClose(false)}>
+                            رجوع
+                        </button>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#E5383B] px-5 text-sm font-bold text-white transition-colors hover:bg-red-700"
+                        >
+                            نعم، أغلق
+                        </button>
+                    </div>
+                </div>
+            </Modal>
+        );
+    }
+
     return (
         <Modal title="ثبّت دورك كتطبيق" onClose={onClose}>
             <div className="space-y-5">
@@ -108,32 +137,13 @@ export function InstallGuideModal({ onClose }) {
                     </div>
                 )}
 
-                {confirmClose ? (
-                    <div role="alertdialog" aria-label="تأكيد الإغلاق" className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-500/30 dark:bg-red-500/10">
-                        <p className="text-sm font-semibold text-red-900 dark:text-red-200">تغلق دون تثبيت التطبيق؟</p>
-                        <p className="text-xs text-red-800/80 dark:text-red-200/80">يمكنك التثبيت لاحقًا من زر «ثبّت التطبيق» في الأعلى.</p>
-                        <div className="grid grid-cols-2 gap-2">
-                            <button type="button" className="btn-secondary" onClick={() => setConfirmClose(false)} autoFocus>
-                                رجوع
-                            </button>
-                            <button
-                                type="button"
-                                onClick={onClose}
-                                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#E5383B] px-5 text-sm font-bold text-white transition-colors hover:bg-red-700"
-                            >
-                                نعم، أغلق
-                            </button>
-                        </div>
-                    </div>
-                ) : (
-                    <button
-                        type="button"
-                        onClick={() => setConfirmClose(true)}
-                        className="btn-secondary w-full !py-3.5 text-base transition-all hover:!border-red-400 hover:!text-red-700 hover:shadow-[0_0_0_4px_rgba(229,56,59,0.18),0_0_18px_rgba(229,56,59,0.35)] dark:hover:!text-red-300"
-                    >
-                        إغلاق
-                    </button>
-                )}
+                <button
+                    type="button"
+                    onClick={() => setConfirmClose(true)}
+                    className="btn-secondary w-full !py-3.5 text-base transition-all hover:!border-red-400 hover:!text-red-700 hover:shadow-[0_0_0_4px_rgba(229,56,59,0.18),0_0_18px_rgba(229,56,59,0.35)] dark:hover:!text-red-300"
+                >
+                    إغلاق
+                </button>
             </div>
         </Modal>
     );
@@ -142,7 +152,6 @@ export function InstallGuideModal({ onClose }) {
 /**
  * زر «ثبّت التطبيق» بثلاثة أشكال:
  *  - nav: أيقونة صغيرة في الشريط العلوي (سطح المكتب)
- *  - menu: صف في قائمة الهاتف
  *  - card: بطاقة دعوة في الصفحة الرئيسية
  * يختفي كله حين يعمل الموقع كتطبيق مثبَّت.
  */
@@ -153,27 +162,6 @@ export default function InstallAppButton({ variant = 'nav', className = '' }) {
     if (status === 'installed') return null;
 
     const dialog = open && <InstallGuideModal onClose={() => setOpen(false)} />;
-
-    if (variant === 'menu') {
-        return (
-            <>
-                <button
-                    type="button"
-                    onClick={() => setOpen(true)}
-                    className={`flex min-h-14 w-full items-center justify-between border-b border-slate-200 py-3 text-2xl font-extrabold text-slate-900 dark:border-white/10 dark:text-white ${className}`}
-                >
-                    <span className="flex items-center gap-3">
-                        <Download className="h-6 w-6 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
-                        ثبّت التطبيق
-                    </span>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                        مجاني
-                    </span>
-                </button>
-                {dialog}
-            </>
-        );
-    }
 
     if (variant === 'card') {
         return (
@@ -207,7 +195,7 @@ export default function InstallAppButton({ variant = 'nav', className = '' }) {
                 onClick={() => setOpen(true)}
                 aria-label="تثبيت دورك كتطبيق"
                 title="ثبّت التطبيق"
-                className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-500/15 ${className}`}
+                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 lg:w-auto lg:px-2.5 dark:text-emerald-300 dark:hover:bg-emerald-500/15 ${className}`}
             >
                 <Download className="h-5 w-5" aria-hidden="true" />
                 <span className="hidden lg:inline">ثبّت التطبيق</span>
