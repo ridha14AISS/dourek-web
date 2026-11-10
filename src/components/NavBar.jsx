@@ -130,9 +130,15 @@ export default function NavBar() {
         navigate('/');
     }
 
+    // العون والمدير لا يحتاجان صفحتي «الرئيسية» و«تتبع ملف» (موجّهتان للمواطن والزائر)
+    const staff = user?.role === 'agent' || user?.role === 'admin';
     const links = [
-        { to: '/', label: 'الرئيسية', end: true },
-        { to: '/track', label: 'تتبع ملف' },
+        ...(staff
+            ? []
+            : [
+                  { to: '/', label: 'الرئيسية', end: true },
+                  { to: '/track', label: 'تتبع ملف' },
+              ]),
         user
             ? { to: homePathFor(user.role), label: 'فضائي' }
             : { to: '/login', label: 'تسجيل الدخول' },
