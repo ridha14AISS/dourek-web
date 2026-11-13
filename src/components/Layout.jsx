@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { gsap } from 'gsap';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, FlaskConical } from 'lucide-react';
+import api from '../services/api';
 import { reducedMotion } from '../utils/motion';
 import { titleFor } from '../utils/titles';
 import BrandLogo from './BrandLogo';
@@ -12,6 +13,18 @@ export default function Layout() {
     const { pathname } = useLocation();
     const mainRef = useRef(null);
     const firstRender = useRef(true);
+    const [demo, setDemo] = useState(false);
+
+    // وضع العرض التجريبي: الخادم نفسه يخبرنا، فلا تظهر الشارة إلا إن كانت البيانات وهمية فعلًا
+    useEffect(() => {
+        let active = true;
+        api.get('/up')
+            .then(({ data }) => active && setDemo(Boolean(data?.demo)))
+            .catch(() => {});
+        return () => {
+            active = false;
+        };
+    }, []);
 
     // عنوان لكل صفحة، ونقل التركيز إلى المحتوى عند التنقل (WCAG 2.4.2)
     useLayoutEffect(() => {
@@ -54,6 +67,13 @@ export default function Layout() {
             >
                 تخطَّ إلى المحتوى
             </a>
+
+            {demo && (
+                <div role="status" className="relative z-[45] flex items-center justify-center gap-2 bg-amber-100 px-4 py-1.5 text-center text-xs font-bold text-amber-900 print:hidden dark:bg-amber-400/20 dark:text-amber-200">
+                    <FlaskConical className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    وضع العرض التجريبي: كل البيانات في هذا الموقع وهمية
+                </div>
+            )}
 
             <AmbientBackground />
             <NavBar />
