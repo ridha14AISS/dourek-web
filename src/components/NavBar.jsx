@@ -138,7 +138,8 @@ export default function NavBar() {
             ? []
             : [
                   { to: '/', label: 'الرئيسية', end: true },
-                  { to: '/track', label: 'تتبع ملف' },
+                  // تتبع الملف للمواطن المسجَّل فقط
+                  ...(user ? [{ to: '/track', label: 'تتبع ملف' }] : []),
               ]),
         user
             ? { to: homePathFor(user.role), label: 'فضائي' }

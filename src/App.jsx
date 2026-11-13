@@ -16,7 +16,15 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/track" element={<Track />} />
+        {/* تتبع الملف للمواطن المسجَّل فقط؛ الزائر يُحوَّل إلى تسجيل الدخول */}
+        <Route
+          path="/track"
+          element={
+            <ProtectedRoute roles={['citizen']}>
+              <Track />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 

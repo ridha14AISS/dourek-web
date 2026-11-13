@@ -110,9 +110,11 @@ export default function Home() {
                             <span>{user ? 'انتقل إلى فضائي' : 'ابدأ الحجز الآن'}</span>
                             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" aria-hidden="true" />
                         </Link>
-                        <Link to="/track" className="btn-secondary px-6 py-3.5 text-base">
-                            تتبع ملفك
-                        </Link>
+                        {user?.role === 'citizen' && (
+                            <Link to="/track" className="btn-secondary px-6 py-3.5 text-base">
+                                تتبع ملفك
+                            </Link>
+                        )}
                     </div>
                 </div>
 
