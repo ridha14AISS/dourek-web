@@ -700,12 +700,16 @@ html.dark :is(.divide-slate-100, .divide-slate-200) > :not([hidden]) ~ :not([hid
 
 /* نص رابط النافبار الواقع تحت المؤشر الأخضر المنزلق: أبيض على الأخضر الداكن (نهاري)، وداكن على الأخضر الفاتح (ليلي) */
 .nav-pill .nav-link[data-lit='true'],
-.nav-pill .nav-link[data-lit='true']:hover {
+.nav-pill .nav-link[data-lit='true']:hover,
+.nav-tray .nav-link[data-lit='true'],
+.nav-tray .nav-link[data-lit='true']:hover {
   color: #ffffff;
 }
 
 html.dark .nav-pill .nav-link[data-lit='true'],
-html.dark .nav-pill .nav-link[data-lit='true']:hover {
+html.dark .nav-pill .nav-link[data-lit='true']:hover,
+html.dark .nav-tray .nav-link[data-lit='true'],
+html.dark .nav-tray .nav-link[data-lit='true']:hover {
   color: #04261b;
 }
 

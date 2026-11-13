@@ -110,11 +110,34 @@ export default function AgentDashboard() {
     const tabsRef = useRef(null);
     const tabBarRef = useRef(null);
 
+    /* المؤشر المنزلق: نفس أسلوب الشريط العلوي. يتبع الفأرة ويعود إلى التبويب النشط */
+    const tabPlaced = useRef(false);
+    const moveTab = useCallback((el, instant = false) => {
+        const pill = tabBarRef.current;
+        if (!pill) return;
+        tabsRef.current?.querySelectorAll('[data-lit]').forEach((n) => n.removeAttribute('data-lit'));
+        if (!el) return;
+        el.setAttribute('data-lit', 'true');
+        const vars = { x: el.offsetLeft, width: el.offsetWidth, opacity: 1 };
+        if (instant || reducedMotion() || !tabPlaced.current) {
+            gsap.set(pill, vars);
+            tabPlaced.current = true;
+        } else {
+            gsap.to(pill, { ...vars, duration: 0.45, ease: 'power3.out', overwrite: 'auto' });
+        }
+    }, []);
+    const activeTabEl = useCallback(() => tabsRef.current?.querySelector('[aria-selected="true"]') ?? null, []);
+
     useLayoutEffect(() => {
-        const el = tabsRef.current?.querySelector('[aria-selected="true"]');
-        if (!el || !tabBarRef.current) return;
-        gsap.to(tabBarRef.current, { x: el.offsetLeft, width: el.offsetWidth, duration: reducedMotion() ? 0 : 0.4, ease: 'power3.out', overwrite: 'auto' });
-    }, [tab, queueCount]);
+        moveTab(activeTabEl());
+    }, [tab, queueCount, moveTab, activeTabEl]);
+
+    useEffect(() => {
+        const onResize = () => moveTab(activeTabEl(), true);
+        window.addEventListener('resize', onResize);
+        document.fonts?.ready.then(onResize);
+        return () => window.removeEventListener('resize', onResize);
+    }, [moveTab, activeTabEl]);
 
     const load = useCallback(
         async (silent = false) => {
@@ -270,8 +293,14 @@ export default function AgentDashboard() {
                     )}
                 </div>
 
-                <div ref={tabsRef} role="tablist" aria-label="أقسام فضاء العون" className="relative flex gap-1 rounded-full bg-slate-100 p-1 dark:bg-white/8">
-                    <span ref={tabBarRef} aria-hidden="true" className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-white shadow-sm dark:bg-emerald-500/20" />
+                <div
+                    ref={tabsRef}
+                    role="tablist"
+                    aria-label="أقسام فضاء العون"
+                    className="nav-tray relative flex items-center gap-0.5 rounded-full p-0.5"
+                    onMouseLeave={() => moveTab(activeTabEl())}
+                >
+                    <span ref={tabBarRef} aria-hidden="true" className="pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-full bg-emerald-700 opacity-0 dark:bg-emerald-400" />
                     {[
                         { id: 'today', label: 'اليوم' },
                         { id: 'review', label: 'المراجعة المسبقة', count: queueCount },
@@ -283,9 +312,10 @@ export default function AgentDashboard() {
                             role="tab"
                             aria-selected={tab === t.id}
                             onClick={() => setTab(t.id)}
-                            className={`relative z-10 inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${
-                                tab === t.id ? 'text-emerald-900 dark:text-emerald-200' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                            }`}
+                            onMouseEnter={(e) => moveTab(e.currentTarget)}
+                            onFocus={(e) => moveTab(e.currentTarget)}
+                            onBlur={() => moveTab(activeTabEl())}
+                            className="nav-link relative z-10 inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold text-slate-800 transition-colors duration-150 hover:text-emerald-900 dark:text-slate-100 dark:hover:text-emerald-200"
                         >
                             {t.label}
                             {t.count > 0 && (
