@@ -180,7 +180,7 @@ function Detail({ title, baseParams, filter, actions, onBack }) {
         <section className="card space-y-4" aria-labelledby="detail-title">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <button type="button" onClick={onBack} className="mb-1 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-emerald-800 hover:underline dark:text-emerald-300">
+                    <button type="button" onClick={onBack} className="btn-secondary mb-3 !border-emerald-700/40 !bg-emerald-50 !text-emerald-900 hover:!bg-emerald-100 dark:!border-emerald-400/30 dark:!bg-emerald-500/15 dark:!text-emerald-200 dark:hover:!bg-emerald-500/25">
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                         كل الأعوان
                     </button>
