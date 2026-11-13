@@ -188,7 +188,7 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
         setActionError('');
 
         try {
-            await api.post('/agent/check-in', { qr_token: dossier.appointment.qr_token });
+            await api.post('/agent/check-in', { qr_token: dossier.appointment.qr_token, method: 'manual' });
             setNotice('تم تسجيل حضور المواطن بنجاح ✓');
             await load();
             onChanged();

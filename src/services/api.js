@@ -98,4 +98,28 @@ export async function downloadReceipt(appointmentId, receiptNumber) {
     }
 }
 
+/** تحميل ملف محمي (مثل تصدير CSV) عبر طلب موثَّق ثم حفظه باسم معيّن */
+export async function downloadFile(path, params, filename) {
+    try {
+        const response = await api.get(path, { params, responseType: 'blob' });
+        const url = window.URL.createObjectURL(response.data);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+    } catch (error) {
+        if (error.response?.data instanceof Blob) {
+            try {
+                error.response.data = JSON.parse(await error.response.data.text());
+            } catch {
+                // ليست JSON: نتركها كما هي
+            }
+        }
+        throw error;
+    }
+}
+
 export default api;

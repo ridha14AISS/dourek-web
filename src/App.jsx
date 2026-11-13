@@ -10,6 +10,7 @@ import Dashboard from './pages/citizen/Dashboard';
 import Book from './pages/citizen/Book';
 import AgentDashboard from './pages/agent/Dashboard';
 import AdminDashboard from './pages/admin/Dashboard';
+import AdminActivity from './pages/admin/Activity';
 
 export default function App() {
   return (
@@ -57,6 +58,16 @@ export default function App() {
           element={
             <ProtectedRoute roles={['admin']}>
               <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* سجل نشاط الأعوان: للمدير فقط */}
+        <Route
+          path="/admin/activity"
+          element={
+            <ProtectedRoute roles={['admin']}>
+              <AdminActivity />
             </ProtectedRoute>
           }
         />

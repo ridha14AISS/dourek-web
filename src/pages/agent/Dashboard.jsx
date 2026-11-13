@@ -9,11 +9,13 @@ import { formatDate, toLatinDigits } from '../../utils/format';
 import { useStagger } from '../../utils/motion';
 import DossierDialog from './DossierDialog';
 import ReviewQueue from './ReviewQueue';
+import MyActivity from './MyActivity';
 import ReviewBadge from '../../components/ReviewBadge';
 import CorrectionBadge from '../../components/CorrectionBadge';
 import DatePicker from '../../components/DatePicker';
 import { SkeletonRows } from '../../components/Skeleton';
 import { gsap } from 'gsap';
+import { ClipboardList } from 'lucide-react';
 import { reducedMotion } from '../../utils/motion';
 import { useDeferredEffect } from '../../utils/hooks';
 
@@ -105,7 +107,7 @@ export default function AgentDashboard() {
     const [justChecked, setJustChecked] = useState(false);
     const [queueKey, setQueueKey] = useState(0);
     const [queueCount, setQueueCount] = useState(0);
-    const [tab, setTab] = useState(() => (searchParams.get('tab') === 'review' ? 'review' : 'today'));
+    const [tab, setTab] = useState(() => (['review', 'mine'].includes(searchParams.get('tab')) ? searchParams.get('tab') : 'today'));
     const tabsRef = useRef(null);
     const tabBarRef = useRef(null);
 
@@ -274,6 +276,7 @@ export default function AgentDashboard() {
                     {[
                         { id: 'today', label: 'اليوم' },
                         { id: 'review', label: 'المراجعة المسبقة', count: queueCount },
+                        { id: 'mine', label: 'نشاطي' },
                     ].map((t) => (
                         <button
                             key={t.id}
@@ -295,6 +298,21 @@ export default function AgentDashboard() {
                     ))}
                 </div>
             </div>
+
+            {/* شفافية: يعرف العون أن أعماله مسجَّلة وأين يراها */}
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+                <span className="flex items-center gap-2">
+                    <ClipboardList className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                    أعمالك مسجَّلة: كل عملية تُحفظ باسمك ووقتها ويراها المدير.
+                </span>
+                {tab !== 'mine' && (
+                    <button type="button" onClick={() => setTab('mine')} className="font-semibold text-emerald-800 underline-offset-2 hover:underline dark:text-emerald-300">
+                        عرض نشاطي
+                    </button>
+                )}
+            </div>
+
+            {tab === 'mine' && <MyActivity />}
 
             {tab === 'review' && (
                 <ReviewQueue

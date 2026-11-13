@@ -50,9 +50,14 @@ export default function AdminDashboard() {
                         مرحبًا {user.first_name} {user.last_name}
                     </p>
                 </div>
-                <Link to="/agent" className="btn-secondary">
-                    فضاء العون
-                </Link>
+                <div className="flex flex-wrap gap-2">
+                    <Link to="/admin/activity" className="btn-secondary">
+                        سجل النشاط
+                    </Link>
+                    <Link to="/agent" className="btn-secondary">
+                        فضاء العون
+                    </Link>
+                </div>
             </div>
 
             <div ref={listRef} role="tablist" className="tab-scroll relative flex gap-1 overflow-x-auto border-b border-slate-200">
