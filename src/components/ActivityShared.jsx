@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import ComboBox from './ComboBox';
 import DatePicker from './DatePicker';
 import { SkeletonRows } from './Skeleton';
 import { todayIso } from '../utils/format';
@@ -172,21 +174,19 @@ export function Pager({ meta, onPage }) {
     );
 }
 
-/** مرشّح نوع العملية */
+/** مرشّح نوع العملية: قائمة المشروع نفسها (ComboBox) بدل قائمة المتصفح الزرقاء */
 export function ActionSelect({ id, value, onChange, actions }) {
+    const options = useMemo(
+        () => [{ value: '', label: 'كل العمليات' }, ...(actions || []).map((a) => ({ value: a.value, label: a.label }))],
+        [actions],
+    );
+
     return (
         <div className="min-w-0">
             <label htmlFor={id} className="label">
                 نوع العملية
             </label>
-            <select id={id} className="input" value={value} onChange={(e) => onChange(e.target.value)}>
-                <option value="">كل العمليات</option>
-                {(actions || []).map((a) => (
-                    <option key={a.value} value={a.value}>
-                        {a.label}
-                    </option>
-                ))}
-            </select>
+            <ComboBox id={id} strict typeahead value={value} onChange={(v) => onChange(String(v))} options={options} placeholder="كل العمليات" panelTitle="نوع العملية" />
         </div>
     );
 }

@@ -131,6 +131,12 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
         return () => tween.kill();
     }, [open]);
 
+    /* ---------- القائمة الطويلة: يظهر الخيار المختار عند الفتح ---------- */
+    useEffect(() => {
+        if (!open) return;
+        panelRef.current?.querySelector('[role="option"][aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+    }, [open]);
+
     /* ---------- الإغلاق عند النقر خارج الحقل ---------- */
     useEffect(() => {
         if (!open) return undefined;
@@ -281,10 +287,10 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
                                     onMouseEnter={() => setActive(index)}
                                     onClick={() => select(option)}
                                     className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 transition-colors ${
-                                        isActive
-                                            ? 'bg-emerald-50 dark:bg-emerald-500/15'
-                                            : selected
-                                              ? 'bg-slate-50 dark:bg-white/5'
+                                        selected
+                                            ? 'bg-emerald-100 font-semibold text-emerald-900 dark:bg-emerald-500/25 dark:text-emerald-100'
+                                            : isActive
+                                              ? 'bg-emerald-50 dark:bg-emerald-500/15'
                                               : ''
                                     }`}
                                 >
