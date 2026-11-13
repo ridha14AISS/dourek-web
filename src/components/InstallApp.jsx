@@ -169,16 +169,17 @@ export default function InstallAppButton({ variant = 'nav', className = '' }) {
                 <div
                     className={`relative overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-l from-emerald-50 via-white to-white p-5 dark:border-emerald-400/20 dark:from-emerald-500/10 dark:via-transparent dark:to-transparent ${className}`}
                 >
-                    <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                        <DourekIcon className="h-14 w-14" framed />
-                        <div className="flex-1">
-                            <h2 className="text-lg font-bold text-slate-900 dark:text-white">ثبّت دورك على هاتفك أو حاسوبك</h2>
-                            <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
-                                اختصار على الشاشة الرئيسية يفتح الموقع كتطبيق، بلا متجر ولا تنزيل.
-                            </p>
-                        </div>
-                        <button type="button" className="btn-primary shrink-0" onClick={() => setOpen(true)}>
-                            <Download className="h-4 w-4" aria-hidden="true" />
+                    <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-start">
+                        <DourekIcon className="h-16 w-16 sm:h-14 sm:w-14" framed />
+                        <h2 className="text-xl font-bold text-slate-900 sm:flex-1 sm:text-lg dark:text-white">
+                            ثبّت دورك على هاتفك أو حاسوبك
+                        </h2>
+                        <button
+                            type="button"
+                            className="btn-primary w-full !py-3.5 text-base sm:w-auto sm:shrink-0 sm:!py-3 sm:text-sm"
+                            onClick={() => setOpen(true)}
+                        >
+                            <Download className="h-5 w-5" aria-hidden="true" />
                             ثبّت التطبيق
                         </button>
                     </div>
