@@ -168,7 +168,7 @@ function Detail({ title, baseParams, filter, actions, onBack }) {
         setExporting(true);
         setExportError('');
         try {
-            await downloadFile('/admin/activity/export', { ...baseParams, ...filter, ...(action ? { action } : {}), scope: 'logs' }, 'dourek-activity-logs.csv');
+            await downloadFile('/admin/activity/export', { ...baseParams, ...filter, ...(action ? { action } : {}), scope: 'logs' }, 'dourek-activity-logs.xlsx');
         } catch (err) {
             setExportError(getErrorMessage(err));
         } finally {
@@ -192,7 +192,7 @@ function Detail({ title, baseParams, filter, actions, onBack }) {
 
                 <button type="button" className="btn-secondary" onClick={exportLogs} disabled={exporting || !data?.meta?.total}>
                     <Download className="h-4 w-4" aria-hidden="true" />
-                    {exporting ? 'جارٍ التصدير...' : 'تصدير هذا السجل'}
+                    {exporting ? 'جارٍ التصدير...' : 'تصدير إلى Excel'}
                 </button>
             </div>
 
@@ -236,7 +236,7 @@ export default function AdminActivity() {
         setExporting(true);
         setExportError('');
         try {
-            await downloadFile('/admin/activity/export', { ...baseParams, scope: 'summary' }, 'dourek-activity-summary.csv');
+            await downloadFile('/admin/activity/export', { ...baseParams, scope: 'summary' }, 'dourek-activity-summary.xlsx');
         } catch (err) {
             setExportError(getErrorMessage(err));
         } finally {
@@ -289,7 +289,7 @@ export default function AdminActivity() {
                                 </button>
                                 <button type="button" className="btn-secondary" onClick={exportSummary} disabled={exporting || !rows.length}>
                                     <Download className="h-4 w-4" aria-hidden="true" />
-                                    {exporting ? 'جارٍ التصدير...' : 'تصدير الملخص'}
+                                    {exporting ? 'جارٍ التصدير...' : 'تصدير الملخص إلى Excel'}
                                 </button>
                             </div>
                         </div>
