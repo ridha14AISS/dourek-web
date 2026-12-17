@@ -404,6 +404,13 @@ function DossierCard({ dossier, onCancel, onReschedule, onReceipt, receiptBusy, 
                 </div>
             )}
 
+            {dossier.expected_ready_on && (
+                <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-200">
+                    تصبح وثيقتك جاهزة للاستلام يوم <strong>{formatDate(dossier.expected_ready_on)}</strong>،
+                    ويصلك إشعار لتحجز موعد استلامها.
+                </div>
+            )}
+
             {nextPickup && (
                 <AppointmentBlock
                     appointment={nextPickup}
@@ -673,7 +680,7 @@ export default function Dashboard() {
                     <p className="text-sm text-slate-500">ملفاتك ومواعيدك</p>
                 </div>
                 <Link to="/citizen/book" className="btn-primary">
-                    حجز موعد جديد
+                    حجز موعد
                 </Link>
             </div>
 

@@ -5,6 +5,9 @@ import { useAuth } from '../context/useAuth';
 import { getErrorMessage, getFieldErrors } from '../services/api';
 import BrandLogo from '../components/BrandLogo';
 import FormField from '../components/FormField';
+import { BirthConfirmDialog, BirthFields } from '../components/BirthData';
+import ResidenceFields from '../components/ResidenceFields';
+import { communeName, wilayaName } from '../utils/residence';
 import { onlyDigits } from '../utils/format';
 import { homePathFor } from '../utils/roles';
 
@@ -37,8 +40,8 @@ function PasswordInput({ id, value, onChange, shown, onToggle, label }) {
 }
 
 /**
- * إنشاء حساب برقم الهاتف: الاسم واللقب والهاتف وكلمة المرور فقط.
- * تاريخ الميلاد ومكان الإقامة يُطلبان من «فضائي» قبل أول حجز.
+ * إنشاء حساب برقم الهاتف: الاسم واللقب وتاريخ الميلاد والولاية والبلدية والهاتف وكلمة المرور.
+ * تاريخ الميلاد يُقفل بعد أول حجز، لذلك نطلب تأكيده قبل الإنشاء.
  */
 export default function Register() {
     const { user, register } = useAuth();
@@ -47,6 +50,9 @@ export default function Register() {
     const [form, setForm] = useState({
         first_name: '',
         last_name: '',
+        birth_date: '',
+        wilaya_code: '',
+        commune_id: '',
         phone: '',
         password: '',
         password_confirmation: '',
@@ -56,6 +62,8 @@ export default function Register() {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState('');
     const [fieldErrors, setFieldErrors] = useState({});
+    const [confirmNames, setConfirmNames] = useState({ wilaya: '', commune: '' });
+    const [confirming, setConfirming] = useState(false);
 
     if (user) {
         return <Navigate to={homePathFor(user.role)} replace />;
@@ -80,6 +88,25 @@ export default function Register() {
             return;
         }
 
+        if (!form.birth_date) {
+            setFieldErrors({ birth_date: 'أدخل تاريخ ميلاد كاملًا وصحيحًا (يوم، شهر، سنة).' });
+            return;
+        }
+        if (!form.wilaya_code) {
+            setFieldErrors({ wilaya_code: 'اختر الولاية.' });
+            return;
+        }
+        if (!form.commune_id) {
+            setFieldErrors({ commune_id: 'اختر البلدية.' });
+            return;
+        }
+
+        // تاريخ الميلاد يُقفل بعد أول حجز: نطلب تأكيدًا صريحًا قبل إنشاء الحساب
+        setConfirmNames({ wilaya: wilayaName(form.wilaya_code), commune: await communeName(form.commune_id) });
+        setConfirming(true);
+    }
+
+    async function confirmAndRegister() {
         setLoading(true);
         try {
             await register(form);
@@ -90,6 +117,7 @@ export default function Register() {
             if (Object.keys(fields).length === 0) {
                 setError(getErrorMessage(err));
             }
+            setConfirming(false);
         } finally {
             setLoading(false);
         }
@@ -101,7 +129,7 @@ export default function Register() {
                 <BrandLogo variant="card" />
                 <h1 className="mb-1 text-xl font-bold dark:text-white">إنشاء حساب</h1>
                 <p className="mb-5 text-sm text-slate-500 dark:text-slate-400">
-                    يكفي اسمك ورقم هاتفك. تُكمل تاريخ ميلادك ومكان إقامتك لاحقًا، قبل أول حجز.
+                    أدخل بياناتك مرة واحدة، وتدخل بعدها إلى حسابك برقم هاتفك.
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -130,6 +158,10 @@ export default function Register() {
                             />
                         </FormField>
                     </div>
+
+                    <BirthFields values={form} errors={fieldErrors} onChange={setField} idPrefix="birth" />
+
+                    <ResidenceFields values={form} errors={fieldErrors} onChange={setField} idPrefix="reg_res" />
 
                     <FormField
                         id="phone"
@@ -181,6 +213,18 @@ export default function Register() {
                         {loading ? 'جارٍ الإنشاء...' : 'إنشاء الحساب'}
                     </button>
                 </form>
+
+                {confirming && (
+                    <BirthConfirmDialog
+                        birthDate={form.birth_date}
+                        wilaya={confirmNames.wilaya}
+                        commune={confirmNames.commune}
+                        busy={loading}
+                        error={error}
+                        onConfirm={confirmAndRegister}
+                        onClose={() => setConfirming(false)}
+                    />
+                )}
 
                 <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
                     لديك حساب؟{' '}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { FileText, PackageCheck } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import api, { downloadReceipt, getErrorMessage, getFieldErrors } from '../../services/api';
 import { DourekIcon } from '../../components/BrandLogo';
@@ -510,9 +511,285 @@ function Success({ result }) {
     );
 }
 
+/* ---------- نوع الحجز ---------- */
+
+function KindChooser({ readyCount, onChoose }) {
+    const cards = [
+        {
+            kind: 'deposit',
+            icon: FileText,
+            title: 'استخراج وثيقة',
+            hint: 'طلب جديد: تختار الوثيقة وتحجز موعدًا لإيداع ملفك بالبلدية.',
+        },
+        {
+            kind: 'pickup',
+            icon: PackageCheck,
+            title: 'استلام وثيقة جاهزة',
+            hint: readyCount > 0
+                ? `لديك ${readyCount === 1 ? 'وثيقة جاهزة' : `${readyCount} وثائق جاهزة`} للاستلام من البلدية.`
+                : 'تحجز موعد الاستلام حين تصبح وثيقتك جاهزة (بعد 15 يومًا من الإيداع).',
+        },
+    ];
+
+    return (
+        <div className="mx-auto max-w-2xl">
+            <h1 className="mb-1 text-2xl font-bold">حجز موعد</h1>
+            <p className="mb-6 text-sm text-slate-500">ما نوع الموعد الذي تريد حجزه؟</p>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+                {cards.map(({ kind, icon: Icon, title, hint }) => (
+                    <button
+                        key={kind}
+                        type="button"
+                        onClick={() => onChoose(kind)}
+                        className="card flex flex-col items-start gap-3 text-right transition hover:border-emerald-600 hover:ring-2 hover:ring-emerald-100"
+                    >
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                            <Icon className="h-6 w-6" aria-hidden="true" />
+                        </span>
+                        <span className="text-lg font-bold">{title}</span>
+                        <span className="text-sm text-slate-500">{hint}</span>
+                        {kind === 'pickup' && readyCount > 0 && (
+                            <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-semibold text-white">
+                                {readyCount} جاهزة
+                            </span>
+                        )}
+                    </button>
+                ))}
+            </div>
+
+            <div className="mt-6">
+                <Link to="/citizen" className="btn-secondary">
+                    العودة إلى فضائي
+                </Link>
+            </div>
+        </div>
+    );
+}
+
+function PickupSuccess({ appointment }) {
+    const [downloading, setDownloading] = useState(false);
+    const [pdfError, setPdfError] = useState('');
+
+    async function handleDownload() {
+        setDownloading(true);
+        setPdfError('');
+        try {
+            await downloadReceipt(appointment.id, appointment.dossier.receipt_number);
+        } catch (err) {
+            setPdfError(getErrorMessage(err));
+        } finally {
+            setDownloading(false);
+        }
+    }
+
+    return (
+        <div className="mx-auto max-w-lg space-y-5">
+            <div className="card space-y-4 text-center">
+                <span className="mx-auto inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-3.5 py-1 text-xs font-semibold text-white">
+                    ✓ موعد الاستلام مؤكّد
+                </span>
+                <h1 className="text-xl font-bold">استلام {appointment.dossier.document_type?.label}</h1>
+                <p className="text-sm text-slate-500">
+                    وصل رقم <span dir="ltr" className="font-semibold">{appointment.dossier.receipt_number}</span>
+                </p>
+                <div>
+                    <div className="font-bold text-emerald-900 dark:text-emerald-300">{formatDate(appointment.date)}</div>
+                    <div dir="ltr" className="mt-1 inline-block rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
+                        {appointment.start_time} - {appointment.end_time}
+                    </div>
+                </div>
+                <div className="flex justify-center">
+                    <div className="rounded-2xl border-2 border-emerald-700/20 bg-white p-3.5 shadow-sm">
+                        <QRCodeSVG value={appointment.qr_token} size={168} />
+                    </div>
+                </div>
+                <p className="text-xs text-slate-500">
+                    قدّم رمز QR هذا مع وثيقة هويتك الحالية للعون عند الشباك لاستلام وثيقتك.
+                </p>
+                {pdfError && <div className="alert-error">{pdfError}</div>}
+            </div>
+
+            <div className="flex flex-wrap justify-center gap-3 print:hidden">
+                <button type="button" className="btn-primary" disabled={downloading} onClick={handleDownload}>
+                    {downloading ? 'جارٍ التحميل...' : 'تحميل وصل PDF'}
+                </button>
+                <Link to="/citizen" className="btn-secondary">
+                    العودة إلى فضائي
+                </Link>
+            </div>
+        </div>
+    );
+}
+
+/** حجز موعد استلام وثيقة جاهزة: اختيار الوثيقة ثم الفترة */
+function PickupBooking({ dossiers, loading, initialDossierId, onBack }) {
+    const ready = useMemo(() => dossiers.filter((dossier) => dossier.can_book_pickup), [dossiers]);
+    const waiting = useMemo(
+        () => dossiers.filter((dossier) => ['received', 'processing'].includes(dossier.status.value)),
+        [dossiers]
+    );
+
+    const [dossierId, setDossierId] = useState(null);
+    const [slots, setSlots] = useState([]);
+    const [slotsLoading, setSlotsLoading] = useState(false);
+    const [slotsError, setSlotsError] = useState('');
+    const [selectedDate, setSelectedDate] = useState('');
+    const [slotId, setSlotId] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState('');
+    const [result, setResult] = useState(null);
+
+    // الوثيقة المختارة: من الرابط، أو الوحيدة الجاهزة
+    const chosenId = dossierId
+        ?? (ready.some((d) => d.id === initialDossierId) ? initialDossierId : null)
+        ?? (ready.length === 1 ? ready[0].id : null);
+
+    const loadSlots = useCallback(async () => {
+        setSlotsLoading(true);
+        setSlotsError('');
+        try {
+            const { data } = await api.get('/citizen/slots', { params: { student: 0 } });
+            setSlots(data.data);
+            setSelectedDate((current) => (data.data.some((slot) => slot.date === current) ? current : data.data[0]?.date || ''));
+        } catch (err) {
+            setSlotsError(getErrorMessage(err));
+        } finally {
+            setSlotsLoading(false);
+        }
+    }, []);
+
+    useDeferredEffect(() => {
+        if (ready.length > 0) loadSlots();
+    }, [ready.length, loadSlots]);
+
+    const days = useMemo(() => {
+        const map = new Map();
+        slots.forEach((slot) => {
+            if (!map.has(slot.date)) map.set(slot.date, []);
+            map.get(slot.date).push(slot);
+        });
+        return Array.from(map, ([date, items]) => ({ date, items }));
+    }, [slots]);
+
+    async function submit() {
+        if (!chosenId || !slotId) {
+            setError(!chosenId ? 'اختر الوثيقة التي تريد استلامها.' : 'اختر فترة للموعد.');
+            return;
+        }
+        setSubmitting(true);
+        setError('');
+        try {
+            const { data } = await api.post(`/citizen/dossiers/${chosenId}/pickup`, { time_slot_id: slotId });
+            setResult(data.data);
+        } catch (err) {
+            setError(getErrorMessage(err));
+            if (getFieldErrors(err).time_slot_id) {
+                setSlotId(null);
+                loadSlots();
+            }
+        } finally {
+            setSubmitting(false);
+        }
+    }
+
+    if (result) {
+        return <PickupSuccess appointment={result} />;
+    }
+
+    return (
+        <div className="mx-auto max-w-2xl">
+            <h1 className="mb-1 text-2xl font-bold">موعد استلام وثيقة</h1>
+            <p className="mb-6 text-sm text-slate-500">اختر الوثيقة الجاهزة ثم اليوم والفترة التي تناسبك.</p>
+
+            <div className="card space-y-6">
+                {error && <div className="alert-error">{error}</div>}
+
+                {loading ? (
+                    <p className="text-sm text-slate-500">جارٍ تحميل ملفاتك...</p>
+                ) : ready.length === 0 ? (
+                    <div className="space-y-3">
+                        <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+                            لا توجد لديك وثيقة جاهزة للاستلام حاليًا. تصبح الوثيقة جاهزة بعد 15 يومًا من إيداع ملفك،
+                            ويصلك إشعار لتحجز موعد استلامها.
+                        </div>
+                        {waiting.length > 0 && (
+                            <ul className="space-y-2 text-sm">
+                                {waiting.map((dossier) => (
+                                    <li key={dossier.id} className="flex flex-wrap justify-between gap-2 rounded-lg border border-slate-200 p-3 dark:border-white/10">
+                                        <span className="font-semibold">{dossier.document_type.label}</span>
+                                        <span className="text-slate-500">
+                                            {dossier.expected_ready_on
+                                                ? `جاهزة متوقعًا يوم ${formatDate(dossier.expected_ready_on)}`
+                                                : dossier.status.label}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                ) : (
+                    <>
+                        <section>
+                            <h2 className="mb-3 font-semibold">الوثيقة التي تستلمها</h2>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                {ready.map((dossier) => (
+                                    <OptionCard
+                                        key={dossier.id}
+                                        selected={chosenId === dossier.id}
+                                        onSelect={() => setDossierId(dossier.id)}
+                                        title={dossier.document_type.label}
+                                        hint={`وصل رقم ${dossier.receipt_number}`}
+                                    />
+                                ))}
+                            </div>
+                        </section>
+
+                        <StepSlot
+                            days={days}
+                            selectedDate={selectedDate}
+                            onDate={setSelectedDate}
+                            slotId={slotId}
+                            onSlot={setSlotId}
+                            loading={slotsLoading}
+                            error={slotsError}
+                            onRetry={loadSlots}
+                        />
+                    </>
+                )}
+
+                <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                    <button type="button" className="btn-secondary" onClick={onBack} disabled={submitting}>
+                        السابق
+                    </button>
+                    {ready.length > 0 && (
+                        <button
+                            type="button"
+                            className="btn-primary"
+                            onClick={submit}
+                            disabled={submitting || !chosenId || !slotId}
+                        >
+                            {submitting ? 'جارٍ الحجز...' : 'تأكيد موعد الاستلام'}
+                        </button>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
 /* ---------- المعالج الرئيسي ---------- */
 
 export default function Book() {
+    const [searchParams, setSearchParams] = useSearchParams();
+    const kindParam = searchParams.get('kind');
+    const kind = kindParam === 'deposit' || kindParam === 'pickup' ? kindParam : null;
+    const initialDossierId = Number(searchParams.get('dossier')) || null;
+
+    function chooseKind(next) {
+        setSearchParams(next ? { kind: next } : {});
+    }
+
     const [step, setStep] = useState(1);
     const stepRef = useRef(null);
     useStepSlide(stepRef, step);
@@ -529,7 +806,14 @@ export default function Book() {
     const [reqLoading, setReqLoading] = useState(false);
     const [reqError, setReqError] = useState('');
 
-    const [activeTypes, setActiveTypes] = useState([]);
+    const [dossiers, setDossiers] = useState([]);
+    const [dossiersLoading, setDossiersLoading] = useState(true);
+    const activeTypes = useMemo(
+        () => dossiers
+            .filter((dossier) => ACTIVE_STATUSES.includes(dossier.status.value))
+            .map((dossier) => dossier.document_type.value),
+        [dossiers]
+    );
 
     const [slots, setSlots] = useState([]);
     const [slotsLoading, setSlotsLoading] = useState(false);
@@ -541,19 +825,16 @@ export default function Book() {
     const [error, setError] = useState('');
     const [result, setResult] = useState(null);
 
-    // الوثائق ذات الموعد النشط (لتطبيق RG02 مبكرًا؛ والخادم يتحقق دائمًا)
+    // ملفات المواطن: الوثائق ذات الموعد النشط (RG02 مبكرًا؛ والخادم يتحقق دائمًا) والوثائق الجاهزة للاستلام
     useEffect(() => {
         api
             .get('/citizen/dossiers')
-            .then(({ data }) => {
-                setActiveTypes(
-                    data.data
-                        .filter((dossier) => ACTIVE_STATUSES.includes(dossier.status.value))
-                        .map((dossier) => dossier.document_type.value)
-                );
-            })
-            .catch(() => { });
+            .then(({ data }) => setDossiers(data.data))
+            .catch(() => { })
+            .finally(() => setDossiersLoading(false));
     }, []);
+
+    const readyCount = dossiers.filter((dossier) => dossier.can_book_pickup).length;
 
     // قائمة الوثائق المطلوبة تتغير حسب النوع والسبب (EF02)
     useEffect(() => {
@@ -756,6 +1037,21 @@ export default function Book() {
         return <Success result={result} />;
     }
 
+    if (!kind) {
+        return <KindChooser readyCount={readyCount} onChoose={chooseKind} />;
+    }
+
+    if (kind === 'pickup') {
+        return (
+            <PickupBooking
+                dossiers={dossiers}
+                loading={dossiersLoading}
+                initialDossierId={initialDossierId}
+                onBack={() => chooseKind(null)}
+            />
+        );
+    }
+
     const nextDisabled =
         (step === 1 && (!type || !reason || activeTypes.includes(type) || (isStudentEligible && studentAnswer === null))) ||
         (step === 2 && (reqLoading || Boolean(reqError))) ||
@@ -763,8 +1059,8 @@ export default function Book() {
 
     return (
         <div className="mx-auto max-w-2xl">
-            <h1 className="mb-1 text-2xl font-bold">حجز موعد جديد</h1>
-            <p className="mb-6 text-sm text-slate-500">أربع خطوات قصيرة لتسجيل ملفك وحجز موعدك.</p>
+            <h1 className="mb-1 text-2xl font-bold">استخراج وثيقة</h1>
+            <p className="mb-6 text-sm text-slate-500">أربع خطوات قصيرة لتسجيل ملفك وحجز موعد إيداعه.</p>
 
             <Stepper current={step} />
 
@@ -834,9 +1130,9 @@ export default function Book() {
                             السابق
                         </button>
                     ) : (
-                        <Link to="/citizen" className="btn-secondary">
-                            إلغاء
-                        </Link>
+                        <button type="button" className="btn-secondary" onClick={() => chooseKind(null)}>
+                            السابق
+                        </button>
                     )}
 
                     {step < 4 ? (

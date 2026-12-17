@@ -6,7 +6,7 @@ const TITLES = {
     '/login': 'تسجيل الدخول',
     '/register': 'إنشاء حساب',
     '/citizen': 'فضاء المواطن',
-    '/citizen/book': 'حجز موعد جديد',
+    '/citizen/book': 'حجز موعد',
     '/agent': 'فضاء العون',
     '/admin': 'لوحة المدير',
     '/admin/activity': 'سجل نشاط الأعوان',
