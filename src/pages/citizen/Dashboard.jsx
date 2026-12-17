@@ -525,7 +525,7 @@ function PhoneRow({ user, onUpdated }) {
     return (
         <form onSubmit={save} className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 dark:bg-amber-500/10">
             <label htmlFor="profile-phone" className="text-sm font-semibold text-amber-900 dark:text-amber-200">
-                {user.phone ? 'رقم الهاتف الجديد' : 'أضف رقم هاتفك لتدخل به إلى حسابك بدل رقم التعريف الوطني.'}
+                {user.phone ? 'رقم الهاتف الجديد' : 'أضف رقم هاتفك لتدخل به إلى حسابك.'}
             </label>
             <div className="flex flex-col gap-2 sm:flex-row">
                 <input
@@ -567,17 +567,6 @@ function ProfileCard({ user, onUpdated }) {
                     <IdCard className="h-5 w-5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                     بياناتي
                 </h2>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-600/20 bg-emerald-50 px-4 py-3 dark:border-emerald-400/20 dark:bg-emerald-400/10">
-                <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">رقم التعريف الوطني</div>
-                <div
-                    dir="ltr"
-                    className="font-mono text-base font-bold tabular-nums tracking-[0.12em] text-slate-900 dark:text-white"
-                    aria-label={`رقم التعريف الوطني ${user.nin}`}
-                >
-                    {String(user.nin || '').replace(/(\d{3})(?=\d)/g, '$1 ')}
-                </div>
             </div>
 
             <PhoneRow user={user} onUpdated={onUpdated} />

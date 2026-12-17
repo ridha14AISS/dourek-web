@@ -5,11 +5,13 @@ import FormField from '../components/FormField';
 import StatusBadge from '../components/StatusBadge';
 import { STATUS_HINTS } from '../utils/statusHints';
 import { onlyDigits } from '../utils/format';
+
+const PHONE_RE = /^0[5-7][0-9]{8}$/;
 import { useStagger } from '../utils/motion';
 
 export default function Track() {
     const [receipt, setReceipt] = useState('');
-    const [nin, setNin] = useState('');
+    const [phone, setPhone] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [fieldErrors, setFieldErrors] = useState({});
@@ -23,8 +25,8 @@ export default function Track() {
         setFieldErrors({});
         setResult(null);
 
-        if (nin.length !== 18) {
-            setFieldErrors({ nin: 'رقم التعريف الوطني يتكون من 18 رقمًا.' });
+        if (!PHONE_RE.test(phone)) {
+            setFieldErrors({ phone: 'أدخل رقم الهاتف المسجَّل في حسابك (10 أرقام، مثال: 0550123456).' });
             return;
         }
 
@@ -32,7 +34,7 @@ export default function Track() {
         try {
             const { data } = await api.post('/track', {
                 receipt_number: receipt.trim().toUpperCase(),
-                nin,
+                phone,
             });
             setResult(data);
         } catch (err) {
@@ -52,7 +54,7 @@ export default function Track() {
                 <BrandLogo variant="card" />
                 <h1 className="mb-1 text-xl font-bold dark:text-white">تتبع ملفك</h1>
                 <p className="mb-5 text-sm text-slate-500 dark:text-slate-400">
-                    أدخل رقم الوصل ورقم التعريف الوطني معًا.
+                    أدخل رقم الوصل ورقم الهاتف المسجَّل في حسابك معًا.
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -70,16 +72,17 @@ export default function Track() {
                         />
                     </FormField>
 
-                    <FormField id="nin" label="رقم التعريف الوطني (18 رقمًا)" error={fieldErrors.nin}>
+                    <FormField id="phone" label="رقم الهاتف" error={fieldErrors.phone}>
                         <input
-                            id="nin"
+                            id="phone"
+                            type="tel"
                             dir="ltr"
                             inputMode="numeric"
                             className="input"
-                            placeholder="123456789012345678"
-                            value={nin}
-                            maxLength={18}
-                            onChange={(e) => setNin(onlyDigits(e.target.value).slice(0, 18))}
+                            placeholder="0550123456"
+                            value={phone}
+                            maxLength={10}
+                            onChange={(e) => setPhone(onlyDigits(e.target.value).slice(0, 10))}
                             required
                         />
                     </FormField>

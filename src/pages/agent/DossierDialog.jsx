@@ -235,8 +235,8 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                     <InfoRow label="الاسم">
                                         {dossier.citizen.first_name} {dossier.citizen.last_name}
                                     </InfoRow>
-                                    <InfoRow label="رقم التعريف">
-                                        <span dir="ltr">{dossier.citizen.nin}</span>
+                                    <InfoRow label="رقم الهاتف">
+                                        <span dir="ltr">{dossier.citizen.phone}</span>
                                     </InfoRow>
                                     <InfoRow label="تاريخ الميلاد">{formatDate(dossier.birth_date)}</InfoRow>
                                     {dossier.birth_place && <InfoRow label="مكان الميلاد">{dossier.birth_place}</InfoRow>}

@@ -15,7 +15,7 @@ import { ArrowLeft, CalendarCheck, CalendarDays, Clock, FileSearch, QrCode, Shie
 const STEPS = [
     {
         title: 'أنشئ حسابك',
-        text: 'سجّل برقم التعريف الوطني ورقم هاتفك، وادخل بعدها بأيهما شئت.',
+        text: 'سجّل باسمك ورقم هاتفك فقط، وادخل به في كل مرة.',
         icon: UserPlus,
     },
     {
@@ -31,7 +31,7 @@ const STEPS = [
 ];
 
 const FACTS = [
-    { icon: ShieldCheck, label: 'بياناتك محمية', text: 'تسجيل آمن برقم التعريف الوطني' },
+    { icon: ShieldCheck, label: 'بياناتك محمية', text: 'حساب آمن برقم هاتفك وكلمة مرور' },
     { icon: QrCode, label: 'دخول سريع', text: 'رمز QR يُمسح عند الشباك' },
     { icon: FileSearch, label: 'تتبّع مباشر', text: 'تعرف حالة ملفك في أي لحظة' },
 ];

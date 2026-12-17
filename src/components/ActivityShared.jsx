@@ -119,9 +119,9 @@ export function ActivityLogList({ logs, loading, showActor = false, showDay = tr
                                         {log.subject.reference}
                                     </span>
                                 )}
-                                {log.subject.nin_last4 && (
-                                    <span dir="ltr" className="font-mono text-xs text-slate-500 dark:text-slate-400" title="آخر 4 أرقام من رقم التعريف الوطني">
-                                        ••••{log.subject.nin_last4}
+                                {log.subject.phone_last4 && (
+                                    <span dir="ltr" className="font-mono text-xs text-slate-500 dark:text-slate-400" title="آخر 4 أرقام من هاتف المواطن">
+                                        ••••{log.subject.phone_last4}
                                     </span>
                                 )}
                             </div>

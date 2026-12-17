@@ -19,10 +19,10 @@ export function BirthFields({ values, errors = {}, onChange, idPrefix = 'birth' 
 
 /**
  * «هل أنت متأكد؟»: يُعرض قبل الحفظ لأن تاريخ الميلاد يُقفل بعد أول حجز.
- * عند التسجيل تُعرض معه بقية البيانات الأساسية (رقم التعريف والولاية والبلدية).
+ * ويمكن أن تُعرض معه الولاية والبلدية.
  */
-export function BirthConfirmDialog({ birthDate, nin, wilaya, commune, onConfirm, onClose, busy = false, error = '' }) {
-    const full = Boolean(nin || wilaya || commune);
+export function BirthConfirmDialog({ birthDate, wilaya, commune, onConfirm, onClose, busy = false, error = '' }) {
+    const full = Boolean(wilaya || commune);
 
     return (
         <Modal title={full ? 'تأكيد بياناتك' : 'تأكيد تاريخ الميلاد'} onClose={busy ? () => {} : onClose}>
@@ -34,14 +34,6 @@ export function BirthConfirmDialog({ birthDate, nin, wilaya, commune, onConfirm,
                 </p>
 
                 <dl className="space-y-2.5 rounded-xl bg-slate-50 p-4 text-sm dark:bg-white/5">
-                    {nin && (
-                        <div className="flex items-center justify-between gap-3">
-                            <dt className="text-slate-500 dark:text-slate-400">رقم التعريف الوطني</dt>
-                            <dd dir="ltr" className="font-mono text-base font-bold tracking-wide text-slate-900 dark:text-white">
-                                {nin}
-                            </dd>
-                        </div>
-                    )}
                     <div className="flex items-center justify-between gap-3">
                         <dt className="text-slate-500 dark:text-slate-400">تاريخ الميلاد</dt>
                         <dd className="text-base font-bold text-slate-900 dark:text-white">{formatDate(birthDate)}</dd>

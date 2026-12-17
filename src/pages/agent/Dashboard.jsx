@@ -65,7 +65,7 @@ function AppointmentRow({ appointment, onOpen }) {
                         {citizen.first_name} {citizen.last_name}
                     </span>
                     <span className="block text-xs text-slate-500">
-                        <span dir="ltr">{citizen.nin}</span> · {dossier.document_type.label} ·{' '}
+                        <span dir="ltr">{citizen.phone}</span> · {dossier.document_type.label} ·{' '}
                         {dossier.reason.label}
                     </span>
                 </span>
@@ -233,7 +233,7 @@ export default function AgentDashboard() {
             }
 
             const haystack =
-                `${c.first_name} ${c.last_name} ${c.nin} ${a.dossier.receipt_number}`.toLowerCase();
+                `${c.first_name} ${c.last_name} ${c.phone || ''} ${a.dossier.receipt_number}`.toLowerCase();
             return haystack.includes(q);
         });
     }, [ofKind, filter, search]);
@@ -458,7 +458,7 @@ export default function AgentDashboard() {
 
                 <input
                     className="input"
-                    placeholder="ابحث بالاسم أو رقم التعريف أو رقم الوصل"
+                    placeholder="ابحث بالاسم أو رقم الهاتف أو رقم الوصل"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     aria-label="بحث"
