@@ -8,10 +8,7 @@ import StatusBadge from '../../components/StatusBadge';
 import { formatDate, toLatinDigits } from '../../utils/format';
 import { useStagger } from '../../utils/motion';
 import DossierDialog from './DossierDialog';
-import ReviewQueue from './ReviewQueue';
 import MyActivity from './MyActivity';
-import ReviewBadge from '../../components/ReviewBadge';
-import CorrectionBadge from '../../components/CorrectionBadge';
 import DatePicker from '../../components/DatePicker';
 import { SkeletonRows } from '../../components/Skeleton';
 import { gsap } from 'gsap';
@@ -20,6 +17,12 @@ import { useDeferredEffect } from '../../utils/hooks';
 
 const POLL_MS = 30000;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const KINDS = [
+    { value: 'all', label: 'كل المواعيد' },
+    { value: 'deposit', label: 'إيداع الملفات' },
+    { value: 'pickup', label: 'استلام الوثائق' },
+];
 
 const FILTERS = [
     { value: 'all', label: 'الكل' },
@@ -40,6 +43,7 @@ function AppointmentRow({ appointment, onOpen }) {
     const { dossier } = appointment;
     const citizen = dossier.citizen;
     const dim = ['cancelled', 'missed'].includes(appointment.status.value);
+    const pickup = appointment.kind?.value === 'pickup';
 
     return (
         <li>
@@ -67,13 +71,19 @@ function AppointmentRow({ appointment, onOpen }) {
                 </span>
 
                 <span className="flex flex-wrap items-center gap-2">
-                    {dossier.is_student_priority && (
+                    <span
+                        className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${pickup
+                            ? 'border-teal-300 bg-teal-50 text-teal-800'
+                            : 'border-slate-300 bg-slate-50 text-slate-700'
+                            }`}
+                    >
+                        {appointment.kind?.label}
+                    </span>
+                    {!pickup && dossier.is_student_priority && (
                         <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800">
                             أولوية تلميذ (BEM)
                         </span>
                     )}
-                    {dossier.status.value === 'waiting' && <CorrectionBadge correction={dossier.correction} />}
-                    {dossier.status.value === 'waiting' && <ReviewBadge review={dossier.review} />}
                     <StatusBadge status={dossier.status} />
                 </span>
             </button>
@@ -92,8 +102,9 @@ export default function AgentDashboard() {
     const [updatedAt, setUpdatedAt] = useState(null);
 
     const [filter, setFilter] = useState('all');
+    const [kind, setKind] = useState('all');
     const listRef = useRef(null);
-    useStagger(listRef, ':scope > li', [loading, filter, date], { y: 10, stagger: 0.035 });
+    useStagger(listRef, ':scope > li', [loading, filter, kind, date], { y: 10, stagger: 0.035 });
     const [search, setSearch] = useState('');
 
     const [scanOpen, setScanOpen] = useState(false);
@@ -103,10 +114,8 @@ export default function AgentDashboard() {
 
     const [searchParams, setSearchParams] = useSearchParams();
     const [openDossierId, setOpenDossierId] = useState(null);
-    const [justChecked, setJustChecked] = useState(false);
-    const [queueKey, setQueueKey] = useState(0);
-    const [queueCount, setQueueCount] = useState(0);
-    const [tab, setTab] = useState(() => (['review', 'mine'].includes(searchParams.get('tab')) ? searchParams.get('tab') : 'today'));
+    const [justChecked, setJustChecked] = useState(null); // null | 'deposit' | 'pickup'
+    const [tab, setTab] = useState(() => (searchParams.get('tab') === 'mine' ? 'mine' : 'today'));
     const tabsRef = useRef(null);
     const tabBarRef = useRef(null);
 
@@ -130,7 +139,7 @@ export default function AgentDashboard() {
 
     useLayoutEffect(() => {
         moveTab(activeTabEl());
-    }, [tab, queueCount, moveTab, activeTabEl]);
+    }, [tab, moveTab, activeTabEl]);
 
     useEffect(() => {
         const onResize = () => moveTab(activeTabEl(), true);
@@ -184,20 +193,33 @@ export default function AgentDashboard() {
         };
     }, [load]);
 
-    const counts = useMemo(() => {
-        const result = { all: appointments.length, booked: 0, attended: 0, missed: 0, cancelled: 0 };
+    const ofKind = useMemo(
+        () => (kind === 'all' ? appointments : appointments.filter((a) => a.kind?.value === kind)),
+        [appointments, kind]
+    );
+
+    const kindCounts = useMemo(() => {
+        const result = { all: appointments.length, deposit: 0, pickup: 0 };
         appointments.forEach((a) => {
+            if (result[a.kind?.value] !== undefined) result[a.kind.value] += 1;
+        });
+        return result;
+    }, [appointments]);
+
+    const counts = useMemo(() => {
+        const result = { all: ofKind.length, booked: 0, attended: 0, missed: 0, cancelled: 0 };
+        ofKind.forEach((a) => {
             if (result[a.status.value] !== undefined) {
                 result[a.status.value] += 1;
             }
         });
         return result;
-    }, [appointments]);
+    }, [ofKind]);
 
     const visible = useMemo(() => {
         const q = toLatinDigits(search.trim().toLowerCase());
 
-        return appointments.filter((a) => {
+        return ofKind.filter((a) => {
             if (filter !== 'all' && a.status.value !== filter) {
                 return false;
             }
@@ -214,7 +236,7 @@ export default function AgentDashboard() {
                 `${c.first_name} ${c.last_name} ${c.nin} ${a.dossier.receipt_number}`.toLowerCase();
             return haystack.includes(q);
         });
-    }, [appointments, filter, search]);
+    }, [ofKind, filter, search]);
 
     function handleDateChange(value) {
         if (!value) {
@@ -223,6 +245,7 @@ export default function AgentDashboard() {
         setAppointments([]);
         setError('');
         setFilter('all');
+        setKind('all');
         setDate(value);
     }
 
@@ -234,7 +257,7 @@ export default function AgentDashboard() {
             try {
                 const { data } = await api.post('/agent/check-in', { qr_token: token });
                 setManualToken('');
-                setJustChecked(true);
+                setJustChecked(data.data.kind?.value || 'deposit');
                 setOpenDossierId(data.data.dossier.id);
                 load(true);
             } catch (err) {
@@ -260,7 +283,7 @@ export default function AgentDashboard() {
 
     const closeDossier = useCallback(() => {
         setOpenDossierId(null);
-        setJustChecked(false);
+        setJustChecked(null);
     }, []);
 
     // فتح ملف مباشرة من إشعار (/agent?dossier=ID) ثم تنظيف الرابط
@@ -268,7 +291,7 @@ export default function AgentDashboard() {
     useDeferredEffect(() => {
         if (!dossierParam) return;
         setOpenDossierId(Number(dossierParam) || null);
-        setJustChecked(false);
+        setJustChecked(null);
         setSearchParams({}, { replace: true });
     }, [dossierParam]);
 
@@ -303,7 +326,6 @@ export default function AgentDashboard() {
                     <span ref={tabBarRef} aria-hidden="true" className="pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-full bg-emerald-700 opacity-0 dark:bg-emerald-400" />
                     {[
                         { id: 'today', label: 'اليوم' },
-                        { id: 'review', label: 'المراجعة المسبقة', count: queueCount },
                         { id: 'mine', label: 'نشاطي' },
                     ].map((t) => (
                         <button
@@ -330,25 +352,13 @@ export default function AgentDashboard() {
 
             {tab === 'mine' && <MyActivity />}
 
-            {tab === 'review' && (
-                <ReviewQueue
-                    refreshKey={queueKey}
-                    onCount={setQueueCount}
-                    onOpen={(id) => {
-                        setJustChecked(false);
-                        setOpenDossierId(id);
-                    }}
-                />
-            )}
-            {tab !== 'review' && <ReviewQueue refreshKey={queueKey} onCount={setQueueCount} countOnly />}
-
             <div className={tab === 'today' ? 'space-y-6' : 'hidden'}>
             <section className="card space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 className="font-semibold">تسجيل حضور مواطن</h2>
                         <p className="text-xs text-slate-500">
-                            امسح رمز QR من وصل المواطن، ورقيًا كان أو على هاتفه.
+                            امسح رمز QR من وصل المواطن، ورقيًا كان أو على هاتفه: موعد إيداع ملف أو موعد استلام وثيقة.
                         </p>
                     </div>
                     <button
@@ -408,7 +418,26 @@ export default function AgentDashboard() {
                     </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2" role="group" aria-label="نوع الموعد">
+                    {KINDS.map((item) => (
+                        <button
+                            key={item.value}
+                            type="button"
+                            className={chipClass(kind === item.value)}
+                            onClick={() => setKind(item.value)}
+                        >
+                            {item.label}
+                            <span
+                                className={`rounded-full px-1.5 text-xs ${kind === item.value ? 'bg-white/20' : 'bg-slate-100'
+                                    }`}
+                            >
+                                {kindCounts[item.value]}
+                            </span>
+                        </button>
+                    ))}
+                </div>
+
+                <div className="flex flex-wrap gap-2" role="group" aria-label="حالة الموعد">
                     {FILTERS.map((item) => (
                         <button
                             key={item.value}
@@ -453,7 +482,7 @@ export default function AgentDashboard() {
                                 key={appointment.id}
                                 appointment={appointment}
                                 onOpen={() => {
-                                    setJustChecked(false);
+                                    setJustChecked(null);
                                     setOpenDossierId(appointment.dossier.id);
                                 }}
                             />
@@ -487,10 +516,7 @@ export default function AgentDashboard() {
                     today={today}
                     justCheckedIn={justChecked}
                     onClose={closeDossier}
-                    onChanged={() => {
-                        load(true);
-                        setQueueKey((key) => key + 1);
-                    }}
+                    onChanged={() => load(true)}
                 />
             )}
         </div>

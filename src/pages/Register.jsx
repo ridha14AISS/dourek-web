@@ -52,6 +52,11 @@ export default function Register() {
             return;
         }
 
+        if (!/^0[5-7][0-9]{8}$/.test(form.phone)) {
+            setFieldErrors({ phone: 'أدخل رقم هاتف جوال صحيحًا من 10 أرقام (مثال: 0550123456).' });
+            return;
+        }
+
         if (form.password !== form.password_confirmation) {
             setFieldErrors({ password_confirmation: 'كلمتا المرور غير متطابقتين.' });
             return;
@@ -78,7 +83,7 @@ export default function Register() {
     async function confirmAndRegister() {
         setLoading(true);
         try {
-            await register({ ...form, phone: form.phone || undefined });
+            await register(form);
             navigate('/citizen', { replace: true });
         } catch (err) {
             const fields = getFieldErrors(err);
@@ -150,18 +155,21 @@ export default function Register() {
 
                     <FormField
                         id="phone"
-                        label="رقم الهاتف (اختياري)"
-                        hint="مثال: 0555123456"
+                        label="رقم الهاتف"
+                        hint="ستدخل به إلى حسابك، مع رقم التعريف الوطني. مثال: 0555123456"
                         error={fieldErrors.phone}
                     >
                         <input
                             id="phone"
+                            type="tel"
                             dir="ltr"
                             inputMode="numeric"
+                            autoComplete="tel"
                             className="input"
                             value={form.phone}
                             maxLength={10}
                             onChange={(e) => setField('phone', onlyDigits(e.target.value).slice(0, 10))}
+                            required
                         />
                     </FormField>
 

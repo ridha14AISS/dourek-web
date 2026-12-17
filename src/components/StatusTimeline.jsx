@@ -6,6 +6,7 @@ const STEPS = [
     { value: 'received', label: 'استُقبل' },
     { value: 'processing', label: 'قيد المعالجة' },
     { value: 'ready', label: 'جاهز' },
+    { value: 'delivered', label: 'سُلِّمت' },
 ];
 
 const TERMINAL = { rejected: 'مرفوض', absent: 'غائب', cancelled: 'ملغى' };
@@ -16,7 +17,7 @@ function shortDate(iso) {
 }
 
 /**
- * خط زمني لحالة الملف: 4 محطات مع تاريخ الوصول إلى كل منها.
+ * خط زمني لحالة الملف: 5 محطات (حتى تسليم الوثيقة في موعد الاستلام) مع تاريخ الوصول إلى كل منها.
  * حالة نهائية (رفض/غياب/إلغاء) تُعرض كمحطة أخيرة حمراء بعد آخر محطة بُلغت.
  */
 export default function StatusTimeline({ status, timeline = [] }) {
@@ -39,8 +40,8 @@ export default function StatusTimeline({ status, timeline = [] }) {
     return (
         <ol className="flex items-start" aria-label={`حالة الملف: ${status.label}`}>
             {items.map((step, i) => {
-                const done = step.terminal || i < activeIndex || (i === activeIndex && status.value === 'ready');
-                const current = !step.terminal && i === activeIndex && status.value !== 'ready';
+                const done = step.terminal || i < activeIndex || (i === activeIndex && status.value === 'delivered');
+                const current = !step.terminal && i === activeIndex && status.value !== 'delivered';
                 const future = !step.terminal && i > activeIndex;
                 const at = reached[step.value];
 

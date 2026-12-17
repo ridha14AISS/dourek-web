@@ -7,6 +7,7 @@ import { DourekIcon } from '../../components/BrandLogo';
 import { useAuth } from '../../context/useAuth';
 import { BirthDataEditor, BirthSummary } from '../../components/BirthData';
 import { ResidenceEditor, ResidenceSummary } from '../../components/ResidenceFields';
+import RequiredDocuments from '../../components/RequiredDocuments';
 import { describeResidence } from '../../utils/residence';
 import { formatDate, formatDayChip } from '../../utils/format';
 import { reducedMotion, useStepSlide } from '../../utils/motion';
@@ -26,23 +27,6 @@ const REASONS = [
 
 const STEPS = ['نوع الوثيقة', 'المعلومات والوثائق', 'الموعد', 'المراجعة'];
 const ACTIVE_STATUSES = ['waiting', 'received', 'processing'];
-const ALLOWED_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png'];
-const MAX_FILE_BYTES = 4 * 1024 * 1024;
-
-function validateFile(file) {
-    const extension = file.name.split('.').pop().toLowerCase();
-
-    if (!ALLOWED_EXTENSIONS.includes(extension)) {
-        return 'نوع الملف غير مقبول. المسموح: pdf أو jpg أو png.';
-    }
-
-    if (file.size > MAX_FILE_BYTES) {
-        return 'حجم الملف أكبر من 4 ميغابايت.';
-    }
-
-    return '';
-}
-
 function labelOf(list, value) {
     return list.find((item) => item.value === value)?.label || '';
 }
@@ -105,51 +89,6 @@ function OptionCard({ selected, onSelect, title, hint }) {
             <div className="font-semibold">{title}</div>
             {hint && <div className="mt-0.5 text-xs text-slate-500">{hint}</div>}
         </button>
-    );
-}
-
-function FileInput({ id, label, file, error, onChange }) {
-    const inputRef = useRef(null);
-
-    function handleChange(e) {
-        const selected = e.target.files?.[0];
-        if (selected) {
-            onChange(selected);
-        }
-        e.target.value = ''; // للسماح باختيار الملف نفسه مرة ثانية
-    }
-
-    return (
-        <div className="rounded-lg border border-slate-200 p-3">
-            <div className="mb-2 flex items-center justify-between gap-2">
-                <label htmlFor={id} className="text-sm font-medium">
-                    {label}
-                </label>
-                {file && <span className="text-xs text-emerald-700">تم الاختيار ✓</span>}
-            </div>
-
-            <input
-                ref={inputRef}
-                id={id}
-                type="file"
-                accept=".pdf,.jpg,.jpeg,.png"
-                className="hidden"
-                onChange={handleChange}
-            />
-
-            <div className="flex flex-wrap items-center gap-2">
-                <button type="button" className="btn-secondary" onClick={() => inputRef.current?.click()}>
-                    {file ? 'تغيير الملف' : 'اختيار ملف'}
-                </button>
-                {file && (
-                    <span dir="ltr" className="max-w-full truncate text-xs text-slate-500">
-                        {file.name}
-                    </span>
-                )}
-            </div>
-
-            {error && <p className="field-error">{error}</p>}
-        </div>
     );
 }
 
@@ -234,9 +173,6 @@ function StepInfo({
     requirements,
     reqLoading,
     reqError,
-    files,
-    fileErrors,
-    onFile,
 }) {
     return (
         <div className="space-y-6">
@@ -269,27 +205,12 @@ function StepInfo({
             </section>
 
             <section className="space-y-3">
-                <div>
-                    <h2 className="font-semibold">الوثائق المطلوبة</h2>
-                    <p className="text-xs text-slate-500">
-                        ارفع نسخة واضحة من كل وثيقة (pdf أو jpg أو png، أقل من 4 ميغابايت). واحتفظ بالأصول
-                        لتقديمها عند الشباك.
-                    </p>
-                </div>
+                <h2 className="font-semibold">الوثائق المطلوبة</h2>
 
                 {reqLoading && <p className="text-sm text-slate-500">جارٍ تحميل قائمة الوثائق...</p>}
                 {reqError && <div className="alert-error">{reqError}</div>}
 
-                {requirements.map((item) => (
-                    <FileInput
-                        key={item.kind}
-                        id={`file-${item.kind}`}
-                        label={item.label}
-                        file={files[item.kind]}
-                        error={fileErrors[item.kind]}
-                        onChange={(file) => onFile(item.kind, file)}
-                    />
-                ))}
+                <RequiredDocuments items={requirements} />
             </section>
         </div>
     );
@@ -412,11 +333,11 @@ function Row({ label, children }) {
     );
 }
 
-function StepReview({ user, type, reason, isStudent, requirements, files, slot, onEdit }) {
+function StepReview({ user, type, reason, isStudent, requirements, slot, onEdit }) {
     return (
         <div className="space-y-4">
             <p className="text-sm text-slate-600">
-                راجع بياناتك جيدًا، فبعد التأكيد يُسجَّل موعدك ويُرسل ملفك.
+                راجع بياناتك جيدًا، فبعد التأكيد يُسجَّل طلبك وموعد إيداع ملفك.
             </p>
 
             <SummaryBlock title="الوثيقة" onEdit={() => onEdit(1)}>
@@ -434,13 +355,10 @@ function StepReview({ user, type, reason, isStudent, requirements, files, slot, 
             <SummaryBlock title="المعلومات والوثائق" onEdit={() => onEdit(2)}>
                 <Row label="تاريخ الميلاد">{formatDate(user.birth_date)}</Row>
                 <Row label="مكان الإقامة">{describeResidence(user)}</Row>
-                {requirements.map((item) => (
-                    <Row key={item.kind} label={item.label}>
-                        <span dir="ltr" className="break-all">
-                            {files[item.kind]?.name}
-                        </span>
-                    </Row>
-                ))}
+                <div className="border-t border-slate-100 pt-2 dark:border-white/10">
+                    <div className="mb-1.5 text-xs text-slate-500">أحضر يوم الموعد:</div>
+                    <RequiredDocuments items={requirements} compact />
+                </div>
             </SummaryBlock>
 
             <SummaryBlock title="الموعد" onEdit={() => onEdit(3)}>
@@ -558,10 +476,13 @@ function Success({ result }) {
                         </p>
                     </div>
 
+                    {/* الوثائق التي يُحضرها */}
+                    <RequiredDocuments items={result.dossier.required_documents} />
+
                     {/* تنبيهات هامة */}
                     <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-900">
                         <strong className="font-bold">توجيهات هامة: </strong>
-                        أحضر هذا الوصل (مطبوعًا أو على هاتفك) مع الوثائق الأصلية المرفوعة. يمكنك إلغاء الموعد أو
+                        أحضر هذا الوصل (مطبوعًا أو على هاتفك) مع الوثائق المذكورة أعلاه. يمكنك إلغاء الموعد أو
                         تأجيله قبل 24 ساعة على الأقل من وقته، وإذا لم تحضر يُسجَّل ملفك «غائب».
                     </div>
 
@@ -603,8 +524,6 @@ export default function Book() {
     const isStudent = isStudentEligible && studentAnswer === true;
     const { user, updateUser, refreshUser } = useAuth();
     const [infoErrors, setInfoErrors] = useState({});
-    const [files, setFiles] = useState({});
-    const [fileErrors, setFileErrors] = useState({});
 
     const [requirements, setRequirements] = useState([]);
     const [reqLoading, setReqLoading] = useState(false);
@@ -657,15 +576,6 @@ export default function Book() {
                 if (!active || !res) return;
                 const { data } = res;
                 setRequirements(data.data);
-                // نحتفظ فقط بملفات الوثائق التي ما زالت مطلوبة
-                setFiles((previous) => {
-                    const kept = {};
-                    data.data.forEach((item) => {
-                        if (previous[item.kind]) kept[item.kind] = previous[item.kind];
-                    });
-                    return kept;
-                });
-                setFileErrors({});
             })
             .catch((err) => {
                 if (active) setReqError(getErrorMessage(err));
@@ -729,33 +639,15 @@ export default function Book() {
     const selectedSlot = slots.find((slot) => slot.id === slotId);
 
 
-    function handleFile(kind, file) {
-        const problem = validateFile(file);
-
-        if (problem) {
-            setFileErrors((current) => ({ ...current, [kind]: problem }));
-            return;
-        }
-
-        setFiles((current) => ({ ...current, [kind]: file }));
-        setFileErrors((current) => ({ ...current, [kind]: undefined }));
-    }
-
     function validateStep2() {
         const infoProblems = {};
-        const fileProblems = {};
 
         if (!user.birth_date) infoProblems.birth = 'احفظ تاريخ الميلاد أولًا.';
         if (!user.commune_name) infoProblems.residence = 'احفظ مكان الإقامة أولًا.';
 
-        requirements.forEach((item) => {
-            if (!files[item.kind]) fileProblems[item.kind] = 'هذه الوثيقة مطلوبة.';
-        });
-
         setInfoErrors(infoProblems);
-        setFileErrors(fileProblems);
 
-        return Object.keys(infoProblems).length === 0 && Object.keys(fileProblems).length === 0;
+        return Object.keys(infoProblems).length === 0;
     }
 
     function goNext() {
@@ -817,12 +709,9 @@ export default function Book() {
         };
 
         const newInfoErrors = {};
-        const newFileErrors = {};
 
         keys.forEach((key) => {
-            if (key.startsWith('documents.')) {
-                newFileErrors[key.slice('documents.'.length)] = fields[key];
-            } else if (key === 'profile' || key === 'birth_date') {
+            if (key === 'profile' || key === 'birth_date') {
                 newInfoErrors.birth = fields[key];
             } else if (key === 'wilaya_code' || key === 'commune_id') {
                 newInfoErrors.residence = fields[key];
@@ -830,7 +719,6 @@ export default function Book() {
         });
 
         setInfoErrors(newInfoErrors);
-        setFileErrors(newFileErrors);
 
         const target = Math.min(...keys.map(stepOf));
         if (target === 3) {
@@ -848,17 +736,13 @@ export default function Book() {
         setSubmitting(true);
         setError('');
 
-        const formData = new FormData();
-        formData.append('document_type', type);
-        formData.append('reason', reason);
-        formData.append('is_student', isStudent ? '1' : '0');
-        formData.append('time_slot_id', String(selectedSlot.id));
-        requirements.forEach((item) => {
-            formData.append(`documents[${item.kind}]`, files[item.kind]);
-        });
-
         try {
-            const { data } = await api.post('/citizen/dossiers', formData);
+            const { data } = await api.post('/citizen/dossiers', {
+                document_type: type,
+                reason,
+                is_student: isStudent,
+                time_slot_id: selectedSlot.id,
+            });
             setResult(data.data);
             refreshUser().catch(() => {}); // أول حجز يقفل بيانات الميلاد على الحساب
         } catch (err) {
@@ -916,9 +800,6 @@ export default function Book() {
                         requirements={requirements}
                         reqLoading={reqLoading}
                         reqError={reqError}
-                        files={files}
-                        fileErrors={fileErrors}
-                        onFile={handleFile}
                     />
                 )}
 
@@ -942,7 +823,6 @@ export default function Book() {
                         reason={reason}
                         isStudent={isStudent}
                         requirements={requirements}
-                        files={files}
                         slot={selectedSlot}
                         onEdit={goToStep}
                     />
@@ -970,7 +850,7 @@ export default function Book() {
                             onClick={submit}
                             disabled={submitting || !selectedSlot}
                         >
-                            {submitting ? 'جارٍ رفع الوثائق وتسجيل الموعد...' : 'تأكيد الحجز'}
+                            {submitting ? 'جارٍ تسجيل الموعد...' : 'تأكيد الحجز'}
                         </button>
                     )}
                 </div>

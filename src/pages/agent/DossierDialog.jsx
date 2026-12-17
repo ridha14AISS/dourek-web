@@ -1,13 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import api, { getErrorMessage, getFieldErrors } from '../../services/api';
 import Modal from '../../components/Modal';
 import StatusBadge from '../../components/StatusBadge';
-import ReviewBadge from '../../components/ReviewBadge';
-import CorrectionBadge from '../../components/CorrectionBadge';
+import RequiredDocuments from '../../components/RequiredDocuments';
 import DatePartsField from '../../components/DatePartsField';
 import FormField from '../../components/FormField';
-import { timeAgo } from '../../utils/format';
-import { fetchBlob } from '../../utils/download';
 import { formatDate } from '../../utils/format';
 import { useDeferredEffect } from '../../utils/hooks';
 
@@ -24,7 +21,8 @@ const ACTIONS = {
 };
 
 const FINAL_HINTS = {
-    ready: 'اكتمل الملف: الوثيقة جاهزة للاستلام.',
+    ready: 'الوثيقة جاهزة. يحجز المواطن موعدًا لاستلامها، وتُسلَّم له بمسح رمز موعد الاستلام.',
+    delivered: 'اكتمل الملف: سُلِّمت الوثيقة للمواطن.',
     rejected: 'الملف مرفوض ولا يمكن إعادته إلى حالة أخرى. يستطيع المواطن تقديم طلب جديد.',
     absent: 'لم يحضر المواطن في موعده، ويستطيع حجز موعد جديد.',
     cancelled: 'أُلغي هذا الموعد.',
@@ -48,26 +46,25 @@ function Block({ title, children }) {
     );
 }
 
+const CHECKED_NOTICE = {
+    deposit: 'تم تسجيل حضور المواطن واستقبال ملفه ✓',
+    pickup: 'تم تسليم الوثيقة للمواطن ✓',
+};
+
+/** justCheckedIn: null أو نوع الموعد الذي سُجّل للتو ('deposit' | 'pickup') */
 export default function DossierDialog({ dossierId, today, justCheckedIn, onClose, onChanged }) {
     const [dossier, setDossier] = useState(null);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [busy, setBusy] = useState(false);
     const [actionError, setActionError] = useState('');
-    const [notice, setNotice] = useState(justCheckedIn ? 'تم تسجيل حضور المواطن بنجاح ✓' : '');
+    const [notice, setNotice] = useState(CHECKED_NOTICE[justCheckedIn] || '');
     const [rejecting, setRejecting] = useState(false);
     const [reason, setReason] = useState('');
-    const [preview, setPreview] = useState(null);
-    const [reviewMode, setReviewMode] = useState(false);
-    const [reviewNote, setReviewNote] = useState('');
-    const [reviewError, setReviewError] = useState('');
     const [revertMode, setRevertMode] = useState(''); // '' | 'excuse' | 'attended'
     const [revertReason, setRevertReason] = useState('');
     const [birthEdit, setBirthEdit] = useState(null); // { birth_date } أثناء تصحيح تاريخ الميلاد
     const [birthErrors, setBirthErrors] = useState({});
-
-    const previewUrl = useRef('');
-    const previewSeq = useRef(0);
 
     const load = useCallback(async () => {
         try {
@@ -82,16 +79,6 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
     }, [dossierId]);
 
     useDeferredEffect(load, [load]);
-
-    // تحرير رابط المعاينة عند إغلاق النافذة
-    useEffect(
-        () => () => {
-            if (previewUrl.current) {
-                URL.revokeObjectURL(previewUrl.current);
-            }
-        },
-        []
-    );
 
     async function saveBirth() {
         const problems = {};
@@ -114,39 +101,6 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
             else setActionError(getErrorMessage(err));
         } finally {
             setBusy(false);
-        }
-    }
-
-    function closePreview() {
-        previewSeq.current += 1;
-        if (previewUrl.current) {
-            URL.revokeObjectURL(previewUrl.current);
-            previewUrl.current = '';
-        }
-        setPreview(null);
-    }
-
-    async function openDocument(doc) {
-        closePreview();
-        const seq = previewSeq.current;
-        const base = { name: doc.label, fileName: doc.original_name };
-
-        setPreview({ ...base, loading: true });
-
-        try {
-            const blob = await fetchBlob(`/agent/documents/${doc.id}`);
-
-            if (seq !== previewSeq.current) {
-                return; // أُغلقت المعاينة قبل اكتمال التحميل
-            }
-
-            const url = URL.createObjectURL(blob);
-            previewUrl.current = url;
-            setPreview({ ...base, url, type: blob.type });
-        } catch (err) {
-            if (seq === previewSeq.current) {
-                setPreview({ ...base, error: err.message });
-            }
         }
     }
 
@@ -183,51 +137,17 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
         changeStatus('rejected', reason.trim());
     }
 
-    async function manualCheckIn() {
+    async function manualCheckIn(target) {
         setBusy(true);
         setActionError('');
 
         try {
-            await api.post('/agent/check-in', { qr_token: dossier.appointment.qr_token, method: 'manual' });
-            setNotice('تم تسجيل حضور المواطن بنجاح ✓');
+            await api.post('/agent/check-in', { qr_token: target.qr_token, method: 'manual' });
+            setNotice(CHECKED_NOTICE[target.kind?.value] || CHECKED_NOTICE.deposit);
             await load();
             onChanged();
         } catch (err) {
             setActionError(getErrorMessage(err));
-        } finally {
-            setBusy(false);
-        }
-    }
-
-    async function submitReview(decision) {
-        if (decision === 'needs_correction' && !reviewNote.trim()) {
-            setReviewError('اكتب ما ينقص الملف ليعرف المواطن ما يصحّحه.');
-            return;
-        }
-
-        setBusy(true);
-        setReviewError('');
-
-        try {
-            const body = { decision };
-            if (decision === 'needs_correction') {
-                body.note = reviewNote.trim();
-            }
-
-            const { data } = await api.post(`/agent/dossiers/${dossierId}/review`, body);
-
-            setDossier(data.data);
-            setReviewMode(false);
-            setReviewNote('');
-            setNotice(
-                decision === 'approved'
-                    ? 'تم اعتماد الملف، وأُخبر المواطن بأنه يستطيع الحضور في موعده.'
-                    : 'تم إخبار المواطن بما ينقص ملفه.'
-            );
-            onChanged();
-        } catch (err) {
-            setReviewError(getErrorMessage(err));
-            load();
         } finally {
             setBusy(false);
         }
@@ -266,13 +186,16 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
     }
 
     const appointment = dossier?.appointment;
+    const pickup = dossier?.pickup_appointment;
     const canManualCheckIn =
         dossier?.status.value === 'waiting' &&
         appointment?.status.value === 'booked' &&
         appointment?.date === today;
+    const canManualHandOver =
+        dossier?.status.value === 'ready' &&
+        pickup?.status.value === 'booked' &&
+        pickup?.date === today;
     const actions = dossier ? ACTIONS[dossier.status.value] : null;
-    // أُبلغ المواطن بالنقص ولم يصحّح بعد: لا معنى لاعتماد الملف قبل أن يرفع التصحيح
-    const awaitingCorrection = dossier?.review.value === 'needs_correction' && !dossier.correction;
 
     return (
         <>
@@ -293,7 +216,6 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                             أولوية تلميذ (شهادة التعليم المتوسط)
                                         </span>
                                     )}
-                                    {dossier.review.value !== 'pending' && <ReviewBadge review={dossier.review} />}
                                     <StatusBadge status={dossier.status} />
                                 </span>
                             </div>
@@ -360,7 +282,7 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                     <InfoRow label="السبب">{dossier.reason.label}</InfoRow>
                                     {appointment && (
                                         <>
-                                            <InfoRow label="يوم الموعد">{formatDate(appointment.date)}</InfoRow>
+                                            <InfoRow label="موعد الإيداع">{formatDate(appointment.date)}</InfoRow>
                                             <InfoRow label="الفترة">
                                                 <span dir="ltr">
                                                     {appointment.start_time} - {appointment.end_time}
@@ -378,187 +300,52 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                                             </InfoRow>
                                         </>
                                     )}
+                                    {pickup && (
+                                        <div className="mt-2 space-y-2 border-t border-slate-100 pt-2 dark:border-white/10">
+                                            <InfoRow label="موعد الاستلام">{formatDate(pickup.date)}</InfoRow>
+                                            <InfoRow label="فترة الاستلام">
+                                                <span dir="ltr">
+                                                    {pickup.start_time} - {pickup.end_time}
+                                                </span>
+                                            </InfoRow>
+                                            <InfoRow label="حالته">{pickup.status.label}</InfoRow>
+                                        </div>
+                                    )}
                                 </Block>
                             </div>
 
-                            <Block title="الوثائق المرفوعة">
-                                {dossier.correction && (
-                                    <div
-                                        role="status"
-                                        className="space-y-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-2.5 text-sm text-sky-900"
-                                    >
-                                        <div className="font-semibold">
-                                            صحّح المواطن {dossier.correction.documents.length === 1 ? 'وثيقة واحدة' : `${dossier.correction.documents.length} وثائق`}{' '}
-                                            بعد إخطاره ({timeAgo(dossier.correction.corrected_at)})
-                                        </div>
-                                        <div className="text-xs">
-                                            الوثائق المُصحَّحة: {dossier.correction.documents.map((d) => d.label).join('، ')}
-                                        </div>
-                                        {dossier.correction.note && (
-                                            <div className="text-xs">ما طلبته منه: {dossier.correction.note}</div>
-                                        )}
+                            <Block title="الوثائق المطلوبة (تُفحص أصولها عند الشباك)">
+                                <RequiredDocuments items={dossier.required_documents} compact />
+                                {dossier.is_student_priority && (
+                                    <div className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+                                        هذا الملف مقدَّم بصفة <strong>تلميذ مقبل على شهادة التعليم المتوسط</strong> وهي صفة
+                                        يصرّح بها المواطن بنفسه. تحقق من «الشهادة المدرسية» ومن عمره عند الشباك.
                                     </div>
                                 )}
-                                <p className="text-xs text-slate-500">
-                                    تحقّق من صحة ووضوح الوثائق المرفوعة قبل حضور المواطن، وطابقها مع الأصول عند الشباك.
-                                </p>
-                                {dossier.documents.length === 0 && (
-                                    <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-500">
-                                        حُذفت الوثائق المرفوعة لهذا الملف في تنظيف دوري لتحرير المساحة.
-                                    </p>
-                                )}
-                                <ul className="divide-y divide-slate-100">
-                                    {dossier.documents.map((doc) => (
-                                        <li
-                                            key={doc.id}
-                                            className={`flex items-center justify-between gap-3 py-2 ${
-                                                doc.corrected_at ? 'rounded-lg border-r-4 border-sky-500 bg-sky-50/70 px-3 dark:bg-sky-500/10' : ''
-                                            }`}
-                                        >
-                                            <div className="min-w-0">
-                                                <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                                                    {doc.label}
-                                                    {doc.corrected_at && (
-                                                        <span className="inline-flex items-center rounded-full bg-sky-600 px-2 py-0.5 text-xs font-semibold text-white">
-                                                            صُحّحت · {timeAgo(doc.corrected_at)}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <div dir="ltr" className="truncate text-xs text-slate-500">
-                                                    {doc.original_name}
-                                                </div>
-                                            </div>
-                                            <button
-                                                type="button"
-                                                className="btn-secondary shrink-0"
-                                                onClick={() => openDocument(doc)}
-                                            >
-                                                عرض
-                                            </button>
-                                        </li>
-                                    ))}
-                                </ul>
                             </Block>
 
                             {dossier.status.value === 'waiting' ? (
-                                <Block title="المراجعة المسبقة">
+                                <Block title="الاستقبال عند الشباك">
                                     <p className="text-xs text-slate-500">
-                                        تحقق من الوثائق المرفوعة قبل حضور المواطن: هل كلها موجودة ومقروءة وتخص صاحب
-                                        الملف؟ اعتمد الملف إن كان مكتملًا فيحضر المواطن مطمئنًا، وإن نقصه شيء فأخبره الآن
-                                        ليصحّحه قبل أن يتنقل. أما مقارنة النسخ بالأصول فتتم عند الشباك.
+                                        عند حضور المواطن افحص الوثائق الأصلية المذكورة أعلاه، ثم امسح رمز موعده (أو سجّل
+                                        حضوره يدويًا). إن نقصت وثيقة فارفض الملف بعد الاستقبال مع ذكر السبب.
                                     </p>
 
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="text-sm text-slate-500">الحالة:</span>
-                                        <ReviewBadge review={dossier.review} />
-                                        <CorrectionBadge correction={dossier.correction} />
-                                    </div>
-
-                                    {dossier.review.note && (
-                                        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                                            ما أُبلغ به المواطن: {dossier.review.note}
-                                        </div>
-                                    )}
-
-                                    {dossier.is_student_priority && (
-                                        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-                                            هذا الملف مقدَّم بصفة <strong>تلميذ مقبل على شهادة التعليم المتوسط</strong> وهي صفة
-                                            يصرّح بها المواطن بنفسه. تحقق من «الشهادة المدرسية» ومن عمره، وإن لم تثبت الصفة
-                                            فأخبره بالنقص ليصحّح ملفه.
-                                        </div>
-                                    )}
-
-                                    {reviewError && <div className="alert-error">{reviewError}</div>}
                                     {actionError && <div className="alert-error">{actionError}</div>}
 
-                                    {!reviewMode ? (
-                                        <div className="space-y-2">
-                                            {dossier.review.value === 'approved' ? (
-                                                <p className="text-sm text-emerald-700">
-                                                    تم اعتماد الوثائق المرفوعة، وبانتظار حضور المواطن في موعده.
-                                                </p>
-                                            ) : (
-                                                <div className="flex flex-wrap gap-2">
-                                                    {awaitingCorrection ? (
-                                                        <p className="basis-full text-sm text-slate-600 dark:text-slate-400">
-                                                            بانتظار أن يصحّح المواطن ملفه. يظهر زر «الملف مكتمل» بعد رفعه التصحيح.
-                                                        </p>
-                                                    ) : (
-                                                        <button
-                                                            type="button"
-                                                            className="btn-primary"
-                                                            disabled={busy}
-                                                            onClick={() => submitReview('approved')}
-                                                        >
-                                                            {busy ? 'جارٍ الحفظ...' : 'الملف مكتمل'}
-                                                        </button>
-                                                    )}
-                                                    <button
-                                                        type="button"
-                                                        disabled={busy}
-                                                        onClick={() => {
-                                                            setReviewError('');
-                                                            setReviewNote(dossier.review.note || '');
-                                                            setReviewMode(true);
-                                                        }}
-                                                        className="inline-flex items-center justify-center rounded-lg border border-amber-300 bg-white px-4 py-2.5 text-sm font-semibold text-amber-800 transition hover:bg-amber-50 disabled:opacity-60"
-                                                    >
-                                                        {dossier.review.value === 'needs_correction'
-                                                            ? 'تعديل الملاحظة'
-                                                            : 'الملف ناقص'}
-                                                    </button>
-                                                </div>
-                                            )}
-
-                                            {canManualCheckIn && (
-                                                <div>
-                                                    <button
-                                                        type="button"
-                                                        className="btn-secondary"
-                                                        onClick={manualCheckIn}
-                                                        disabled={busy}
-                                                    >
-                                                        {busy ? 'جارٍ التسجيل...' : 'تسجيل الحضور (دون مسح)'}
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
+                                    {canManualCheckIn ? (
+                                        <button
+                                            type="button"
+                                            className="btn-primary"
+                                            onClick={() => manualCheckIn(appointment)}
+                                            disabled={busy}
+                                        >
+                                            {busy ? 'جارٍ التسجيل...' : 'تسجيل الحضور (دون مسح)'}
+                                        </button>
                                     ) : (
-                                        <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3">
-                                            <label htmlFor="review-note" className="label">
-                                                ما الذي ينقص؟ (يراه المواطن)
-                                            </label>
-                                            <textarea
-                                                id="review-note"
-                                                rows={3}
-                                                maxLength={500}
-                                                className="input"
-                                                placeholder="مثال: صورة شهادة الإقامة غير مقروءة، وشهادة الميلاد ناقصة الصفحة الثانية."
-                                                value={reviewNote}
-                                                onChange={(e) => setReviewNote(e.target.value)}
-                                            />
-                                            <div className="flex gap-2">
-                                                <button
-                                                    type="button"
-                                                    className="btn-primary"
-                                                    disabled={busy}
-                                                    onClick={() => submitReview('needs_correction')}
-                                                >
-                                                    {busy ? 'جارٍ الإرسال...' : 'إرسال الملاحظة للمواطن'}
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className="btn-secondary"
-                                                    disabled={busy}
-                                                    onClick={() => {
-                                                        setReviewMode(false);
-                                                        setReviewError('');
-                                                    }}
-                                                >
-                                                    تراجع
-                                                </button>
-                                            </div>
-                                        </div>
+                                        <p className="text-sm text-slate-600 dark:text-slate-400">
+                                            بانتظار حضور المواطن في موعده.
+                                        </p>
                                     )}
                                 </Block>
                             ) : (
@@ -636,6 +423,17 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
 
                                     {!actions && FINAL_HINTS[dossier.status.value] && (
                                         <p className="text-sm text-slate-600">{FINAL_HINTS[dossier.status.value]}</p>
+                                    )}
+
+                                    {canManualHandOver && (
+                                        <button
+                                            type="button"
+                                            className="btn-primary mt-2"
+                                            onClick={() => manualCheckIn(pickup)}
+                                            disabled={busy}
+                                        >
+                                            {busy ? 'جارٍ التسجيل...' : 'تسليم الوثيقة (دون مسح)'}
+                                        </button>
                                     )}
 
                                     {dossier.status.value === 'absent' && appointment?.status.value === 'missed' && (
@@ -733,54 +531,6 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
                 </div>
             </Modal>
 
-            {preview && (
-                <Modal title={preview.name} size="lg" onClose={closePreview}>
-                    <div className="space-y-4">
-                        {preview.loading && <p className="text-sm text-slate-500">جارٍ تحميل الوثيقة...</p>}
-                        {preview.error && <div className="alert-error">{preview.error}</div>}
-
-                        {preview.url && preview.type?.startsWith('image/') && (
-                            <img
-                                src={preview.url}
-                                alt={preview.name}
-                                className="mx-auto max-h-[65vh] rounded-lg border border-slate-200"
-                            />
-                        )}
-
-                        {preview.url && preview.type === 'application/pdf' && (
-                            <iframe
-                                src={preview.url}
-                                title={preview.name}
-                                className="h-[65vh] w-full rounded-lg border border-slate-200"
-                            />
-                        )}
-
-                        {preview.url &&
-                            !preview.type?.startsWith('image/') &&
-                            preview.type !== 'application/pdf' && (
-                                <div className="alert-error">تعذّر عرض هذا النوع من الملفات. حمّله لفتحه.</div>
-                            )}
-
-                        <div className="flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-4">
-                            {preview.url ? (
-                                <div className="flex flex-wrap gap-2">
-                                    <a href={preview.url} target="_blank" rel="noreferrer" className="btn-secondary">
-                                        فتح في تبويب جديد
-                                    </a>
-                                    <a href={preview.url} download={preview.fileName} className="btn-secondary">
-                                        تحميل
-                                    </a>
-                                </div>
-                            ) : (
-                                <span />
-                            )}
-                            <button type="button" className="btn-primary" onClick={closePreview}>
-                                إغلاق المعاينة
-                            </button>
-                        </div>
-                    </div>
-                </Modal>
-            )}
         </>
     );
 }
