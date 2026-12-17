@@ -99,7 +99,7 @@ function CancelDialog({ dossier, appointment, onClose, onDone }) {
             onDone(
                 pickup
                     ? 'تم إلغاء موعد الاستلام. وثيقتك ما زالت جاهزة، احجز موعدًا آخر متى شئت.'
-                    : 'تم إلغاء الموعد. يمكنك حجز موعد جديد متى شئت.'
+                    : 'تم إلغاء الموعد وحذف الملف. يمكنك حجز موعد جديد متى شئت.'
             );
         } catch (err) {
             setError(getErrorMessage(err));
@@ -118,7 +118,7 @@ function CancelDialog({ dossier, appointment, onClose, onDone }) {
                     <span dir="ltr">{appointment.start_time}</span>؟{' '}
                     {pickup
                         ? 'تبقى وثيقتك جاهزة لدى البلدية، وتستطيع حجز موعد استلام آخر.'
-                        : 'لا يمكن التراجع عن الإلغاء، لكن تستطيع حجز موعد جديد بعده.'}
+                        : 'سيُحذف ملف الطلب نهائيًا من قائمتك ولا يمكن التراجع، لكن تستطيع حجز موعد جديد بعده.'}
                 </p>
 
                 <div className="flex justify-end gap-2">
