@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import { reducedMotion } from '../utils/motion';
 import { useAuth } from '../context/useAuth';
 import { homePathFor } from '../utils/roles';
@@ -11,6 +13,18 @@ import InstallAppButton from '../components/InstallApp';
 import { formatDate } from '../utils/format';
 import { useDeferredEffect } from '../utils/hooks';
 import { ArrowLeft, CalendarCheck, CalendarDays, Clock, FileSearch, QrCode, ShieldCheck, UserPlus, Users } from 'lucide-react';
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+// خط التظليل تحت «بلا طابور وبلا انتظار»: يُرسم كاملًا افتراضيًا (تقليل الحركة)، والحركة تمسحه من اليمين
+const HIGHLIGHT_STYLE = {
+    backgroundImage: 'linear-gradient(rgb(16 185 129 / 0.28), rgb(16 185 129 / 0.28))',
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: '100% 88%',
+    backgroundSize: '100% 0.3em',
+    WebkitBoxDecorationBreak: 'clone',
+    boxDecorationBreak: 'clone',
+};
 
 const STEPS = [
     {
@@ -39,6 +53,7 @@ const FACTS = [
 export default function Home() {
     const { user } = useAuth();
     const heroRef = useRef(null);
+    const stepsRef = useRef(null);
     const [stats, setStats] = useState(null);
     const [statsFailed, setStatsFailed] = useState(false);
 
@@ -49,15 +64,61 @@ export default function Home() {
             .catch(() => setStatsFailed(true));
     }, []);
 
-    // دخول الهيرو مرة واحدة عند التحميل (لا حركة مرتبطة بالتمرير)
+    // دخول الهيرو مرة واحدة عند التحميل: العنوان والوصف يظهران كلمةً كلمة.
+    // التقسيم بالكلمات لا بالحروف: تقسيم العربية إلى حروف يكسر اتصالها.
     useLayoutEffect(() => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+        if (reducedMotion()) return undefined;
         const ctx = gsap.context(() => {
+            const title = SplitText.create('[data-split-title]', { type: 'words' });
+            const lead = SplitText.create('[data-split-lead]', { type: 'words' });
+
             const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, delay: 0.25 });
-            tl.from('[data-enter]', { y: 26, opacity: 0, duration: 0.8, stagger: 0.09, clearProps: 'transform,opacity' })
+            tl.from('[data-enter-badge]', { y: 18, opacity: 0, duration: 0.7, clearProps: 'transform,opacity' })
+                .from(title.words, {
+                    y: 26,
+                    opacity: 0,
+                    filter: 'blur(8px)',
+                    duration: 0.75,
+                    stagger: 0.07,
+                    clearProps: 'transform,opacity,filter',
+                }, 0.1)
+                .fromTo('[data-highlight]', { backgroundSize: '0% 0.3em' }, { backgroundSize: '100% 0.3em', duration: 0.9, ease: 'power2.inOut' }, '-=0.25')
+                .from(lead.words, { y: 10, opacity: 0, duration: 0.5, stagger: 0.025, clearProps: 'transform,opacity' }, 0.55)
+                .from('[data-enter-actions]', { y: 18, opacity: 0, duration: 0.7, clearProps: 'transform,opacity' }, '-=0.35')
                 .from('[data-enter-card]', { y: 34, opacity: 0, scale: 0.97, duration: 0.9, clearProps: 'transform,opacity' }, 0.35)
                 .from('[data-enter-fact]', { x: 18, opacity: 0, duration: 0.6, stagger: 0.1, clearProps: 'transform,opacity' }, 0.8);
         }, heroRef);
+        return () => ctx.revert();
+    }, []);
+
+    // «كيف يعمل دورك؟»: العنوان ثم نص كل خطوة يظهر كلمةً كلمة حين يصل إليه التمرير (مرة واحدة)
+    useLayoutEffect(() => {
+        const root = stepsRef.current;
+        if (!root || reducedMotion()) return undefined;
+        const ctx = gsap.context(() => {
+            const head = SplitText.create(root.querySelectorAll('[data-split-head]'), { type: 'words' });
+            gsap.from(head.words, {
+                y: 18,
+                opacity: 0,
+                duration: 0.6,
+                stagger: 0.05,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity',
+                scrollTrigger: { trigger: root, start: 'top 85%', once: true },
+            });
+
+            root.querySelectorAll('[data-step]').forEach((card, i) => {
+                const titleWords = SplitText.create(card.querySelector('h3'), { type: 'words' }).words;
+                const textWords = SplitText.create(card.querySelector('p'), { type: 'words' }).words;
+                gsap.timeline({
+                    defaults: { ease: 'power3.out', clearProps: 'transform,opacity' },
+                    delay: i * 0.12,
+                    scrollTrigger: { trigger: card, start: 'top 88%', once: true },
+                })
+                    .from(titleWords, { y: 14, opacity: 0, duration: 0.55, stagger: 0.06 })
+                    .from(textWords, { y: 8, opacity: 0, duration: 0.4, stagger: 0.018 }, '-=0.25');
+            });
+        }, root);
         return () => ctx.revert();
     }, []);
 
@@ -90,22 +151,24 @@ export default function Home() {
             {/* Hero */}
             <section ref={heroRef} className="grid items-center gap-8 md:grid-cols-[1.25fr_1fr]">
                 <div>
-                    <p data-enter className="mb-4 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1.5 text-sm font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                    <p data-enter data-enter-badge className="mb-4 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1.5 text-sm font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
                         <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                         المنصة الرقمية لحجز مواعيد الوثائق البيومترية
                     </p>
 
-                    <h1 data-enter className="mb-4 text-[clamp(1.75rem,5.6vw+0.7rem,3.1rem)] font-extrabold leading-tight text-slate-900 dark:text-white">
-                        احجز موعدك لاستخراج وثائقك
-                        <span className="block text-emerald-700 dark:text-emerald-400">بلا طابور وبلا انتظار</span>
+                    <h1 data-split-title className="mb-4 text-[clamp(1.75rem,5.6vw+0.7rem,3.1rem)] font-extrabold leading-tight text-slate-900 dark:text-white">
+                        احجز موعدك لاستخراج وثائقك{' '}
+                        <span className="block text-emerald-700 dark:text-emerald-400">
+                            <span data-highlight style={HIGHLIGHT_STYLE}>بلا طابور وبلا انتظار</span>
+                        </span>
                     </h1>
 
-                    <p data-enter className="mb-8 max-w-xl text-base leading-relaxed text-slate-700 sm:text-lg dark:text-slate-300">
+                    <p data-split-lead className="mb-8 max-w-xl text-base leading-relaxed text-slate-700 sm:text-lg dark:text-slate-300">
                         بطاقة التعريف وجواز السفر ورخصة السياقة: سجّل ملفك مسبقاً عبر الإنترنت، واحضر في الوقت
                         المحدد مع رمز QR.
                     </p>
 
-                    <div data-enter className="flex flex-wrap items-center gap-3">
+                    <div data-enter data-enter-actions className="flex flex-wrap items-center gap-3">
                         <Link to={user ? homePathFor(user.role) : '/register'} className="btn-primary group px-7 py-3.5 text-base">
                             <span>{user ? 'انتقل إلى فضائي' : 'ابدأ الحجز الآن'}</span>
                             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" aria-hidden="true" />
@@ -181,19 +244,19 @@ export default function Home() {
             </section>
 
             {/* Steps */}
-            <section aria-labelledby="steps-title" className="space-y-6">
+            <section ref={stepsRef} aria-labelledby="steps-title" className="space-y-6">
                 <div>
-                    <h2 id="steps-title" className="text-2xl font-bold text-slate-900 dark:text-white">
+                    <h2 id="steps-title" data-split-head className="text-2xl font-bold text-slate-900 dark:text-white">
                         كيف يعمل دورك؟
                     </h2>
-                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">ثلاث خطوات فقط لتوفير وقتك وجهدك</p>
+                    <p data-split-head className="mt-1 text-sm text-slate-600 dark:text-slate-400">ثلاث خطوات فقط لتوفير وقتك وجهدك</p>
                 </div>
 
                 <ol className="grid gap-4 md:grid-cols-3">
                     {STEPS.map((step, index) => {
                         const Icon = step.icon;
                         return (
-                            <li key={step.title} className="card !p-6">
+                            <li key={step.title} data-step className="card !p-6">
                                 <div className="mb-4 flex items-center justify-between">
                                     <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-700 text-white dark:bg-emerald-500 dark:text-emerald-950">
                                         <Icon className="h-6 w-6" aria-hidden="true" />
