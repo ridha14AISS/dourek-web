@@ -42,11 +42,8 @@ export default function Login() {
     return (
         <div className="mx-auto max-w-md">
             <div className="card">
-                <BrandLogo variant="card" />
-                <h1 className="mb-1 text-xl font-bold dark:text-white">مرحبًا بعودتك</h1>
-                <p className="mb-5 text-sm text-slate-500 dark:text-slate-400">
-                    المواطن يدخل برقم هاتفه، والعون والمدير بالبريد الإلكتروني.
-                </p>
+                <BrandLogo variant="card" className="justify-center" />
+                <h1 className="mb-5 text-center text-xl font-bold dark:text-white">مرحبًا بعودتك</h1>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {error && <div className="alert-error">{error}</div>}
