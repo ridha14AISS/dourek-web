@@ -126,11 +126,8 @@ export default function Register() {
     return (
         <div className="mx-auto max-w-md">
             <div className="card">
-                <BrandLogo variant="card" />
-                <h1 className="mb-1 text-xl font-bold dark:text-white">إنشاء حساب</h1>
-                <p className="mb-5 text-sm text-slate-500 dark:text-slate-400">
-                    أدخل بياناتك مرة واحدة، وتدخل بعدها إلى حسابك برقم هاتفك.
-                </p>
+                <BrandLogo variant="card" className="justify-center" />
+                <h1 className="mb-5 text-center text-xl font-bold dark:text-white">إنشاء حساب</h1>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {error && <div className="alert-error">{error}</div>}
