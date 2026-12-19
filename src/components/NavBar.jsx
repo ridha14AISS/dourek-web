@@ -131,20 +131,19 @@ export default function NavBar() {
         navigate('/');
     }
 
-    // العون والمدير لا يحتاجان صفحتي «الرئيسية» و«تتبع ملف» (موجّهتان للمواطن والزائر)
+    // «الرئيسية» للزائر فقط: بعد الدخول يصير «فضائي» هو البداية لكل الأدوار.
+    // «تتبع ملف» للمواطن المسجَّل وحده.
+    const links = user
+        ? [
+              ...(user.role === 'citizen' ? [{ to: '/track', label: 'تتبع ملف' }] : []),
+              { to: homePathFor(user.role), label: 'فضائي' },
+          ]
+        : [
+              { to: '/', label: 'الرئيسية', end: true },
+              { to: '/login', label: 'تسجيل الدخول' },
+          ];
+    const brandTo = user ? homePathFor(user.role) : '/';
     const staff = user?.role === 'agent' || user?.role === 'admin';
-    const links = [
-        ...(staff
-            ? []
-            : [
-                  { to: '/', label: 'الرئيسية', end: true },
-                  // تتبع الملف للمواطن المسجَّل فقط
-                  ...(user ? [{ to: '/track', label: 'تتبع ملف' }] : []),
-              ]),
-        user
-            ? { to: homePathFor(user.role), label: 'فضائي' }
-            : { to: '/login', label: 'تسجيل الدخول' },
-    ];
 
     return (
         <>
@@ -153,7 +152,7 @@ export default function NavBar() {
                     className="nav-pill mx-auto flex max-w-5xl items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr]"
                     data-nav-enter
                 >
-                    <Link to="/" className="flex min-h-10 shrink-0 items-center rounded-full" aria-label="دورك — الصفحة الرئيسية">
+                    <Link to={brandTo} className="flex min-h-10 shrink-0 items-center rounded-full" aria-label={user ? 'دورك — فضائي' : 'دورك — الصفحة الرئيسية'}>
                         <BrandLogo variant="header" />
                     </Link>
 

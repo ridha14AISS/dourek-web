@@ -1,6 +1,8 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
+import { useAuth } from './context/useAuth';
+import { homePathFor } from './utils/roles';
 import Home from './pages/Home';
 import Track from './pages/Track';
 import Login from './pages/Login';
@@ -12,11 +14,18 @@ import AgentDashboard from './pages/agent/Dashboard';
 import AdminDashboard from './pages/admin/Dashboard';
 import AdminActivity from './pages/admin/Activity';
 
+function HomeRoute() {
+  const { user } = useAuth();
+
+  return user ? <Navigate to={homePathFor(user.role)} replace /> : <Home />;
+}
+
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<Home />} />
+        {/* الصفحة الرئيسية للزائر فقط؛ المستخدم المسجَّل يُحوَّل إلى فضائه */}
+        <Route path="/" element={<HomeRoute />} />
         {/* تتبع الملف للمواطن المسجَّل فقط؛ الزائر يُحوَّل إلى تسجيل الدخول */}
         <Route
           path="/track"
