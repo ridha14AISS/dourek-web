@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { reducedMotion } from '../utils/motion';
+import { usePopover } from '../utils/popover';
 
 const WEEKDAYS = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 const pad = (n) => String(n).padStart(2, '0');
@@ -45,17 +46,20 @@ export default function DatePicker({
     const gridRef = useRef(null);
     const btnRef = useRef(null);
     const todayIso = toIso(new Date());
+    // التقويم يُفتح فوق الحقل إن لم يتسع تحته، ولا يتجاوز حافتي الشاشة على الهاتف
+    const pos = usePopover(wrapRef, panelRef, open, { preferred: 360, scrollIntoView: true });
 
     useLayoutEffect(() => {
         if (!open || !panelRef.current || reducedMotion()) return undefined;
+        const up = panelRef.current.classList.contains('bottom-full'); // التقويم فوق الحقل
         const ctx = gsap.context(() => {
             gsap.from(panelRef.current, {
                 opacity: 0,
-                y: -8,
+                y: up ? 8 : -8,
                 scale: 0.97,
                 duration: 0.25,
                 ease: 'power3.out',
-                transformOrigin: 'top center',
+                transformOrigin: up ? 'bottom center' : 'top center',
             });
             gsap.from('[data-day]', {
                 opacity: 0,
@@ -170,7 +174,10 @@ export default function DatePicker({
                     ref={panelRef}
                     role="dialog"
                     aria-label="اختيار يوم"
-                    className="absolute right-0 top-full z-30 mt-2 w-[19.5rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl dark:border-white/12 dark:bg-[#16251f]"
+                    style={{ maxHeight: pos.maxHeight }}
+                    className={`absolute z-30 w-[19.5rem] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-3 shadow-xl dark:border-white/12 dark:bg-[#16251f] ${
+                        pos.side === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
+                    } ${pos.align === 'left' ? 'left-0' : 'right-0'}`}
                 >
                     <div className="mb-2 flex items-center justify-between">
                         <button

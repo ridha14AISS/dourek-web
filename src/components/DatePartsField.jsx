@@ -63,7 +63,8 @@ export default function DatePartsField({ id, value, onChange }) {
 
     return (
         <div>
-            <div role="group" className="grid grid-cols-[4.5rem_minmax(0,1fr)_5.5rem] gap-2 sm:grid-cols-[5rem_minmax(0,1fr)_6rem]">
+            {/* اليوم والشهر والسنة في سطر؛ وفي مساحة ضيقة (هاتف أو نافذة منبثقة) تنزل السنة إلى سطر ثانٍ بدل أن يضيق الشهر */}
+            <div role="group" className="flex flex-wrap gap-2">
                 <input
                     id={id}
                     inputMode="numeric"
@@ -73,11 +74,12 @@ export default function DatePartsField({ id, value, onChange }) {
                     placeholder="يوم"
                     aria-label="يوم الميلاد"
                     aria-invalid={nonexistent || undefined}
-                    className="input px-2 text-center"
+                    className="input flex-[0_0_4.5rem] px-2 text-center sm:flex-[0_0_5rem]"
                     value={parts.d}
                     onChange={(e) => update({ ...parts, d: onlyDigits(e.target.value).slice(0, 2) })}
                 />
 
+                <div className="min-w-[7.5rem] flex-[1_1_7.5rem]">
                 <ComboBox
                     id={`${id}-month`}
                     strict
@@ -88,6 +90,7 @@ export default function DatePartsField({ id, value, onChange }) {
                     placeholder="اكتب الشهر أو رقمه"
                     panelTitle="شهر الميلاد"
                 />
+                </div>
 
                 <input
                     inputMode="numeric"
@@ -97,7 +100,7 @@ export default function DatePartsField({ id, value, onChange }) {
                     placeholder="السنة"
                     aria-label="سنة الميلاد"
                     aria-invalid={nonexistent || undefined}
-                    className="input px-2 text-center"
+                    className="input flex-[0_0_5.5rem] px-2 text-center sm:flex-[0_0_6rem]"
                     value={parts.y}
                     onChange={(e) => update({ ...parts, y: onlyDigits(e.target.value).slice(0, 4) })}
                 />

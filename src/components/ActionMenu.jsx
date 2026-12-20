@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { usePopover } from '../utils/popover';
 import { gsap } from 'gsap';
 import { MoreHorizontal } from 'lucide-react';
 import { reducedMotion } from '../utils/motion';
@@ -12,17 +13,20 @@ export default function ActionMenu({ items, label = 'إجراءات أخرى' })
     const wrapRef = useRef(null);
     const panelRef = useRef(null);
     const btnRef = useRef(null);
+    // تُفتح القائمة فوق الزر إن لم تتسع تحته (أسفل الشاشة على الهاتف)
+    const pos = usePopover(wrapRef, panelRef, open, { preferred: 280 });
 
     useLayoutEffect(() => {
         if (!open || !panelRef.current || reducedMotion()) return undefined;
+        const up = panelRef.current.classList.contains('bottom-full'); // القائمة فوق الزر
         const ctx = gsap.context(() => {
             gsap.from(panelRef.current, {
                 opacity: 0,
-                y: -6,
+                y: up ? 6 : -6,
                 scale: 0.97,
                 duration: 0.22,
                 ease: 'power3.out',
-                transformOrigin: 'top left',
+                transformOrigin: up ? 'bottom left' : 'top left',
             });
             gsap.from('[data-item]', {
                 opacity: 0,
@@ -76,7 +80,10 @@ export default function ActionMenu({ items, label = 'إجراءات أخرى' })
                     ref={panelRef}
                     role="group"
                     aria-label={label}
-                    className="absolute left-0 top-full z-30 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/12 dark:bg-[#16251f]"
+                    style={{ maxHeight: pos.maxHeight }}
+                    className={`absolute left-0 z-30 w-56 overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/12 dark:bg-[#16251f] ${
+                        pos.side === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
+                    }`}
                 >
                     {visible.map((item) => {
                         const Icon = item.icon;

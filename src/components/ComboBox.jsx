@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { gsap } from 'gsap';
 import { Check, ChevronDown } from 'lucide-react';
 import { reducedMotion } from '../utils/motion';
+import { usePopover } from '../utils/popover';
 
 /**
  * حقل نصي مع لوحة اقتراحات مخصّصة (بديل عن datalist الأصلية).
@@ -56,6 +57,8 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
     const panelRef = useRef(null);
     const chevRef = useRef(null);
     const listId = `${id}-listbox`;
+    // على الهاتف: تُفتح القائمة فوق الحقل إن لم تتسع تحته، وبارتفاع يناسب الشاشة (ولوحة المفاتيح)
+    const pos = usePopover(wrapRef, panelRef, open, { preferred: 320, scrollIntoView: true });
 
     const isSelected = (o) => (strict ? String(o.value) === String(value) : o.value === value);
 
@@ -101,14 +104,15 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
         if (open) {
             if (still) return undefined;
             const ctx = gsap.context(() => {
+                const up = panel.classList.contains('bottom-full'); // اللوحة فوق الحقل
                 gsap.fromTo(
                     panel,
-                    { opacity: 0, y: -10, scale: 0.97, transformOrigin: 'top center' },
+                    { opacity: 0, y: up ? 10 : -10, scale: 0.97, transformOrigin: up ? 'bottom center' : 'top center' },
                     { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: 'power3.out' },
                 );
                 gsap.from('[data-option]', {
                     opacity: 0,
-                    y: -8,
+                    y: up ? 8 : -8,
                     duration: 0.3,
                     ease: 'power3.out',
                     stagger: 0.045,
@@ -258,13 +262,20 @@ export default function ComboBox({ id, value, onChange, options, maxLength, plac
             {mounted && (
                 <div
                     ref={panelRef}
-                    className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/12 dark:bg-[#131f1a]"
+                    className={`absolute z-30 w-max min-w-full max-w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/12 dark:bg-[#131f1a] ${
+                        pos.side === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
+                    } ${pos.align === 'left' ? 'left-0' : 'right-0'}`}
                 >
                     {panelTitle && (
                         <div className="px-3 pt-1.5 pb-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{panelTitle}</div>
                     )}
 
-                    <ul id={listId} role="listbox" className="max-h-72 overflow-y-auto">
+                    <ul
+                        id={listId}
+                        role="listbox"
+                        className="overflow-y-auto overscroll-contain"
+                        style={{ maxHeight: pos.maxHeight - (panelTitle ? 40 : 14) }}
+                    >
                         {shown.length === 0 && (
                             <li className="px-3 py-3 text-sm text-slate-600 dark:text-slate-400">
                                 {strict ? 'لا نتيجة مطابقة لما كتبته.' : 'لا اقتراح مطابق، سيُستعمل ما كتبته.'}

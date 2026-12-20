@@ -89,7 +89,7 @@ export default function Modal({ title, onClose, size = 'md', children }) {
     return createPortal(
         <div
             ref={overlayRef}
-            className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/70 p-4 sm:items-center"
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/70 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-4"
             onClick={() => closeRef.current()}
         >
             <div
@@ -98,7 +98,7 @@ export default function Modal({ title, onClose, size = 'md', children }) {
                 aria-modal="true"
                 tabIndex={-1}
                 aria-label={title}
-                className={`max-h-[90vh] w-full ${SIZES[size] || SIZES.md} overflow-y-auto rounded-2xl outline-none border border-slate-200 bg-white p-6 shadow-xl dark:border-white/10 dark:bg-[#131f1a] dark:text-slate-100`}
+                className={`max-h-[90vh] max-h-[90dvh] w-full ${SIZES[size] || SIZES.md} overflow-y-auto overscroll-contain rounded-2xl outline-none border border-slate-200 bg-white p-5 shadow-xl sm:p-6 dark:border-white/10 dark:bg-[#131f1a] dark:text-slate-100`}
                 onClick={(e) => e.stopPropagation()}
             >
                 <h2 className="mb-4 text-lg font-bold text-slate-800 dark:text-white">{title}</h2>
