@@ -7,7 +7,7 @@ import StatusBadge from '../../components/StatusBadge';
 import StatusTimeline from '../../components/StatusTimeline';
 import { BirthDataEditor, BirthSummary } from '../../components/BirthData';
 import { ResidenceEditor, ResidenceSummary } from '../../components/ResidenceFields';
-import { IdCard, Phone } from 'lucide-react';
+import { AlertTriangle, IdCard, Phone } from 'lucide-react';
 import ActionMenu from '../../components/ActionMenu';
 import { SkeletonCards } from '../../components/Skeleton';
 import { CalendarCheck, CalendarClock, Download, Maximize2, PackageCheck, Trash2, XCircle } from 'lucide-react';
@@ -22,12 +22,22 @@ import { downloadFile } from '../../utils/download';
 import { useDeferredEffect } from '../../utils/hooks';
 
 
-const HOURS_LIMIT = 24;
+/** إلغاء موعد إيداع قبل أقل من هذه المدة من وقته يُسجَّل إنذارًا (والخادم هو الحَكَم) */
+const LATE_CANCEL_HOURS = 24;
 
-/** RG07: يبقى الإلغاء والتأجيل متاحين ما دام الموعد بعد 24 ساعة أو أكثر (والخادم هو الحَكَم) */
+function startOf(appointment) {
+    return new Date(`${appointment.date}T${appointment.start_time}:00`);
+}
+
+/** RG07: الإلغاء والتأجيل متاحان في أي وقت ما دام الموعد لم يبدأ */
 function canModify(appointment) {
-    const start = new Date(`${appointment.date}T${appointment.start_time}:00`);
-    return start.getTime() - Date.now() >= HOURS_LIMIT * 60 * 60 * 1000;
+    return startOf(appointment).getTime() > Date.now();
+}
+
+/** إلغاء متأخر = إنذار (موعد إيداع فقط؛ موعد الاستلام بلا إنذار) */
+function isLateCancel(appointment) {
+    return appointment?.kind?.value !== 'pickup'
+        && startOf(appointment).getTime() - Date.now() < LATE_CANCEL_HOURS * 60 * 60 * 1000;
 }
 
 /** موعد الإيداع القادم: الملف «قيد الانتظار» وموعده محجوز */
@@ -86,22 +96,28 @@ function DeleteDialog({ dossier, onClose, onDone }) {
 
 /* ---------- نافذة الإلغاء ---------- */
 
-function CancelDialog({ dossier, appointment, onClose, onDone }) {
+function CancelDialog({ dossier, appointment, warnings, onClose, onDone }) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const pickup = isPickup(appointment);
+    const late = isLateCancel(appointment);
 
     async function confirm() {
         setBusy(true);
         setError('');
 
         try {
-            await api.post(`/citizen/appointments/${appointment.id}/cancel`);
-            onDone(
-                pickup
-                    ? 'تم إلغاء موعد الاستلام. وثيقتك ما زالت جاهزة، احجز موعدًا آخر متى شئت.'
-                    : 'تم إلغاء الموعد وحذف الملف. يمكنك حجز موعد جديد متى شئت.'
-            );
+            const { data } = await api.post(`/citizen/appointments/${appointment.id}/cancel`);
+            const warning = data.warning;
+            let message = pickup
+                ? 'تم إلغاء موعد الاستلام. وثيقتك ما زالت جاهزة، احجز موعدًا آخر متى شئت.'
+                : 'تم إلغاء الموعد وحذف الملف. يمكنك حجز موعد جديد متى شئت.';
+            if (warning) {
+                message = warning.blocked_until
+                    ? `تم إلغاء الموعد وحذف الملف. سُجّل عليك إنذار (${warning.count} من ${warning.max})، والحجز معلّق حتى ${formatDate(warning.blocked_until)}.`
+                    : `تم إلغاء الموعد وحذف الملف. سُجّل عليك إنذار (${warning.count} من ${warning.max}) لأن الإلغاء جاء قبل أقل من 24 ساعة من الموعد.`;
+            }
+            onDone(message, Boolean(warning));
         } catch (err) {
             setError(getErrorMessage(err));
             setBusy(false);
@@ -122,6 +138,16 @@ function CancelDialog({ dossier, appointment, onClose, onDone }) {
                         : 'سيُحذف ملف الطلب نهائيًا من قائمتك ولا يمكن التراجع، لكن تستطيع حجز موعد جديد بعده.'}
                 </p>
 
+                {late && (
+                    <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+                        <strong>تنبيه: </strong>
+                        موعدك بعد أقل من 24 ساعة، فإلغاؤه الآن يُسجَّل عليك <strong>إنذارًا</strong>
+                        {warnings ? ` (سيصبح لديك ${warnings.count + 1} من ${warnings.max})` : ''}.
+                        {warnings ? ` ${warnings.max} إنذارات (مع حالات الغياب) خلال ${warnings.window_months} أشهر تمنع الحجز ${warnings.block_days} يومًا.` : ''}
+                        {' '}يمكنك بدلًا من ذلك تأجيل الموعد بلا إنذار.
+                    </div>
+                )}
+
                 <div className="flex justify-end gap-2">
                     <button type="button" className="btn-secondary" onClick={onClose} disabled={busy}>
                         تراجع
@@ -137,6 +163,34 @@ function CancelDialog({ dossier, appointment, onClose, onDone }) {
                 </div>
             </div>
         </Modal>
+    );
+}
+
+/** إنذارات المواطن خلال المدة (غياب غير معذور + إلغاء متأخر) وتعليق الحجز إن وُجد */
+function WarningsBanner({ user }) {
+    const w = user.warnings;
+    const blocked = user.booking_blocked_until;
+    if (!w || (w.count === 0 && !blocked)) return null;
+
+    return (
+        <div
+            role="status"
+            className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${blocked
+                ? 'border-red-300 bg-red-50 text-red-900 dark:bg-red-500/10 dark:text-red-200'
+                : 'border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200'}`}
+        >
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+            <div>
+                <div className="font-bold">
+                    لديك {w.count} {w.count === 1 ? 'إنذار' : 'إنذارات'} من {w.max} خلال آخر {w.window_months} أشهر
+                </div>
+                <div className="mt-0.5">
+                    {blocked
+                        ? `الحجز معلّق حتى ${formatDate(blocked)}. يمكنك دائمًا حجز موعد لاستلام وثيقة جاهزة.`
+                        : `الإنذار يُسجَّل عند الغياب عن موعد إيداع أو إلغائه قبل أقل من 24 ساعة. ${w.max} إنذارات تعلّق الحجز ${w.block_days} يومًا؛ ألغِ مبكرًا أو أجّل بدل الإلغاء.`}
+                </div>
+            </div>
+        </div>
     );
 }
 
@@ -354,7 +408,7 @@ function DossierCard({ dossier, onCancel, onReschedule, onReceipt, receiptBusy, 
             icon: CalendarClock,
             onClick: () => onReschedule(active),
             disabled: !modifiable,
-            hint: 'متاح حتى 24 ساعة قبل الموعد',
+            hint: modifiable ? undefined : 'بدأ الموعد أو فات وقته',
         },
         active && {
             label: nextPickup ? 'إلغاء موعد الاستلام' : 'إلغاء الموعد',
@@ -362,7 +416,11 @@ function DossierCard({ dossier, onCancel, onReschedule, onReceipt, receiptBusy, 
             onClick: () => onCancel(active),
             danger: true,
             disabled: !modifiable,
-            hint: 'متاح حتى 24 ساعة قبل الموعد',
+            hint: !modifiable
+                ? 'بدأ الموعد أو فات وقته'
+                : isLateCancel(active)
+                    ? 'إلغاء متأخر: يُسجَّل إنذار'
+                    : undefined,
         },
         isDeletable(dossier) && { label: 'حذف الملف نهائيًا', icon: Trash2, onClick: onDelete, danger: true },
     ];
@@ -621,13 +679,14 @@ function ProfileCard({ user, onUpdated }) {
 }
 
 export default function Dashboard() {
-    const { user, updateUser } = useAuth();
+    const { user, updateUser, refreshUser } = useAuth();
     const gridRef = useRef(null);
     const [dossiers, setDossiers] = useState([]);
     const [loading, setLoading] = useState(true);
     useStagger(gridRef, ':scope > *', [loading], { y: 24, stagger: 0.09 });
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
+    const [noticeWarn, setNoticeWarn] = useState(false);
     const [qrLarge, setQrLarge] = useState(null); // { dossier, appointment }
     const [action, setAction] = useState(null); // { type: 'cancel' | 'reschedule' | 'pickup' | 'delete', dossier, appointment? }
     const [receiptBusyId, setReceiptBusyId] = useState(null);
@@ -647,10 +706,12 @@ export default function Dashboard() {
 
     useDeferredEffect(load, [load]);
 
-    function handleDone(message) {
+    function handleDone(message, warned = false) {
         setAction(null);
         setNotice(message);
+        setNoticeWarn(warned);
         load();
+        if (warned) refreshUser().catch(() => {}); // عدد الإنذارات وتاريخ تعليق الحجز
     }
 
     async function handleReceipt(dossier, appointment) {
@@ -686,10 +747,17 @@ export default function Dashboard() {
             </div>
 
             {notice && (
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                <div
+                    role="status"
+                    className={noticeWarn
+                        ? 'rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200'
+                        : 'rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800'}
+                >
                     {notice}
                 </div>
             )}
+
+            <WarningsBanner user={user} />
 
             {error && <div className="alert-error">{error}</div>}
             {receiptError && <div className="alert-error">{receiptError}</div>}
@@ -744,7 +812,7 @@ export default function Dashboard() {
             )}
 
             {action?.type === 'cancel' && (
-                <CancelDialog dossier={action.dossier} appointment={action.appointment} onClose={closeAction} onDone={handleDone} />
+                <CancelDialog dossier={action.dossier} appointment={action.appointment} warnings={user.warnings} onClose={closeAction} onDone={handleDone} />
             )}
             {action?.type === 'reschedule' && (
                 <RescheduleDialog dossier={action.dossier} appointment={action.appointment} onClose={closeAction} onDone={handleDone} />

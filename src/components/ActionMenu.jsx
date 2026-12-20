@@ -5,7 +5,7 @@ import { reducedMotion } from '../utils/motion';
 
 /**
  * قائمة «⋯» للإجراءات الثانوية.
- * items: [{ label, onClick, danger?, disabled?, hint?, icon? }]
+ * items: [{ label, onClick, danger?, disabled?, hint?, icon? }]  (hint: سطر توضيحي تحت العنصر، يظهر إن وُجد)
  */
 export default function ActionMenu({ items, label = 'إجراءات أخرى' }) {
     const [open, setOpen] = useState(false);
@@ -99,8 +99,8 @@ export default function ActionMenu({ items, label = 'إجراءات أخرى' })
                                 {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
                                 <span className="min-w-0 flex-1">
                                     {item.label}
-                                    {item.disabled && item.hint && (
-                                        <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
+                                    {item.hint && (
+                                        <span className={`block text-xs font-normal ${item.danger && !item.disabled ? 'text-amber-700 dark:text-amber-300' : 'text-slate-500 dark:text-slate-400'}`}>
                                             {item.hint}
                                         </span>
                                     )}

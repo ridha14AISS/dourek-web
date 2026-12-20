@@ -458,7 +458,7 @@ function Success({ result }) {
                         <RequiredDocuments items={result.dossier.required_documents} compact />
                     </div>
                     <p className="text-xs leading-relaxed text-amber-800 dark:text-amber-300">
-                        قدّم رمز QR للعون عند الشباك (المسه لتكبيره). الإلغاء والتأجيل متاحان حتى 24 ساعة قبل الموعد.
+                        قدّم رمز QR للعون عند الشباك (المسه لتكبيره). يمكنك الإلغاء أو التأجيل في أي وقت قبل الموعد، لكن الإلغاء قبل أقل من 24 ساعة يُسجَّل إنذارًا.
                     </p>
                     {pdfError && <div className="alert-error">{pdfError}</div>}
                 </div>

@@ -117,7 +117,7 @@ function Skeleton() {
 
 export default function NotificationBell() {
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { user, refreshUser } = useAuth();
     // المواطن والعون لكل منهما مسار إشعارات ووجهة خاصة
     const base = user?.role === 'citizen' ? '/citizen' : '/agent';
     const wrapperRef = useRef(null);
@@ -263,8 +263,15 @@ export default function NotificationBell() {
         const url = item.data?.cancel_url;
         if (!url) return;
 
+        // التذكير يصل قبل الموعد بـ 24 ساعة أو أقل: إلغاء موعد إيداع من هنا يُسجَّل إنذارًا
+        const ok = window.confirm(
+            'إلغاء الموعد الآن يأتي قبل أقل من 24 ساعة من وقته، فيُسجَّل عليك إنذار (إن كان موعد إيداع) ويُحذف الملف.\n\nيمكنك بدلًا من ذلك تأجيله من «فضائي» بلا إنذار.\n\nهل تريد الإلغاء؟'
+        );
+        if (!ok) return;
+
         try {
             await api.post(url);
+            refreshUser?.().catch(() => {});
             await api.post(`${base}/notifications/${item.id}/read`).catch(() => {});
             await load();
             setOpen(false);
