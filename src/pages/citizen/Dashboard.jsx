@@ -15,6 +15,7 @@ import Modal from '../../components/Modal';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import SlotPicker from '../../components/SlotPicker';
 import RequiredDocuments from '../../components/RequiredDocuments';
+import PushCard from '../../components/PushCard';
 import { formatDate, onlyDigits } from '../../utils/format';
 import { useStagger } from '../../utils/motion';
 import { downloadFile } from '../../utils/download';
@@ -694,6 +695,7 @@ export default function Dashboard() {
             {receiptError && <div className="alert-error">{receiptError}</div>}
 
             <ProfileCard user={user} onUpdated={updateUser} />
+            <PushCard />
             {loading && <SkeletonCards count={2} />}
 
             {!loading && !error && dossiers.length === 0 && (

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { currentSubscription } from '../utils/push';
 import api from '../services/api';
 import { AuthContext } from './useAuth';
 
@@ -57,11 +58,14 @@ export function AuthProvider({ children }) {
     }, []);
 
     const logout = useCallback(async () => {
+        // هذا الجهاز يتوقف عن استقبال إشعارات الحساب (قد يدخل منه شخص آخر بعد الخروج)
+        const subscription = await currentSubscription().catch(() => null);
         try {
-            await api.post('/logout');
+            await api.post('/logout', subscription ? { push_endpoint: subscription.endpoint } : {});
         } catch {
             // حتى لو فشل الطلب نُنهي الجلسة محليًا
         }
+        await subscription?.unsubscribe().catch(() => {});
         clearSession();
         setUser(null);
     }, []);
