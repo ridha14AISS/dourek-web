@@ -592,7 +592,7 @@ export default function NotificationBell() {
                                                         onClick={() => removeItem(item)}
                                                         aria-label="حذف الإشعار"
                                                         title="حذف الإشعار"
-                                                        className="absolute bottom-2 left-3 flex h-7 w-7 items-center justify-center rounded-full text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                                                        className="absolute bottom-2 left-3 hidden h-7 w-7 items-center justify-center rounded-full text-slate-500 transition hover:bg-red-50 hover:text-red-600 sm:flex"
                                                     >
                                                         <Svg className="h-4 w-4">
                                                             <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v5m4-5v5" />
