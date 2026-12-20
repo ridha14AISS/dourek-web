@@ -18,10 +18,110 @@ const TONES = {
 function toneOf(type) {
     const t = String(type || '').toLowerCase();
 
-    if (/absent|missed|correction|غياب|غائب/.test(t)) return 'amber';
+    if (/warning|absent|missed|correction|إنذار|غياب|غائب/.test(t)) return 'amber';
     if (/cancel|clos|reject|ألغ|رفض/.test(t)) return 'red';
     if (/ready|success|confirm|book|approved|جاهز|تأكيد/.test(t)) return 'emerald';
     return 'sky';
+}
+
+/**
+ * سطر إشعار يُحذف بسحبه يمينًا أو يسارًا، على أبعاد الهاتف فقط (أقل من 640px)؛ على الشاشات الأكبر
+ * يبقى الحذف بزر سلة المهملات. خلف السطر شريط أحمر بأيقونة الحذف يظهر أثناء السحب.
+ * سحب أقل من ثلث العرض يعيده مكانه؛ والسحب العمودي يبقى تمريرًا للقائمة (touch-action: pan-y).
+ * بعد السحب يُلغى النقر حتى لا يفتح الإشعار بالخطأ.
+ */
+function SwipeToDelete({ onDelete, children }) {
+    const rowRef = useRef(null);
+    const start = useRef(null);
+    const swiped = useRef(false);
+    const [dx, setDx] = useState(0);
+    const [dragging, setDragging] = useState(false);
+    const [gone, setGone] = useState(false);
+
+    function onPointerDown(e) {
+        if (!window.matchMedia('(max-width: 639px)').matches) return; // السحب للحذف على الهاتف فقط
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        start.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+        swiped.current = false;
+    }
+
+    function onPointerMove(e) {
+        const s = start.current;
+        if (!s || s.id !== e.pointerId) return;
+        const mx = e.clientX - s.x;
+        const my = e.clientY - s.y;
+
+        if (!dragging) {
+            if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+            if (Math.abs(my) > Math.abs(mx)) {
+                start.current = null; // حركة عمودية: تمرير القائمة
+                return;
+            }
+            setDragging(true);
+            swiped.current = true;
+            rowRef.current?.setPointerCapture?.(e.pointerId);
+        }
+        setDx(mx);
+    }
+
+    function onPointerEnd() {
+        if (!start.current && !dragging) return;
+        start.current = null;
+        if (!dragging) return;
+        setDragging(false);
+
+        const width = rowRef.current?.offsetWidth || 320;
+        if (Math.abs(dx) > Math.max(80, width * 0.33)) {
+            setGone(true);
+            setDx(Math.sign(dx) * (width + 40));
+            setTimeout(onDelete, 220); // بعد انزلاق السطر خارج اللوحة
+        } else {
+            setDx(0);
+        }
+    }
+
+    const progress = Math.min(1, Math.abs(dx) / 120);
+
+    return (
+        <div className="relative overflow-hidden">
+            {/* الخلفية الحمراء تظهر من جهة السحب */}
+            <div
+                aria-hidden="true"
+                className={`absolute inset-0 flex items-center bg-red-600 px-5 text-white ${dx > 0 ? 'justify-start' : 'justify-end'}`}
+                style={{ opacity: dx === 0 ? 0 : 0.35 + progress * 0.65 }}
+            >
+                <span className="flex items-center gap-1.5 text-sm font-bold">
+                    <Svg className="h-5 w-5">
+                        <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v5m4-5v5" />
+                    </Svg>
+                    حذف
+                </span>
+            </div>
+
+            <div
+                ref={rowRef}
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerEnd}
+                onPointerCancel={onPointerEnd}
+                onClickCapture={(e) => {
+                    if (swiped.current) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        swiped.current = false;
+                    }
+                }}
+                className="relative bg-white select-none [touch-action:pan-y] dark:bg-[#131f1a]"
+                style={{
+                    transform: `translateX(${dx}px)`,
+                    transition: dragging ? 'none' : 'transform 0.22s ease-out, opacity 0.22s ease-out',
+                    opacity: gone ? 0 : 1,
+                }}
+            >
+                {children}
+            </div>
+        </div>
+    );
 }
 
 function friendlyError(err) {
@@ -127,6 +227,8 @@ export default function NotificationBell() {
     const [open, setOpen] = useState(false);
     const [tab, setTab] = useState('all');
     const [items, setItems] = useState([]);
+    // إشعارات حُذفت من الواجهة وطلب حذفها ما زال جاريًا: لا تُعيدها قائمة وصلت في الأثناء
+    const [deleting] = useState(() => new Set()); // مجموعة ثابتة طوال عمر المكوّن
     const [unread, setUnread] = useState(0);
     const [total, setTotal] = useState(0);
     const [loading, setLoading] = useState(true);
@@ -136,16 +238,18 @@ export default function NotificationBell() {
     const load = useCallback(async () => {
         try {
             const { data } = await api.get(`${base}/notifications`);
-            setItems(data.data);
-            setUnread(data.unread_count);
-            setTotal(data.meta.total);
+            const pending = deleting;
+            const stale = data.data.filter((n) => pending.has(n.id));
+            setItems(stale.length ? data.data.filter((n) => !pending.has(n.id)) : data.data);
+            setUnread(Math.max(0, data.unread_count - stale.filter((n) => !n.is_read).length));
+            setTotal(Math.max(0, data.meta.total - stale.length));
             setError('');
         } catch (err) {
             setError(friendlyError(err));
         } finally {
             setLoading(false);
         }
-    }, [base]);
+    }, [base, deleting]);
 
     useOnSync(load); // إشعار وصل أو قُرئ على جهاز آخر
 
@@ -302,11 +406,16 @@ export default function NotificationBell() {
             setUnread((current) => Math.max(0, current - 1));
         }
 
+        deleting.add(item.id);
         try {
             await api.delete(`${base}/notifications/${item.id}`);
         } catch {
+            deleting.delete(item.id);
             load();
+            return;
         }
+        // قائمة كانت في الطريق قبل الحذف قد تصل بعده بقليل
+        setTimeout(() => deleting.delete(item.id), 15000);
     }
 
     async function removeRead() {
@@ -425,6 +534,7 @@ export default function NotificationBell() {
 
                                             return (
                                                 <li key={item.id} className="relative border-b border-slate-100 last:border-b-0">
+                                                    <SwipeToDelete onDelete={() => removeItem(item)}>
                                                     <button
                                                         type="button"
                                                         onClick={() => handleItemClick(item)}
@@ -488,12 +598,19 @@ export default function NotificationBell() {
                                                             <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v5m4-5v5" />
                                                         </Svg>
                                                     </button>
+                                                    </SwipeToDelete>
                                                 </li>
                                             );
                                         })}
                                     </ul>
                                 </section>
                             ))}
+
+                        {!loading && !error && items.length > 0 && (
+                            <p className="border-t border-slate-100 px-3 pt-2 text-center text-[11px] text-slate-400 sm:hidden">
+                                اسحب الإشعار يمينًا أو يسارًا لحذفه.
+                            </p>
+                        )}
 
                         {!loading && !error && total > items.length && (
                             <p className="border-t border-slate-100 p-3 text-center text-xs text-slate-500">

@@ -113,11 +113,7 @@ function CancelDialog({ dossier, appointment, warnings, onClose, onDone }) {
             let message = pickup
                 ? 'تم إلغاء موعد الاستلام. وثيقتك ما زالت جاهزة، احجز موعدًا آخر متى شئت.'
                 : 'تم إلغاء الموعد وحذف الملف. يمكنك حجز موعد جديد متى شئت.';
-            if (warning) {
-                message = warning.blocked_until
-                    ? `تم إلغاء الموعد وحذف الملف. سُجّل عليك إنذار (${warning.count} من ${warning.max})، والحجز معلّق حتى ${formatDate(warning.blocked_until)}.`
-                    : `تم إلغاء الموعد وحذف الملف. سُجّل عليك إنذار (${warning.count} من ${warning.max}) لأن الإلغاء جاء قبل أقل من 24 ساعة من الموعد.`;
-            }
+            // الإنذار (إن سُجّل) يصل إشعارًا في الجرس؛ هنا رسالة الإلغاء فقط
             onDone(message, Boolean(warning));
         } catch (err) {
             setError(getErrorMessage(err));
@@ -171,24 +167,18 @@ function CancelDialog({ dossier, appointment, warnings, onClose, onDone }) {
 function WarningsBanner({ user }) {
     const w = user.warnings;
     const blocked = user.booking_blocked_until;
-    if (!w || (w.count === 0 && !blocked)) return null;
+    // الإنذارات تصل إشعارات في الجرس؛ الشريط يظهر فقط حين يُعلَّق الحجز فعلًا
+    if (!w || !blocked) return null;
 
     return (
-        <div
-            role="status"
-            className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${blocked
-                ? 'border-red-300 bg-red-50 text-red-900 dark:bg-red-500/10 dark:text-red-200'
-                : 'border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200'}`}
-        >
+        <div role="status" className="flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 dark:bg-red-500/10 dark:text-red-200">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <div>
                 <div className="font-bold">
                     لديك {w.count} {w.count === 1 ? 'إنذار' : 'إنذارات'} من {w.max} خلال آخر {w.window_months} أشهر
                 </div>
                 <div className="mt-0.5">
-                    {blocked
-                        ? `الحجز معلّق حتى ${formatDate(blocked)}. يمكنك دائمًا حجز موعد لاستلام وثيقة جاهزة.`
-                        : `الإنذار يُسجَّل عند الغياب عن موعد إيداع أو إلغائه قبل أقل من 24 ساعة. ${w.max} إنذارات تعلّق الحجز ${w.block_days} يومًا؛ ألغِ مبكرًا أو أجّل بدل الإلغاء.`}
+                    الحجز معلّق حتى {formatDate(blocked)}. يمكنك دائمًا حجز موعد لاستلام وثيقة جاهزة.
                 </div>
             </div>
         </div>
@@ -687,7 +677,6 @@ export default function Dashboard() {
     useStagger(gridRef, ':scope > *', [loading], { y: 24, stagger: 0.09 });
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
-    const [noticeWarn, setNoticeWarn] = useState(false);
     const [qrLarge, setQrLarge] = useState(null); // { dossier, appointment }
     const [action, setAction] = useState(null); // { type: 'cancel' | 'reschedule' | 'pickup' | 'delete', dossier, appointment? }
     const [receiptBusyId, setReceiptBusyId] = useState(null);
@@ -711,7 +700,6 @@ export default function Dashboard() {
     function handleDone(message, warned = false) {
         setAction(null);
         setNotice(message);
-        setNoticeWarn(warned);
         load();
         if (warned) refreshUser().catch(() => {}); // عدد الإنذارات وتاريخ تعليق الحجز
     }
@@ -749,12 +737,7 @@ export default function Dashboard() {
             </div>
 
             {notice && (
-                <div
-                    role="status"
-                    className={noticeWarn
-                        ? 'rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200'
-                        : 'rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800'}
-                >
+                <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                     {notice}
                 </div>
             )}
