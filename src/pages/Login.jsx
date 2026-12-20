@@ -48,7 +48,7 @@ export default function Login() {
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {error && <div className="alert-error">{error}</div>}
 
-                    <FormField id="login" label="رقم الهاتف (أو البريد للأعوان)">
+                    <FormField id="login" label="رقم الهاتف أو البريد الإلكتروني">
                         <input
                             id="login"
                             dir="ltr"

@@ -54,6 +54,7 @@ export default function Register() {
         wilaya_code: '',
         commune_id: '',
         phone: '',
+        email: '',
         password: '',
         password_confirmation: '',
     });
@@ -177,6 +178,25 @@ export default function Register() {
                             maxLength={10}
                             onChange={(e) => setField('phone', onlyDigits(e.target.value).slice(0, 10))}
                             required
+                        />
+                    </FormField>
+
+                    <FormField
+                        id="email"
+                        label="البريد الإلكتروني (اختياري)"
+                        hint="لتصلك الإشعارات على بريدك أيضًا: تذكير الموعد وجهوزية الوثيقة."
+                        error={fieldErrors.email}
+                    >
+                        <input
+                            id="email"
+                            type="email"
+                            dir="ltr"
+                            inputMode="email"
+                            autoComplete="email"
+                            className="input"
+                            placeholder="name@gmail.com"
+                            value={form.email}
+                            onChange={(e) => setField('email', e.target.value.trim())}
                         />
                     </FormField>
 
