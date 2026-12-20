@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
+import LiveSync from './components/LiveSync';
 import ProtectedRoute from './components/ProtectedRoute';
 import { useAuth } from './context/useAuth';
 import { homePathFor } from './utils/roles';
@@ -22,6 +23,8 @@ function HomeRoute() {
 
 export default function App() {
   return (
+    <>
+    <LiveSync />
     <Routes>
       <Route element={<Layout />}>
         {/* الصفحة الرئيسية للزائر فقط؛ المستخدم المسجَّل يُحوَّل إلى فضائه */}
@@ -87,5 +90,6 @@ export default function App() {
         />
       </Route>
     </Routes>
+    </>
   );
 }

@@ -16,7 +16,14 @@ api.interceptors.request.use((config) => {
 
 // انتهاء صلاحية التوكن: نمسح الجلسة ونعيد المستخدم لصفحة الدخول
 api.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        // طلب يغيّر بيانات نجح: المزامنة تُعلم التبويبات الأخرى وتدقق البصمة فورًا
+        const method = (response.config?.method || 'get').toLowerCase();
+        if (method !== 'get' && !String(response.config?.url || '').endsWith('/sync')) {
+            window.dispatchEvent(new Event('dourek:mutated'));
+        }
+        return response;
+    },
     (error) => {
         if (error.response?.status === 401 && localStorage.getItem('token')) {
             localStorage.removeItem('token');

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useOnSync } from '../../utils/sync';
 import api, { getErrorMessage, getFieldErrors } from '../../services/api';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import { CalendarOff, Flag, PartyPopper, Wrench } from 'lucide-react';
@@ -41,6 +42,8 @@ export default function ClosedDaysTab() {
             setLoading(false);
         }
     }, []);
+
+    useOnSync(load); // تغيير من جهاز أو حساب آخر
 
     // تأجيل الاستدعاء إلى microtask: لا setState متزامن داخل الـeffect، والتنظيف يمنع الجلب المزدوج في StrictMode
     useEffect(() => {

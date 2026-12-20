@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useOnSync } from '../../utils/sync';
 import api, { getErrorMessage, getFieldErrors } from '../../services/api';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import { Clock } from 'lucide-react';
@@ -630,6 +631,7 @@ export default function SlotsTab() {
     },
     [from, to, rangeError]
   );
+  useOnSync(() => load(true)); // حجوزات جديدة تغيّر أعداد الأماكن
 
   // تأجيل الاستدعاء إلى microtask: لا setState متزامن داخل الـeffect، والتنظيف يمنع الجلب المزدوج في StrictMode
   useEffect(() => {

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api, { getErrorMessage } from '../services/api';
 import { useAuth } from '../context/useAuth';
 import { timeAgo } from '../utils/format';
+import { useOnSync } from '../utils/sync';
 
 const POLL_MS = 60000;
 
@@ -145,6 +146,8 @@ export default function NotificationBell() {
             setLoading(false);
         }
     }, [base]);
+
+    useOnSync(load); // إشعار وصل أو قُرئ على جهاز آخر
 
     // تحديث دوري (والتبويب ظاهر فقط) + عند العودة إليه
     useEffect(() => {

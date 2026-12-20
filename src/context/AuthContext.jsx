@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { currentSubscription } from '../utils/push';
 import api from '../services/api';
 import { AuthContext } from './useAuth';
@@ -27,6 +27,16 @@ function clearSession() {
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(readStoredUser);
+
+    // تبويب آخر في المتصفح نفسه سجّل الخروج أو الدخول أو حدّث الحساب: نتبعه فورًا
+    useEffect(() => {
+        const onStorage = (e) => {
+            if (e.key === 'token' && !e.newValue) setUser(null);
+            else if (e.key === 'user' || e.key === 'token') setUser(readStoredUser());
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+    }, []);
 
     const login = useCallback(async (loginValue, password) => {
         const { data } = await api.post('/login', { login: loginValue, password });

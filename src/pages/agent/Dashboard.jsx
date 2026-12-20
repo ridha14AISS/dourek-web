@@ -14,6 +14,7 @@ import { SkeletonRows } from '../../components/Skeleton';
 import { gsap } from 'gsap';
 import { reducedMotion } from '../../utils/motion';
 import { useDeferredEffect } from '../../utils/hooks';
+import { useOnSync } from '../../utils/sync';
 
 const POLL_MS = 30000;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -171,6 +172,7 @@ export default function AgentDashboard() {
     );
 
     useDeferredEffect(load, [load]);
+    useOnSync(() => load(true)); // حجز أو إلغاء أو حضور سُجّل على جهاز آخر
 
     // تحديث تلقائي والتبويب ظاهر
     useEffect(() => {

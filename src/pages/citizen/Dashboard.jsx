@@ -20,6 +20,7 @@ import { formatDate, onlyDigits } from '../../utils/format';
 import { useStagger } from '../../utils/motion';
 import { downloadFile } from '../../utils/download';
 import { useDeferredEffect } from '../../utils/hooks';
+import { useOnSync } from '../../utils/sync';
 
 
 /** إلغاء موعد إيداع قبل أقل من هذه المدة من وقته يُسجَّل إنذارًا (والخادم هو الحَكَم) */
@@ -705,6 +706,7 @@ export default function Dashboard() {
     }, []);
 
     useDeferredEffect(load, [load]);
+    useOnSync(load); // تغيير من جهاز آخر (حجز، إلغاء، العون...): تحديث صامت
 
     function handleDone(message, warned = false) {
         setAction(null);
