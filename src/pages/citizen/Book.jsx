@@ -4,7 +4,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { FileText, PackageCheck } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import api, { downloadReceipt, getErrorMessage, getFieldErrors } from '../../services/api';
-import { DourekIcon } from '../../components/BrandLogo';
 import { useAuth } from '../../context/useAuth';
 import { BirthDataEditor, BirthSummary } from '../../components/BirthData';
 import { ResidenceEditor, ResidenceSummary } from '../../components/ResidenceFields';
@@ -382,6 +381,23 @@ function StepReview({ user, type, reason, isStudent, requirements, slot, onEdit 
 
 /* ---------- شاشة النجاح ---------- */
 
+/** رمز QR صغير في الوصل يُكبَّر بلمسة (للمسح عند الشباك) */
+function ReceiptQr({ token }) {
+    const [large, setLarge] = useState(false);
+
+    return (
+        <button
+            type="button"
+            onClick={() => setLarge((v) => !v)}
+            aria-label={large ? 'تصغير رمز QR' : 'تكبير رمز QR'}
+            title={large ? 'تصغير' : 'تكبير للمسح عند الشباك'}
+            className="qr-white-plate shrink-0 rounded-xl border border-slate-200 bg-white p-2 transition-transform hover:scale-[1.03]"
+        >
+            <QRCodeSVG value={token} size={large ? 200 : 104} />
+        </button>
+    );
+}
+
 function Success({ result }) {
     const [downloading, setDownloading] = useState(false);
     const [pdfError, setPdfError] = useState('');
@@ -400,104 +416,56 @@ function Success({ result }) {
     }
 
     return (
-        <div className="mx-auto max-w-lg space-y-5">
-            <div className="overflow-hidden rounded-2xl border-2 border-emerald-800 bg-white shadow-md">
-                {/* الترويسة الرسمية للوصل */}
-                <div className="border-b-4 border-amber-500 bg-gradient-to-l from-[#17352B] via-[#0F6E4C] to-emerald-700 px-6 py-5 text-white">
-                    <div className="flex items-center justify-between gap-4">
-                        <div className="text-right">
-                            <div className="text-xs font-medium tracking-wide text-emerald-200">
-                                الجمهورية الجزائرية الديمقراطية الشعبية
-                            </div>
-                            <h1 className="mt-1 text-xl font-bold">منصة دورك — وصل موعد بيومتري</h1>
-                            <p className="mt-0.5 text-xs text-emerald-100">
-                                مصلحة الوثائق البيومترية بالبلدية · Dourek
-                            </p>
-                        </div>
-                        <DourekIcon className="h-14 w-14" framed />
-                    </div>
-                </div>
-
-                {/* شريط رقم الوصل والحالة */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-emerald-200 bg-emerald-50/70 px-6 py-3.5">
-                    <div>
-                        <div className="text-xs font-medium text-emerald-800">رقم الوصل المرجعي</div>
-                        <div dir="ltr" className="text-lg font-extrabold tracking-wider text-emerald-950">
+        <div className="mx-auto max-w-md space-y-4">
+            <div className="overflow-hidden rounded-2xl border border-emerald-800/40 bg-white shadow-sm dark:bg-slate-900">
+                {/* ترويسة مختصرة */}
+                <div className="flex items-center justify-between gap-3 border-b-2 border-amber-500 bg-gradient-to-l from-[#17352B] to-emerald-700 px-4 py-2.5 text-white">
+                    <div className="min-w-0">
+                        <div className="truncate text-sm font-bold">وصل موعد · دورك</div>
+                        <div dir="ltr" className="text-right text-xs font-semibold tracking-wider text-emerald-100">
                             {result.dossier.receipt_number}
                         </div>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-3.5 py-1 text-xs font-semibold text-white shadow-sm">
-                        <span>✓</span>
-                        <span>موعد مؤكّد</span>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">
+                        ✓ موعد مؤكّد
                     </span>
                 </div>
 
-                {/* تفاصيل الوثيقة والموعد */}
-                <div className="space-y-4 p-6">
-                    <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4 sm:grid-cols-2">
+                {/* التفاصيل ورمز QR جنبًا إلى جنب */}
+                <div className="flex items-center gap-4 p-4">
+                    <dl className="min-w-0 flex-1 space-y-1.5 text-sm">
                         <div>
-                            <div className="text-xs text-slate-500">نوع الوثيقة</div>
-                            <div className="mt-0.5 font-bold text-slate-900">
+                            <dt className="text-xs text-slate-500">الوثيقة</dt>
+                            <dd className="font-bold text-slate-900 dark:text-white">
                                 {result.dossier.document_type?.label}
-                            </div>
+                                <span className="font-normal text-slate-500"> · {result.dossier.reason?.label}</span>
+                            </dd>
                         </div>
                         <div>
-                            <div className="text-xs text-slate-500">سبب الطلب</div>
-                            <div className="mt-0.5 font-semibold text-slate-800">
-                                {result.dossier.reason?.label}
-                            </div>
-                        </div>
-                        <div className="sm:col-span-2 border-t border-slate-200/80 pt-2.5">
-                            <div className="text-xs text-slate-500">تاريخ وتوقيت الحضور</div>
-                            <div className="mt-0.5 font-bold text-emerald-900">
-                                {formatDate(result.date)}
-                            </div>
-                            <div dir="ltr" className="mt-0.5 inline-block rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
+                            <dt className="text-xs text-slate-500">الموعد</dt>
+                            <dd className="font-bold text-emerald-900 dark:text-emerald-300">{formatDate(result.date)}</dd>
+                            <dd dir="ltr" className="text-right text-xs font-bold text-emerald-800 dark:text-emerald-300">
                                 {result.start_time} - {result.end_time}
-                            </div>
+                            </dd>
                         </div>
+                    </dl>
+                    <ReceiptQr token={result.qr_token} />
+                </div>
+
+                <div className="space-y-3 border-t border-dashed border-slate-200 px-4 py-3 dark:border-white/10">
+                    <div>
+                        <div className="mb-1.5 text-xs font-semibold text-slate-500">أحضر معك يوم الموعد:</div>
+                        <RequiredDocuments items={result.dossier.required_documents} compact />
                     </div>
-
-                    {/* فاصل التذكرة */}
-                    <div className="relative flex items-center py-1">
-                        <div className="flex-grow border-t border-dashed border-slate-300" />
-                        <span className="mx-3 text-xs font-medium text-slate-500">
-                            رمز التحقق عند الشباك
-                        </span>
-                        <div className="flex-grow border-t border-dashed border-slate-300" />
-                    </div>
-
-                    {/* رمز الاستجابة السريعة QR */}
-                    <div className="flex flex-col items-center text-center">
-                        <div className="rounded-2xl border-2 border-emerald-700/20 bg-white p-3.5 shadow-sm ring-4 ring-emerald-50">
-                            <QRCodeSVG value={result.qr_token} size={168} />
-                        </div>
-                        <p className="mt-2.5 text-xs text-slate-500">
-                            قدّم رمز QR هذا للعون عند الشباك لتسجيل حضورك آليًا.
-                        </p>
-                    </div>
-
-                    {/* الوثائق التي يُحضرها */}
-                    <RequiredDocuments items={result.dossier.required_documents} />
-
-                    {/* تنبيهات هامة */}
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-900">
-                        <strong className="font-bold">توجيهات هامة: </strong>
-                        أحضر هذا الوصل (مطبوعًا أو على هاتفك) مع الوثائق المذكورة أعلاه. يمكنك إلغاء الموعد أو
-                        تأجيله قبل 24 ساعة على الأقل من وقته، وإذا لم تحضر يُسجَّل ملفك «غائب».
-                    </div>
-
+                    <p className="text-xs leading-relaxed text-amber-800 dark:text-amber-300">
+                        قدّم رمز QR للعون عند الشباك (المسه لتكبيره). الإلغاء والتأجيل متاحان حتى 24 ساعة قبل الموعد.
+                    </p>
                     {pdfError && <div className="alert-error">{pdfError}</div>}
                 </div>
             </div>
 
-            <div className="flex flex-wrap justify-center gap-3 print:hidden">
-                <button
-                    type="button"
-                    className="btn-primary"
-                    disabled={downloading}
-                    onClick={handleDownload}
-                >
+            <div className="flex flex-wrap justify-center gap-2 print:hidden">
+                <button type="button" className="btn-primary" disabled={downloading} onClick={handleDownload}>
                     {downloading ? 'جارٍ التحميل...' : 'تحميل وصل PDF'}
                 </button>
                 <button type="button" className="btn-secondary" onClick={() => window.print()}>
@@ -584,33 +552,46 @@ function PickupSuccess({ appointment }) {
     }
 
     return (
-        <div className="mx-auto max-w-lg space-y-5">
-            <div className="card space-y-4 text-center">
-                <span className="mx-auto inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-3.5 py-1 text-xs font-semibold text-white">
-                    ✓ موعد الاستلام مؤكّد
-                </span>
-                <h1 className="text-xl font-bold">استلام {appointment.dossier.document_type?.label}</h1>
-                <p className="text-sm text-slate-500">
-                    وصل رقم <span dir="ltr" className="font-semibold">{appointment.dossier.receipt_number}</span>
-                </p>
-                <div>
-                    <div className="font-bold text-emerald-900 dark:text-emerald-300">{formatDate(appointment.date)}</div>
-                    <div dir="ltr" className="mt-1 inline-block rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                        {appointment.start_time} - {appointment.end_time}
+        <div className="mx-auto max-w-md space-y-4">
+            <div className="overflow-hidden rounded-2xl border border-emerald-800/40 bg-white shadow-sm dark:bg-slate-900">
+                <div className="flex items-center justify-between gap-3 border-b-2 border-amber-500 bg-gradient-to-l from-[#17352B] to-emerald-700 px-4 py-2.5 text-white">
+                    <div className="min-w-0">
+                        <div className="truncate text-sm font-bold">موعد استلام · دورك</div>
+                        <div dir="ltr" className="text-right text-xs font-semibold tracking-wider text-emerald-100">
+                            {appointment.dossier.receipt_number}
+                        </div>
                     </div>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">
+                        ✓ مؤكّد
+                    </span>
                 </div>
-                <div className="flex justify-center">
-                    <div className="rounded-2xl border-2 border-emerald-700/20 bg-white p-3.5 shadow-sm">
-                        <QRCodeSVG value={appointment.qr_token} size={168} />
-                    </div>
+
+                <div className="flex items-center gap-4 p-4">
+                    <dl className="min-w-0 flex-1 space-y-1.5 text-sm">
+                        <div>
+                            <dt className="text-xs text-slate-500">الوثيقة</dt>
+                            <dd className="font-bold text-slate-900 dark:text-white">{appointment.dossier.document_type?.label}</dd>
+                        </div>
+                        <div>
+                            <dt className="text-xs text-slate-500">موعد الاستلام</dt>
+                            <dd className="font-bold text-emerald-900 dark:text-emerald-300">{formatDate(appointment.date)}</dd>
+                            <dd dir="ltr" className="text-right text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                                {appointment.start_time} - {appointment.end_time}
+                            </dd>
+                        </div>
+                    </dl>
+                    <ReceiptQr token={appointment.qr_token} />
                 </div>
-                <p className="text-xs text-slate-500">
-                    قدّم رمز QR هذا مع وثيقة هويتك الحالية للعون عند الشباك لاستلام وثيقتك.
-                </p>
-                {pdfError && <div className="alert-error">{pdfError}</div>}
+
+                <div className="space-y-2 border-t border-dashed border-slate-200 px-4 py-3 dark:border-white/10">
+                    <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                        قدّم رمز QR (المسه لتكبيره) مع وثيقة هويتك الحالية للعون عند الشباك لاستلام وثيقتك.
+                    </p>
+                    {pdfError && <div className="alert-error">{pdfError}</div>}
+                </div>
             </div>
 
-            <div className="flex flex-wrap justify-center gap-3 print:hidden">
+            <div className="flex flex-wrap justify-center gap-2 print:hidden">
                 <button type="button" className="btn-primary" disabled={downloading} onClick={handleDownload}>
                     {downloading ? 'جارٍ التحميل...' : 'تحميل وصل PDF'}
                 </button>
