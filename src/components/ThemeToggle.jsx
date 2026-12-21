@@ -1,33 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
-
-const THEME_KEY = 'dourek-theme';
-
-function getInitialTheme() {
-    if (typeof window === 'undefined') return 'light';
-    const params = new URLSearchParams(window.location.search);
-    const paramTheme = params.get('theme');
-    if (paramTheme === 'dark' || paramTheme === 'light') return paramTheme;
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === 'dark' || saved === 'light') return saved;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
+import { THEME_KEY, applyTheme, initialTheme } from '../utils/theme';
 
 export default function ThemeToggle() {
-    const [theme, setTheme] = useState(getInitialTheme);
+    const [theme, setTheme] = useState(initialTheme);
     const isDark = theme === 'dark';
 
     useEffect(() => {
-        const root = document.documentElement;
-        if (isDark) {
-            root.classList.add('dark');
-            root.style.colorScheme = 'dark';
-        } else {
-            root.classList.remove('dark');
-            root.style.colorScheme = 'light';
-        }
+        applyTheme(theme);
         localStorage.setItem(THEME_KEY, theme);
-    }, [theme, isDark]);
+    }, [theme]);
 
     const toggleTheme = () => {
         setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));

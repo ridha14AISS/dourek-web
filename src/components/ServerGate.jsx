@@ -3,6 +3,9 @@ import api from '../services/api';
 import { DourekIcon } from './BrandLogo';
 import { Bone } from './Skeleton';
 
+/* الألوان من أنماط الموقع نفسها (خلفية body و.nav-pill و.card في الوضعين)، والوضع الليلي
+ * يُطبَّق في index.html قبل الرسم، فيظهر الهيكل بنفس وضع الموقع. */
+
 const RETRY_MS = 3000;
 const REQUEST_TIMEOUT_MS = 70000; // استيقاظ الخادم المجاني (Render) قد يستغرق نحو دقيقة
 const SLOW_AFTER_MS = 4000; // بعدها نشرح للزائر سبب الانتظار
@@ -17,10 +20,10 @@ async function serverIsUp(signal) {
 /** هيكل الموقع: شريط علوي وعنوان وبطاقات رمادية تنبض مكان المحتوى */
 function SkeletonPage({ slow }) {
     return (
-        <div className="min-h-dvh bg-slate-50 dark:bg-[#0b1511]" role="status" aria-busy="true" aria-live="polite">
+        <div className="min-h-dvh" role="status" aria-busy="true" aria-live="polite">
             {/* الشريط العلوي */}
             <div className="px-3 pt-3">
-                <div className="nav-pill mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full border border-slate-200 bg-white px-4 py-2.5 dark:border-white/10 dark:bg-white/5">
+                <div className="nav-pill mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
                     <div className="flex items-center gap-2">
                         <DourekIcon className="h-9 w-9" />
                         <Bone className="hidden h-4 w-24 sm:block" />
