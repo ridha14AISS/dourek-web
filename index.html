@@ -4,8 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- شريط الحالة أعلى الهاتف بلون خلفية الصفحة (لا شريط أخضر)، ويتبع الوضع الليلي/النهاري -->
-  <meta name="theme-color" content="#f5f7f6" />
+  <meta name="theme-color" content="#0F6E4C" />
   <!-- الوضع الليلي/النهاري قبل أي رسم (نفس منطق src/utils/theme.js) -->
   <script>
     (function () {
@@ -16,8 +15,6 @@
           : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         if (t === 'dark') document.documentElement.classList.add('dark');
         document.documentElement.style.colorScheme = t;
-        var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', t === 'dark' ? '#0b1210' : '#f5f7f6');
       } catch (e) {}
     })();
   </script>

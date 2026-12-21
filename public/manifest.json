@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
-  "background_color": "#f5f7f6",
-  "theme_color": "#f5f7f6",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F6E4C",
   "categories": ["government", "productivity", "utilities"],
   "icons": [
     {
