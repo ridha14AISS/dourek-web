@@ -31,52 +31,67 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    @keyframes initial-jump {
-      0%, 100% {
-        transform: translateY(0) scaleX(1.04) scaleY(0.96);
-        animation-timing-function: cubic-bezier(0.25, 0.85, 0.35, 1);
-      }
-      45% {
-        transform: translateY(-28px) scaleX(0.97) scaleY(1.03);
-        animation-timing-function: cubic-bezier(0.65, 0, 0.75, 0.2);
-      }
-    }
-    @keyframes initial-shadow {
-      0%, 100% { transform: scaleX(1); opacity: 0.28; }
-      45% { transform: scaleX(0.55); opacity: 0.1; }
-    }
-    .initial-splash {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background-color: #f8fafc;
-      font-family: 'Cairo', Tahoma, sans-serif;
-      z-index: 9999;
-    }
-    .initial-splash-icon {
-      width: 96px;
-      height: 96px;
-      animation: initial-jump 0.95s infinite;
-    }
-    .initial-splash-shadow {
-      width: 56px;
-      height: 10px;
-      margin-top: 10px;
-      border-radius: 9999px;
-      background: #0F6E4C;
-      animation: initial-shadow 0.95s infinite;
-    }
+    /* هيكل تحميل فوري قبل JavaScript (نفس شكل هيكل انتظار الخادم ServerGate)، يتبع الوضع الليلي/النهاري */
+    @keyframes boot-pulse { 50% { opacity: 0.45; } }
+    html { background: #f5f7f6; }
+    html.dark { background: #0b1210; }
+    .boot { min-height: 100vh; font-family: 'Cairo', Tahoma, sans-serif; }
+    .boot-nav { max-width: 64rem; margin: 12px auto 0; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border-radius: 9999px; border: 1px solid #e2e8f0; background: rgba(255, 255, 255, 0.55); box-sizing: border-box; width: calc(100% - 24px); }
+    .boot-main { max-width: 64rem; margin: 0 auto; padding: 40px 16px; box-sizing: border-box; display: grid; gap: 24px; }
+    .boot-card { border-radius: 16px; border: 1px solid #e2e8f0; background: rgba(255, 255, 255, 0.55); padding: 20px; display: grid; gap: 14px; }
+    .boot-grid { display: grid; gap: 16px; }
+    @media (min-width: 768px) { .boot-grid { grid-template-columns: 1fr 1fr; } }
+    .bone { background: #e2e8f0; border-radius: 8px; animation: boot-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    html.dark .boot-nav, html.dark .boot-card { background: rgba(14, 23, 19, 0.5); border-color: rgba(255, 255, 255, 0.12); }
+    html.dark .bone { background: rgba(255, 255, 255, 0.1); }
+    .boot-row { display: flex; align-items: center; gap: 8px; }
+    .boot-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    @media (prefers-reduced-motion: reduce) { .bone { animation: none; } }
+    .boot-sm { display: none; }
+    @media (min-width: 640px) { .boot-sm { display: block; } }
   </style>
 </head>
 
 <body>
   <div id="root">
-    <div class="initial-splash">
-      <img src="/dourek-icon.svg" alt="دورك" class="initial-splash-icon" />
-      <div class="initial-splash-shadow"></div>
+    <div class="boot" role="status" aria-busy="true" aria-label="جارٍ تحميل دورك">
+      <div class="boot-nav">
+        <div class="boot-row">
+          <img src="/dourek-icon.svg" alt="" width="36" height="36" />
+          <div class="bone boot-sm" style="width:96px;height:16px"></div>
+        </div>
+        <div class="boot-row">
+          <div class="bone" style="width:36px;height:36px;border-radius:9999px"></div>
+          <div class="bone" style="width:36px;height:36px;border-radius:9999px"></div>
+        </div>
+      </div>
+      <div class="boot-main">
+        <div class="boot-head">
+          <div style="display:grid;gap:10px">
+            <div class="bone" style="width:240px;max-width:70vw;height:28px"></div>
+            <div class="bone" style="width:160px;height:16px"></div>
+          </div>
+          <div class="bone" style="width:128px;height:44px;border-radius:12px"></div>
+        </div>
+        <div class="boot-card">
+          <div class="bone" style="width:112px;height:20px"></div>
+          <div class="bone" style="height:48px;border-radius:12px"></div>
+          <div class="bone" style="height:40px"></div>
+        </div>
+        <div class="boot-grid">
+          <div class="boot-card">
+            <div class="bone" style="width:128px;height:16px"></div>
+            <div class="bone" style="height:8px"></div>
+            <div class="bone" style="height:80px;border-radius:12px"></div>
+          </div>
+          <div class="boot-card">
+            <div class="bone" style="width:128px;height:16px"></div>
+            <div class="bone" style="height:8px"></div>
+            <div class="bone" style="height:80px;border-radius:12px"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
   <script type="module" src="/src/main.jsx"></script>

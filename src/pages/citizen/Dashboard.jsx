@@ -9,7 +9,7 @@ import { BirthDataEditor, BirthSummary } from '../../components/BirthData';
 import { ResidenceEditor, ResidenceSummary } from '../../components/ResidenceFields';
 import { AlertTriangle, IdCard, Phone } from 'lucide-react';
 import ActionMenu from '../../components/ActionMenu';
-import { SkeletonCards } from '../../components/Skeleton';
+import { SkeletonCards, SkeletonSlots } from '../../components/Skeleton';
 import { CalendarCheck, CalendarClock, Download, Maximize2, PackageCheck, Trash2, XCircle } from 'lucide-react';
 import Modal from '../../components/Modal';
 import ConfirmDialog from '../../components/ConfirmDialog';
@@ -254,7 +254,7 @@ function RescheduleDialog({ dossier, appointment, onClose, onDone }) {
 
                 {error && <div className="alert-error">{error}</div>}
                 {loadError && <div className="alert-error">{loadError}</div>}
-                {loading && <p className="text-sm text-slate-500">جارٍ تحميل الفترات المتاحة...</p>}
+                {loading && <SkeletonSlots />}
 
                 {!loading && !loadError && <SlotPicker slots={slots} value={slotId} onChange={setSlotId} />}
 
@@ -333,7 +333,7 @@ function PickupDialog({ dossier, onClose, onDone }) {
 
                 {error && <div className="alert-error">{error}</div>}
                 {loadError && <div className="alert-error">{loadError}</div>}
-                {loading && <p className="text-sm text-slate-500">جارٍ تحميل الفترات المتاحة...</p>}
+                {loading && <SkeletonSlots />}
 
                 {!loading && !loadError && <SlotPicker slots={slots} value={slotId} onChange={setSlotId} />}
 

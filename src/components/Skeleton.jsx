@@ -76,3 +76,63 @@ export function SkeletonStats({ count = 4 }) {
         </div>
     );
 }
+
+/** فترات المواعيد: شريط الأيام ثم شبكة الفترات */
+export function SkeletonSlots() {
+    return (
+        <div role="status" aria-label="جارٍ تحميل الفترات المتاحة" className="space-y-5">
+            <div className="space-y-3">
+                <Bone className="h-4 w-24" />
+                <div className="flex gap-2 overflow-hidden">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                        <Bone key={i} className="h-14 w-20 shrink-0 rounded-xl" />
+                    ))}
+                </div>
+            </div>
+            <div className="space-y-3">
+                <Bone className="h-4 w-24" />
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+                    {Array.from({ length: 8 }).map((_, i) => (
+                        <Bone key={i} className="h-16 w-full" />
+                    ))}
+                </div>
+            </div>
+            <span className="sr-only">جارٍ التحميل...</span>
+        </div>
+    );
+}
+
+/** قائمة قصيرة (الوثائق المطلوبة، اختيارات) */
+export function SkeletonList({ rows = 3, className = '' }) {
+    return (
+        <div role="status" aria-label="جارٍ التحميل" className={`space-y-2.5 ${className}`}>
+            {Array.from({ length: rows }).map((_, i) => (
+                <div key={i} className="flex items-center gap-2.5">
+                    <Bone className="h-5 w-5 shrink-0 rounded-md" />
+                    <Bone className={`h-3.5 ${['w-2/3', 'w-1/2', 'w-3/5', 'w-2/5'][i % 4]}`} />
+                </div>
+            ))}
+            <span className="sr-only">جارٍ التحميل...</span>
+        </div>
+    );
+}
+
+/** تفاصيل ملف: أقسام بعناوين وأسطر «حقل: قيمة» */
+export function SkeletonDetails({ sections = 2 }) {
+    return (
+        <div role="status" aria-label="جارٍ تحميل الملف" className="space-y-4">
+            {Array.from({ length: sections }).map((_, s) => (
+                <div key={s} className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-white/10">
+                    <Bone className="h-4 w-28" />
+                    {Array.from({ length: 4 }).map((__, i) => (
+                        <div key={i} className="flex items-center justify-between gap-4">
+                            <Bone className="h-3.5 w-24" />
+                            <Bone className="h-3.5 w-36" />
+                        </div>
+                    ))}
+                </div>
+            ))}
+            <span className="sr-only">جارٍ التحميل...</span>
+        </div>
+    );
+}

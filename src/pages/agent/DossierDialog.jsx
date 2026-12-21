@@ -4,6 +4,7 @@ import Modal from '../../components/Modal';
 import StatusBadge from '../../components/StatusBadge';
 import RequiredDocuments from '../../components/RequiredDocuments';
 import DatePartsField from '../../components/DatePartsField';
+import { SkeletonDetails } from '../../components/Skeleton';
 import FormField from '../../components/FormField';
 import { formatDate } from '../../utils/format';
 import { useDeferredEffect } from '../../utils/hooks';
@@ -201,7 +202,7 @@ export default function DossierDialog({ dossierId, today, justCheckedIn, onClose
         <>
             <Modal title="ملف المواطن" size="lg" onClose={busy ? () => { } : onClose}>
                 <div className="space-y-4">
-                    {loading && <p className="text-sm text-slate-500">جارٍ تحميل الملف...</p>}
+                    {loading && <SkeletonDetails />}
                     {loadError && <div className="alert-error">{loadError}</div>}
 
                     {dossier && (

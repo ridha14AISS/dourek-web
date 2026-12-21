@@ -8,6 +8,7 @@ import { useAuth } from '../../context/useAuth';
 import { BirthDataEditor, BirthSummary } from '../../components/BirthData';
 import { ResidenceEditor, ResidenceSummary } from '../../components/ResidenceFields';
 import RequiredDocuments from '../../components/RequiredDocuments';
+import { Bone, SkeletonList, SkeletonSlots } from '../../components/Skeleton';
 import { describeResidence } from '../../utils/residence';
 import { formatDate, formatDayChip } from '../../utils/format';
 import { reducedMotion, useStepSlide } from '../../utils/motion';
@@ -207,7 +208,7 @@ function StepInfo({
             <section className="space-y-3">
                 <h2 className="font-semibold">الوثائق المطلوبة</h2>
 
-                {reqLoading && <p className="text-sm text-slate-500">جارٍ تحميل قائمة الوثائق...</p>}
+                {reqLoading && <SkeletonList rows={4} />}
                 {reqError && <div className="alert-error">{reqError}</div>}
 
                 <RequiredDocuments items={requirements} />
@@ -222,7 +223,7 @@ function StepSlot({ days, selectedDate, onDate, slotId, onSlot, loading, error, 
     const current = days.find((day) => day.date === selectedDate);
 
     if (loading && days.length === 0) {
-        return <p className="text-slate-500">جارٍ تحميل الفترات المتاحة...</p>;
+        return <SkeletonSlots />;
     }
 
     if (error) {
@@ -687,7 +688,10 @@ function PickupBooking({ dossiers, loading, initialDossierId, onBack }) {
                 {error && <div className="alert-error">{error}</div>}
 
                 {loading ? (
-                    <p className="text-sm text-slate-500">جارٍ تحميل ملفاتك...</p>
+                    <div className="grid gap-3 sm:grid-cols-2" role="status" aria-label="جارٍ تحميل ملفاتك">
+                        <Bone className="h-20 w-full rounded-xl" />
+                        <Bone className="h-20 w-full rounded-xl" />
+                    </div>
                 ) : ready.length === 0 ? (
                     <div className="space-y-3">
                         <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
