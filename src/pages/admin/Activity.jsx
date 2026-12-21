@@ -7,12 +7,11 @@ import { ActionSelect, ActivityLogList, Pager, PeriodFilter } from '../../compon
 import { initialPeriod, periodParams, rangeLabel } from '../../utils/activity';
 
 const COLUMNS = [
-    { key: 'reviewed', label: 'ملفات راجعها' },
-    { key: 'approved', label: 'قبلها' },
-    { key: 'corrections', label: 'طلب تصحيحها' },
-    { key: 'rejected', label: 'رفضها نهائيًا' },
-    { key: 'ready', label: 'جاهزة للاستلام' },
     { key: 'checked_in', label: 'استقبلهم' },
+    { key: 'processing', label: 'بدأ معالجتها' },
+    { key: 'ready', label: 'جاهزة للاستلام' },
+    { key: 'rejected', label: 'رفضها نهائيًا' },
+    { key: 'delivered', label: 'سلّم الوثيقة' },
 ];
 
 const percent = (rate) => (rate === null || rate === undefined ? '—' : `${Math.round(rate * 1000) / 10}%`);
@@ -118,9 +117,6 @@ function SummaryTable({ rows, onOpen }) {
                             </th>
                         ))}
                         <th scope="col" className="px-2 py-2.5 text-center font-semibold">
-                            نسبة طلبات التصحيح
-                        </th>
-                        <th scope="col" className="px-2 py-2.5 text-center font-semibold">
                             نسبة الرفض
                         </th>
                     </tr>
@@ -144,7 +140,6 @@ function SummaryTable({ rows, onOpen }) {
                                     {row[c.key]}
                                 </td>
                             ))}
-                            <td className="px-2 py-2.5 text-center tabular-nums text-slate-900 dark:text-white">{percent(row.correction_rate)}</td>
                             <td className="px-2 py-2.5 text-center tabular-nums text-slate-900 dark:text-white">{percent(row.rejection_rate)}</td>
                         </tr>
                     ))}
@@ -307,8 +302,8 @@ export default function AdminActivity() {
                         <p className="text-xs text-slate-500 sm:hidden dark:text-slate-400">اسحب الجدول أفقيًا لرؤية بقية الأعمدة.</p>
 
                         <p className="text-xs text-slate-500 dark:text-slate-400">
-                            اضغط على اسم العون لفتح سجله المفصّل. «راجعها» = قبلها + طلب تصحيحها. نسبة الرفض = المرفوض ÷ (المرفوض + الجاهز للاستلام). العمليات
-                            الآلية (الغياب والتذكيرات) لا تُحسب لأي عون.
+                            اضغط على اسم العون لفتح سجله المفصّل. نسبة الرفض = المرفوض ÷ (المرفوض + الجاهز للاستلام). العمليات
+                            الآلية (الغياب والتذكيرات والجهوزية التلقائية) لا تُحسب لأي عون.
                         </p>
                     </section>
                 </>

@@ -18,9 +18,9 @@ const TONES = {
 function toneOf(type) {
     const t = String(type || '').toLowerCase();
 
-    if (/warning|absent|missed|correction|إنذار|غياب|غائب/.test(t)) return 'amber';
+    if (/warning|absent|missed|إنذار|غياب|غائب/.test(t)) return 'amber';
     if (/cancel|clos|reject|ألغ|رفض/.test(t)) return 'red';
-    if (/ready|success|confirm|book|approved|جاهز|تأكيد/.test(t)) return 'emerald';
+    if (/ready|success|confirm|book|جاهز|تأكيد/.test(t)) return 'emerald';
     return 'sky';
 }
 

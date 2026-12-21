@@ -24,4 +24,3 @@ npm run build   # نسخة الإنتاج في dist/
 - `src/components/ServerGate.jsx`: هيكل تحميل حتى يجيب الخادم.
 - `src/components/LiveSync.jsx`: تزامن الحساب بين الأجهزة.
 - `public/sw.js`: Service Worker (التثبيت وإشعارات الهاتف).
-- `docs/`: دفتر الشروط (cahier des charges).
