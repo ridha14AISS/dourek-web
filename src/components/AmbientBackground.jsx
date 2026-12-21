@@ -45,10 +45,8 @@ export default function AmbientBackground() {
         const ctx = canvas.getContext('2d');
         const ringA = ringsARef.current;
         const ringB = ringsBRef.current;
-        let still = reducedMotion();
+        const still = reducedMotion();
         const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-        // أجهزة اللمس والشاشات الصغيرة أو الضعيفة: كثافة بكسل 1، و30 إطارًا في الثانية، وتوقف أثناء التمرير
-        const lite = !fine || window.innerWidth < 768 || (navigator.hardwareConcurrency || 8) <= 4;
 
         let theme = document.documentElement.classList.contains('dark') ? THEMES.dark : THEMES.light;
         let w = 0;
@@ -80,7 +78,7 @@ export default function AmbientBackground() {
         function build() {
             w = window.innerWidth;
             h = window.innerHeight;
-            dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, DPR_MAX);
+            dpr = Math.min(window.devicePixelRatio || 1, DPR_MAX);
             canvas.width = Math.round(w * dpr);
             canvas.height = Math.round(h * dpr);
             canvas.style.width = `${w}px`;
@@ -104,7 +102,7 @@ export default function AmbientBackground() {
             }
 
             floaters.length = 0;
-            const n = Math.round((w * h) / (lite ? 140000 : 90000)); // نحو 12 على شاشة 1440×900
+            const n = Math.round((w * h) / 90000); // نحو 12 على شاشة 1440×900
             for (let i = 0; i < n; i += 1) {
                 floaters.push({
                     x: Math.random() * w,
@@ -469,63 +467,12 @@ export default function AmbientBackground() {
             });
 
             document.addEventListener('mouseleave', leave);
-            gsap.ticker.add(frame);
-            window.addEventListener('scroll', onScroll, { passive: true });
+            gsap.ticker.add(render);
             scheduleIdle();
 
             // الحلقات تدور ببطء شديد (المنظور بالفأرة يُركَّب فوق الدوران)
             if (ringA) ringTweenA = gsap.to(ringA, { rotation: 360, duration: 140, ease: 'none', repeat: -1 });
             if (ringB) ringTweenB = gsap.to(ringB, { rotation: -360, duration: 200, ease: 'none', repeat: -1 });
-        }
-
-        /* ---------- إيقاع الرسم: سلاسة على كل الأجهزة ---------- */
-        const STEP_MS = lite ? 1000 / 30 : 0; // الأجهزة الخفيفة: 30 إطارًا ثابتة بدل 60 متقطعة
-        let acc = 0;
-        let scrolling = false;
-        let scrollTimer;
-        let slowFrames = 0;
-        let sampled = 0;
-
-        // أثناء التمرير على الأجهزة الخفيفة نوقف الرسم: التمرير أولًا، والخلفية تكمل بعده
-        function onScroll() {
-            if (!lite) return;
-            scrolling = true;
-            clearTimeout(scrollTimer);
-            scrollTimer = setTimeout(() => {
-                scrolling = false;
-            }, 160);
-        }
-
-        // جهاز لا يحتمل الحركة (إطارات بطيئة متتالية): الخلفية تصير شبكة ساكنة ولا تُثقل الصفحة
-        function degradeToStatic() {
-            still = true;
-            gsap.ticker.remove(frame);
-            observer?.kill();
-            idleTimers.forEach((t) => t.kill());
-            if (ringA) gsap.killTweensOf(ringA);
-            if (ringB) gsap.killTweensOf(ringB);
-            if (glow) gsap.set(glow, { opacity: 0 });
-            drawStatic();
-        }
-
-        function frame(time, deltaMs) {
-            // متوقفة: أثناء التمرير، والتبويب مخفي، وحين تغطيها نافذة منبثقة (Modal يقفل تمرير body)
-            if (scrolling || document.hidden || document.body.style.overflow === 'hidden') return;
-
-            // نراقب أول ~3 ثوانٍ من الرسم الفعلي: إن كان أغلبها بطيئًا نتحول إلى الشبكة الساكنة
-            if (sampled < 180) {
-                sampled += 1;
-                if (deltaMs > 40) slowFrames += 1;
-                if (sampled === 180 && slowFrames > 90) {
-                    degradeToStatic();
-                    return;
-                }
-            }
-
-            acc += deltaMs;
-            if (acc < STEP_MS) return;
-            render(time, acc);
-            acc = 0;
         }
 
         /* ---------- السمة والحجم ---------- */
@@ -545,13 +492,11 @@ export default function AmbientBackground() {
 
         return () => {
             clearTimeout(timer);
-            clearTimeout(scrollTimer);
-            window.removeEventListener('scroll', onScroll);
             window.removeEventListener('resize', onResize);
             document.removeEventListener('mouseleave', leave);
             themeWatcher.disconnect();
             observer?.kill();
-            gsap.ticker.remove(frame);
+            gsap.ticker.remove(render);
             idleTimers.forEach((t) => t.kill());
             runners.forEach((r) => gsap.killTweensOf(r));
             ripples.forEach((r) => gsap.killTweensOf(r));

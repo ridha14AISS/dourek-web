@@ -67,9 +67,10 @@ export default function Home() {
                 .from(title.words, {
                     y: 26,
                     opacity: 0,
+                    filter: 'blur(8px)',
                     duration: 0.75,
                     stagger: 0.07,
-                    clearProps: 'transform,opacity',
+                    clearProps: 'transform,opacity,filter',
                 }, 0.1)
                 .from(lead.words, { y: 10, opacity: 0, duration: 0.5, stagger: 0.025, clearProps: 'transform,opacity' }, 0.55)
                 .from('[data-enter-actions]', { y: 18, opacity: 0, duration: 0.7, clearProps: 'transform,opacity' }, '-=0.35')
