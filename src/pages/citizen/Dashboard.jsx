@@ -7,7 +7,7 @@ import StatusBadge from '../../components/StatusBadge';
 import StatusTimeline from '../../components/StatusTimeline';
 import { BirthDataEditor, BirthSummary } from '../../components/BirthData';
 import { ResidenceEditor, ResidenceSummary } from '../../components/ResidenceFields';
-import { AlertTriangle, IdCard, Mail, Phone } from 'lucide-react';
+import { AlertTriangle, IdCard, Phone } from 'lucide-react';
 import ActionMenu from '../../components/ActionMenu';
 import { SkeletonCards } from '../../components/Skeleton';
 import { CalendarCheck, CalendarClock, Download, Maximize2, PackageCheck, Trash2, XCircle } from 'lucide-react';
@@ -526,107 +526,6 @@ function DossierCard({ dossier, onCancel, onReschedule, onReceipt, receiptBusy, 
 
 /* ---------- رقم الهاتف: يدخل به المواطن إلى حسابه ---------- */
 
-/** البريد الاختياري: تُرسل إليه نسخة من الإشعارات؛ حذفه يوقفها */
-function EmailRow({ user, onUpdated }) {
-    const [editing, setEditing] = useState(false);
-    const [value, setValue] = useState(user.email || '');
-    const [busy, setBusy] = useState(false);
-    const [error, setError] = useState('');
-
-    async function submit(next) {
-        setBusy(true);
-        setError('');
-        try {
-            const { data } = await api.patch('/citizen/profile', { email: next });
-            onUpdated(data.data);
-            setEditing(false);
-        } catch (err) {
-            setError(getFieldErrors(err).email || getErrorMessage(err));
-        } finally {
-            setBusy(false);
-        }
-    }
-
-    function save(e) {
-        e.preventDefault();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-            setError('أدخل بريدًا إلكترونيًا صحيحًا (مثال: name@gmail.com).');
-            return;
-        }
-        submit(value);
-    }
-
-    if (!editing) {
-        return (
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-slate-200 px-4 py-3 dark:border-white/10">
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    <Mail className="h-4 w-4" aria-hidden="true" />
-                    البريد الإلكتروني (اختياري)
-                </div>
-                <div className="flex min-w-0 items-center gap-3">
-                    {user.email ? (
-                        <span dir="ltr" className="truncate font-semibold text-slate-900 dark:text-white">{user.email}</span>
-                    ) : (
-                        <span className="text-sm text-slate-500 dark:text-slate-400">لتصلك الإشعارات على بريدك</span>
-                    )}
-                    <button
-                        type="button"
-                        className="shrink-0 text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
-                        onClick={() => {
-                            setValue(user.email || '');
-                            setError('');
-                            setEditing(true);
-                        }}
-                    >
-                        {user.email ? 'تغيير' : 'إضافة'}
-                    </button>
-                    {user.email && (
-                        <button
-                            type="button"
-                            disabled={busy}
-                            className="shrink-0 text-sm font-semibold text-red-700 hover:underline disabled:opacity-60 dark:text-red-400"
-                            onClick={() => submit('')}
-                        >
-                            حذف
-                        </button>
-                    )}
-                </div>
-                {error && <p className="field-error w-full">{error}</p>}
-            </div>
-        );
-    }
-
-    return (
-        <form onSubmit={save} className="space-y-2 rounded-xl border border-slate-200 p-3 dark:border-white/10">
-            <label htmlFor="profile-email" className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                {user.email ? 'البريد الجديد' : 'أضف بريدك لتصلك نسخة من الإشعارات عليه'}
-            </label>
-            <div className="flex flex-col gap-2 sm:flex-row">
-                <input
-                    id="profile-email"
-                    type="email"
-                    dir="ltr"
-                    inputMode="email"
-                    autoComplete="email"
-                    className="input"
-                    placeholder="name@gmail.com"
-                    value={value}
-                    onChange={(e) => setValue(e.target.value.trim())}
-                />
-                <div className="flex gap-2">
-                    <button type="submit" className="btn-primary" disabled={busy}>
-                        {busy ? 'جارٍ الحفظ...' : 'حفظ'}
-                    </button>
-                    <button type="button" className="btn-secondary" disabled={busy} onClick={() => setEditing(false)}>
-                        إلغاء
-                    </button>
-                </div>
-            </div>
-            {error && <p className="field-error">{error}</p>}
-        </form>
-    );
-}
-
 function PhoneRow({ user, onUpdated }) {
     const [editing, setEditing] = useState(false);
     const [value, setValue] = useState(user.phone || '');
@@ -728,7 +627,6 @@ function ProfileCard({ user, onUpdated }) {
             </div>
 
             <PhoneRow user={user} onUpdated={onUpdated} />
-            <EmailRow user={user} onUpdated={onUpdated} />
 
             {!user.birth_date && !editing && (
                 <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
