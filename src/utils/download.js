@@ -29,20 +29,3 @@ export async function downloadFile(url, filename) {
         throw new Error(getErrorMessage(error), { cause: error });
     }
 }
-/** يجلب ملفًا محميًا (وثيقة مرفوعة) ويعيده Blob للمعاينة */
-export async function fetchBlob(url) {
-    try {
-        const response = await api.get(url, { responseType: 'blob' });
-        return response.data;
-    } catch (error) {
-        const data = error.response?.data;
-        if (data instanceof Blob) {
-            try {
-                error.response.data = JSON.parse(await data.text());
-            } catch {
-                // نتركه كما هو فتظهر الرسالة العامة
-            }
-        }
-        throw new Error(getErrorMessage(error), { cause: error });
-    }
-}

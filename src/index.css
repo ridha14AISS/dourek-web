@@ -114,20 +114,6 @@
     box-shadow: none;
   }
 
-  /* الشريط العلوي */
-  .glass-header,
-  .app-header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--line);
-  }
-
-  html.dark .glass-header,
-  html.dark .app-header {
-    background: #0e1713;
-    border-bottom-color: rgba(255, 255, 255, 0.1);
-  }
-
-  /* النافبار: كبسولة عائمة صلبة، تضغط قليلاً بعد التمرير */
   /* النافبار: كبسولة نحيفة بارتفاع ثابت (لا تتقلص مع التمرير)، مادة شبه شفافة يمرّ المحتوى تحتها */
   .nav-pill {
     padding: 0.25rem 0.375rem 0.25rem 0.5rem;
@@ -574,36 +560,6 @@ html.dark ::selection {
 html.dark .site-footer::before {
   background: repeating-linear-gradient(to left, #34d399 0 6px, transparent 6px 12px);
   opacity: 0.45;
-}
-
-@keyframes dourek-jump {
-  0%, 100% {
-    transform: translateY(0) scaleX(1.04) scaleY(0.96);
-    animation-timing-function: cubic-bezier(0.25, 0.85, 0.35, 1);
-  }
-  45% {
-    transform: translateY(-28px) scaleX(0.97) scaleY(1.03);
-    animation-timing-function: cubic-bezier(0.65, 0, 0.75, 0.2);
-  }
-}
-
-@keyframes dourek-shadow {
-  0%, 100% {
-    transform: scaleX(1);
-    opacity: 0.28;
-  }
-  45% {
-    transform: scaleX(0.55);
-    opacity: 0.1;
-  }
-}
-
-.animate-dourek-jump {
-  animation: dourek-jump 0.95s infinite;
-}
-
-.animate-dourek-shadow {
-  animation: dourek-shadow 0.95s infinite;
 }
 
 @keyframes bell-ring {

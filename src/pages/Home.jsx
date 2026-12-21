@@ -16,16 +16,6 @@ import { ArrowLeft, CalendarCheck, CalendarDays, Clock, FileSearch, QrCode, Shie
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-// خط التظليل تحت «بلا طابور وبلا انتظار»: يُرسم كاملًا افتراضيًا (تقليل الحركة)، والحركة تمسحه من اليمين
-const HIGHLIGHT_STYLE = {
-    backgroundImage: 'linear-gradient(rgb(16 185 129 / 0.28), rgb(16 185 129 / 0.28))',
-    backgroundRepeat: 'no-repeat',
-    backgroundPosition: '100% 88%',
-    backgroundSize: '100% 0.3em',
-    WebkitBoxDecorationBreak: 'clone',
-    boxDecorationBreak: 'clone',
-};
-
 const STEPS = [
     {
         title: 'أنشئ حسابك',
@@ -82,7 +72,6 @@ export default function Home() {
                     stagger: 0.07,
                     clearProps: 'transform,opacity,filter',
                 }, 0.1)
-                .fromTo('[data-highlight]', { backgroundSize: '0% 0.3em' }, { backgroundSize: '100% 0.3em', duration: 0.9, ease: 'power2.inOut' }, '-=0.25')
                 .from(lead.words, { y: 10, opacity: 0, duration: 0.5, stagger: 0.025, clearProps: 'transform,opacity' }, 0.55)
                 .from('[data-enter-actions]', { y: 18, opacity: 0, duration: 0.7, clearProps: 'transform,opacity' }, '-=0.35')
                 .from('[data-enter-card]', { y: 34, opacity: 0, scale: 0.97, duration: 0.9, clearProps: 'transform,opacity' }, 0.35)
@@ -158,9 +147,7 @@ export default function Home() {
 
                     <h1 data-split-title className="mb-4 text-[clamp(1.75rem,5.6vw+0.7rem,3.1rem)] font-extrabold leading-tight text-slate-900 dark:text-white">
                         احجز موعدك لاستخراج وثائقك{' '}
-                        <span className="block text-emerald-700 dark:text-emerald-400">
-                            <span data-highlight style={HIGHLIGHT_STYLE}>بلا طابور وبلا انتظار</span>
-                        </span>
+                        <span className="block text-emerald-700 dark:text-emerald-400">بلا طابور وبلا انتظار</span>
                     </h1>
 
                     <p data-split-lead className="mb-8 max-w-xl text-base leading-relaxed text-slate-700 sm:text-lg dark:text-slate-300">
