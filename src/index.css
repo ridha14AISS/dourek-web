@@ -146,6 +146,22 @@
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   }
 
+  /* أجهزة اللمس (الهواتف واللوحات): بلا ضبابية خلفية. الضبابية تُعاد حسابها في كل إطار فوق الخلفية
+     المتحركة وهي أثقل ما في الصفحة على الهاتف؛ السطح شبه الصلب يبدو مثلها تقريبًا ويبقي الحركة سلسة */
+  @media (hover: none), (pointer: coarse) {
+    .nav-pill,
+    .card {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    html.dark .nav-pill,
+    html.dark .card {
+      background: rgba(14, 23, 19, 0.9);
+    }
+  }
+
   /* من يطلب تقليل الشفافية أو تباينًا أعلى يحصل على سطح صلب */
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     .nav-pill,

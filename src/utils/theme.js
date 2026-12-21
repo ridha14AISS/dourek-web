@@ -15,4 +15,6 @@ export function applyTheme(theme) {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
     root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+    // شريط الحالة أعلى الهاتف بلون خلفية الصفحة في الوضعين
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0b1210' : '#f5f7f6');
 }
